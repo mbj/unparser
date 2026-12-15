@@ -11,14 +11,18 @@ module Unparser
       def dispatch
         write(':"')
         children.each do |child|
-          case child.type
-          when :str
-            emit_str_child(child)
-          when :begin
-            emit_begin_child(child)
-          end
+          buffer.record_node(child) { emit_child(child) }
         end
         write('"')
+      end
+
+      def emit_child(child)
+        case child.type
+        when :str
+          emit_str_child(child)
+        when :begin
+          emit_begin_child(child)
+        end
       end
 
       def emit_str_child(value)

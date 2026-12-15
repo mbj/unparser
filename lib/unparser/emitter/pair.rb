@@ -33,7 +33,15 @@ module Unparser
       end
 
       def emit_colon
-        write(key.children.first.to_s, ':')
+        if implicit_value_lvar? || implicit_value_send?
+          buffer.record_node(value) { emit_label }
+        else
+          emit_label
+        end
+      end
+
+      def emit_label
+        buffer.record_node(key) { write(key.children.first.to_s, ':') }
       end
 
       def key_value

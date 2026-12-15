@@ -34,7 +34,7 @@ module Unparser
 
       def emit_array
         if right.children.size > 1
-          delimited(right.children)
+          buffer.record_node(right) { delimited(right.children) }
         else
           right_emitter.write_to_buffer
         end

@@ -42,9 +42,9 @@ module Unparser
         def dispatch
           buffer.root_indent do
             write(token_open)
-            body.each(&method(:emit_body))
+            body.each { |child| buffer.record_node(child) { emit_body(child) } }
             write(token_close)
-            emit_options
+            buffer.record_node(children.last) { emit_options }
           end
         end
 

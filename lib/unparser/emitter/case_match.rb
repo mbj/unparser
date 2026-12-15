@@ -28,11 +28,15 @@ module Unparser
       end
 
       def emit_else_branch
-        if else_branch
+        return unless else_branch
+
+        if n_empty_else?(else_branch)
+          buffer.record_node(else_branch) { write('else') }
+        else
           write('else')
-          emit_body(else_branch) unless n_empty_else?(else_branch)
-          nl unless buffer.fresh_line?
+          emit_body(else_branch)
         end
+        nl unless buffer.fresh_line?
       end
 
     end # CaseMatch

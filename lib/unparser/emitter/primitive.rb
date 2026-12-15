@@ -40,7 +40,7 @@ module Unparser
         end
 
         def emit_imaginary
-          visit(imaginary_node)
+          visit_synthetic(imaginary_node)
         end
 
         def imaginary_node

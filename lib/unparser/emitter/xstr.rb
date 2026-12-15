@@ -26,28 +26,36 @@ module Unparser
         buffer.indent
         nl
         children.each do |child|
-          if n_str?(child)
-            write(child.children.first)
-          else
-            emit_begin(child)
-          end
+          buffer.record_node(child) { emit_heredoc_child(child) }
         end
         buffer.unindent
         write("HEREDOC\n")
       end
 
+      def emit_heredoc_child(child)
+        if n_str?(child)
+          write(child.children.first)
+        else
+          emit_begin(child)
+        end
+      end
+
       def emit_xstr
         write('`')
         children.each do |child|
-          if n_begin?(child)
-            emit_begin(child)
-          elsif n_gvar?(child)
-            emit_gvar(child)
-          else
-            emit_string(child)
-          end
+          buffer.record_node(child) { emit_xstr_child(child) }
         end
         write('`')
+      end
+
+      def emit_xstr_child(child)
+        if n_begin?(child)
+          emit_begin(child)
+        elsif n_gvar?(child)
+          emit_gvar(child)
+        else
+          emit_string(child)
+        end
       end
 
       def emit_string(value)

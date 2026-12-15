@@ -15,7 +15,8 @@ module Unparser
 
       def emit_postcontrol
         if body
-          write(' rescue ')
+          buffer.write(' ')
+          write('rescue ')
           visit(body)
         else
           nl
@@ -36,7 +37,7 @@ module Unparser
         return unless exception
 
         ws
-        delimited(exception.children)
+        buffer.record_node(exception) { delimited(exception.children) }
       end
 
       def emit_assignment
@@ -44,6 +45,10 @@ module Unparser
 
         write(' => ')
 
+        buffer.record_node(assignment) { emit_assignment_target }
+      end
+
+      def emit_assignment_target
         case assignment.type
         when :send, :csend
           write_send_assignment

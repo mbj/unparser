@@ -32,8 +32,8 @@ module Unparser
         return write_heredoc if children.length >= HEREDOC_THRESHOLD && round_trips_heredoc?
 
         # Pattern 2: Limited search (prevent exponential blowup)
-        source = limited_search_segmented_source
-        return write(source) if source
+        segmented = limited_search_segmented_buffer
+        return buffer.append_buffer(segmented) if segmented
 
         # Pattern 3: HEREDOC fallback (last resort if segmentation fails)
         return write_heredoc if round_trips_heredoc?
@@ -45,7 +45,7 @@ module Unparser
 
       def write_heredoc
         write(HEREDOC_HEADER)
-        buffer.push_heredoc(heredoc_body)
+        buffer.push_heredoc(node, heredoc_body)
       end
 
       def round_trips_heredoc?
@@ -53,11 +53,12 @@ module Unparser
       end
       memoize :round_trips_heredoc?
 
-      def limited_search_segmented_source
+      def limited_search_segmented_buffer
         each_segments(children) do |segments|
-          source = segmented_source(segments: segments)
+          segmented = segmented_buffer(segments: segments)
+          source    = segmented.content
           next if buffer.heredoc_pending? && source.include?("\n")
-          return source if round_trips?(source: source)
+          return segmented if round_trips?(source: source)
         end
 
         nil
@@ -75,8 +76,8 @@ module Unparser
         end
       end
 
-      def segmented_source(segments:)
-        buffer = Buffer.new
+      def segmented_buffer(segments:)
+        buffer = buffer().sub_buffer
 
         Segmented.new(
           buffer:,
@@ -87,11 +88,11 @@ module Unparser
           segments:
         ).dispatch
 
-        buffer.content
+        buffer
       end
 
       def heredoc_body
-        buffer = Buffer.new
+        buffer = buffer().sub_buffer
 
         writer = Heredoc.new(
           buffer:,
@@ -102,12 +103,12 @@ module Unparser
         )
 
         writer.emit
-        buffer.content
+        buffer
       end
       memoize :heredoc_body
 
       def heredoc_source
-        "#{HEREDOC_HEADER}\n#{heredoc_body}"
+        "#{HEREDOC_HEADER}\n#{heredoc_body.content}"
       end
       memoize :heredoc_source
 
@@ -129,11 +130,15 @@ module Unparser
 
         def emit_heredoc_body
           children.each do |child|
-            if n_str?(child)
-              write(escape_dynamic(child.children.first))
-            else
-              emit_dynamic(child)
-            end
+            buffer.record_node(child) { emit_heredoc_component(child) }
+          end
+        end
+
+        def emit_heredoc_component(child)
+          if n_str?(child)
+            write(escape_dynamic(child.children.first))
+          else
+            emit_dynamic(child)
           end
         end
 
@@ -177,19 +182,23 @@ module Unparser
 
         def emit_segment_body(children)
           children.each_with_index do |child, index|
-            case child.type
-            when :begin
-              write('#{')
-              visit(child.children.first) if child.children.first
-              write('}')
-            when FLAT_INTERPOLATION
-              write('#')
-              visit(child)
-            when :str
-              visit_str(children, child, index)
-            when :dstr
-              emit_segment_body(child.children)
-            end
+            buffer.record_node(child) { emit_segment_component(children, child, index) }
+          end
+        end
+
+        def emit_segment_component(children, child, index)
+          case child.type
+          when :begin
+            write('#{')
+            visit(child.children.first) if child.children.first
+            write('}')
+          when FLAT_INTERPOLATION
+            write('#')
+            visit(child)
+          when :str
+            visit_str(children, child, index)
+          when :dstr
+            emit_segment_body(child.children)
           end
         end
 

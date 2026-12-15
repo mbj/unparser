@@ -1,6 +1,10 @@
 require 'spec_helper'
 
 RSpec.describe Unparser::Buffer do
+  def heredoc_body
+    described_class.new.write('HEREDOC')
+  end
+
   describe '#append' do
     subject { object.append(string) }
 
@@ -141,7 +145,7 @@ RSpec.describe Unparser::Buffer do
     end
 
     it 'flushes heredocs' do
-      object.push_heredoc('HEREDOC')
+      object.push_heredoc(s(:dstr), heredoc_body)
       subject
       object.nl
       expect(object.content).to eql("\nHEREDOC\n")
@@ -207,7 +211,7 @@ RSpec.describe Unparser::Buffer do
     context 'on buffered heredocs' do
       context 'on fresh line' do
         it 'flushes heredoc' do
-          object.push_heredoc('HEREDOC')
+          object.push_heredoc(s(:dstr), heredoc_body)
           subject
           expect(object.content).to eql('HEREDOC')
         end
@@ -216,7 +220,7 @@ RSpec.describe Unparser::Buffer do
       context 'outside fresh line' do
         it 'flushes heredoc, with new line' do
           object.write('foo')
-          object.push_heredoc('HEREDOC')
+          object.push_heredoc(s(:dstr), heredoc_body)
           subject
           expect(object.content).to eql("foo\nHEREDOC")
         end
@@ -234,14 +238,14 @@ RSpec.describe Unparser::Buffer do
     end
 
     context 'with buffered heredoc' do
-      before { object.push_heredoc('HEREDOC') }
+      before { object.push_heredoc(s(:dstr), heredoc_body) }
 
       it { should be(true) }
     end
 
     context 'after heredocs were flushed' do
       before do
-        object.push_heredoc('HEREDOC')
+        object.push_heredoc(s(:dstr), heredoc_body)
         object.nl
       end
 

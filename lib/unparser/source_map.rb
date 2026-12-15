@@ -1,0 +1,46 @@
+# frozen_string_literal: true
+
+module Unparser
+  # Maps AST nodes to the ranges of generated source they were written to
+  #
+  # Ranges are exclusive and count characters, not bytes, so
+  # `source[entry.generated_range]` is the text written for a node.
+  # A range runs from the first to the last character of the node's
+  # own output: indentation, comments and newlines around it are left
+  # out.
+  #
+  # Most nodes have one entry. A heredoc has two: its opening
+  # (`<<-HEREDOC`) and its body, which ends with the terminator.
+  class SourceMap
+    include Adamantium, Anima.new(:entries)
+
+    # Mapping from one AST node to a range in the generated source
+    class Entry
+      include Adamantium, Anima.new(:node, :generated_range)
+    end # Entry
+
+    # Return the entries for a node
+    #
+    # Nodes are matched by identity, not by structural equality, so
+    # two equal nodes at different places in the AST keep their own
+    # entries.
+    #
+    # @param [Parser::AST::Node] node
+    #
+    # @return [Array<Entry>]
+    #
+    # @api public
+    def for_node(node)
+      index.fetch(node, EMPTY_ARRAY)
+    end
+
+  private
+
+    def index
+      entries.each_with_object({}.compare_by_identity) do |entry, index|
+        (index[entry.node] ||= []) << entry
+      end
+    end
+    memoize :index
+  end # SourceMap
+end # Unparser
