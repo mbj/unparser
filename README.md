@@ -101,7 +101,7 @@ Summary: unparser does not reproduce your source! It produces equivalent source.
 Ruby Versions:
 --------------
 
-Unparsers primay reason for existance is mutant and its
+Unparser's primary reason for existence is mutant and its
 supported [Ruby-Versions](https://github.com/mbj/mutant#ruby-versions).
 
 Basically: All non EOL MRI releases.
@@ -162,7 +162,7 @@ Diff:
 Installation
 ------------
 
-Install the gem `unparser` via your prefered method.
+Install the gem `unparser` via your preferred method.
 
 People
 ------
