@@ -115,7 +115,7 @@ module Unparser
       with_indent(indent: indent) do
         if n_begin?(node)
           if node.children.empty?
-            write('()')
+            buffer.record_node(node) { write('()') }
           elsif node.children.one?
             visit_deep(node)
           else

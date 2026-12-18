@@ -522,6 +522,14 @@ RSpec.describe Unparser, '.unparse_with_source_map' do
     expect(texts(generated, source_map, node.children.last)).to eql(['42'])
   end
 
+  it 'maps an empty body' do
+    ["def x\n  ()\nend", "if a\n  ()\nend", '-> { () }'].each do |source|
+      node, generated, source_map = unparse(source)
+
+      expect(texts(generated, source_map, find(node, :begin))).to eql(['()']), source
+    end
+  end
+
   it 'leaves out the final newline of a root begin' do
     node, generated, source_map = unparse("x = 1\ny = 2")
 

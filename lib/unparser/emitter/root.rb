@@ -8,9 +8,7 @@ module Unparser
       private_constant(*constants(false))
 
       def dispatch
-        # The heredoc bodies flushed below are recorded on their own,
-        # so they are left out of the root node's range.
-        buffer.record_node(node) { emit_body(node, indent: false) }
+        emit_body(node, indent: false)
 
         buffer.nl_flush_heredocs
         emit_eof_comments
