@@ -607,6 +607,14 @@ RSpec.describe Unparser, '.unparse_with_source_map' do
     expect(strs.map { |str| texts(generated, source_map, str) }).to eql([["\n"], ["\\\\d\n"], ["b\n"], ["\n"], ["c\n"]])
   end
 
+  it 'puts a heredoc body inside a sibling that spans its line break' do
+    node, generated, source_map = unparse("foo(<<~DOC, bar do\n  \#{x}\n  \\\\d\n  b\nDOC\n  baz\nend)")
+    dstr, block = node.children.drop(2)
+
+    expect(texts(generated, source_map, dstr)).to eql(['<<-HEREDOC', "\#{x}\n\\\\d\nb\nHEREDOC"])
+    expect(texts(generated, source_map, block)).to eql(["bar {\n\#{x}\n\\\\d\nb\nHEREDOC\n  baz\n}"])
+  end
+
   it 'maps the bodies of several heredocs' do
     node, generated, source_map = unparse(<<~'RUBY')
       foo(<<~A, <<~B)

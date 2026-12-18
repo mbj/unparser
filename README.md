@@ -117,6 +117,10 @@ A range counts characters, not bytes, and covers the node's own text: the indent
 comments and newlines around it are left out. A heredoc has two entries, its opening
 and its body. An empty argument list writes nothing and has no entry.
 
+A heredoc body is written after the line its opening is on, so it can land inside the
+range of a node that spans that line break, even one that is not the heredoc's parent.
+In `foo(<<-HEREDOC, bar { ... })` the range of the block includes the heredoc body.
+
 Ruby Versions:
 --------------
 

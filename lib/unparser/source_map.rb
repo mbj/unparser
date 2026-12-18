@@ -11,6 +11,10 @@ module Unparser
   #
   # Most nodes have one entry. A heredoc has two: its opening
   # (`<<-HEREDOC`) and its body, which ends with the terminator.
+  #
+  # A heredoc body is written after the line its opening is on, so it
+  # can land inside the range of a node that spans that line break,
+  # even one that is not the heredoc's parent.
   class SourceMap
     include Adamantium, Anima.new(:entries)
 
