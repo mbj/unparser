@@ -71,7 +71,6 @@ module Unparser # rubocop:disable Metrics/ModuleLength
 
   EMPTY_STRING = ''.freeze
   EMPTY_ARRAY  = [].freeze
-  EMPTY_HASH   = {}.freeze
 
   private_constant(*constants(false) - %i[Adamantium AbstractType Anima Either Equalizer Memoizable])
 
@@ -239,7 +238,7 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   def self.unparse_ast_with_locations(ast)
     source = unparse_ast(ast)
 
-    [source, Locations.build(ast.node, source)]
+    [source, Locations.build(ast, source)]
   end
 
   # Emit AST into a buffer

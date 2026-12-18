@@ -131,17 +131,24 @@ node = Unparser.parse('foo.bar(1)')
 
 source, locations = Unparser.unparse_with_locations(node)
 
-location = locations.for_node(node) # a Parser::Source::Map::Send
+location, = locations.for_node(node) # a Parser::Source::Map::Send
 
 location.selector.source # => "bar"
 location.begin.source    # => "("
 ```
 
+`for_node` returns an array, like the source map does: most nodes have one location, but a
+node object used at more than one place in the AST has one for each, in the order they were
+written.
+
 The generated source is parsed again, and each node gets the location the parser computed
 for the node at the same place, so its tokens and ranges follow the parser's conventions.
-Where the two ASTs differ, the nodes of that subtree have no location: that happens only for
-an AST the parser would not build, or for a local variable that is one only through
-`static_local_variables`.
+The `static_local_variables` you pass are declared when the source is parsed again, so a
+local variable that is one only through them gets its location too. Where the two ASTs
+differ, the nodes of that subtree have no location, which happens only for an AST the
+parser would not build. Source that does not parse on its own, like `foo(...)` outside of a
+method that takes `...` or a string that is not valid in its encoding, has no locations at
+all.
 
 For a node parsed from source, `token_pairs` pairs each of its tokens in that source with
 the same token in the generated source:
@@ -151,7 +158,9 @@ node = Unparser.parse('foo do |x| x end')
 
 _source, locations = Unparser.unparse_with_locations(node)
 
-locations.token_pairs(node).transform_values { |original, generated| [original.source, generated.source] }
+pairs, = locations.token_pairs(node)
+
+pairs.transform_values { |original, generated| [original.source, generated.source] }
 # => { begin: ["do", "{"], end: ["end", "}"], expression: ["foo do |x| x end", "foo { |x|\n  x\n}"] }
 ```
 
