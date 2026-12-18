@@ -71,6 +71,7 @@ module Unparser # rubocop:disable Metrics/ModuleLength
 
   EMPTY_STRING = ''.freeze
   EMPTY_ARRAY  = [].freeze
+  EMPTY_HASH   = {}.freeze
 
   private_constant(*constants(false) - %i[Adamantium AbstractType Anima Either Equalizer Memoizable])
 

@@ -120,6 +120,65 @@ RSpec.describe Unparser, '.unparse_with_locations' do
     expect(locations.for_node(node)).to be(nil)
   end
 
+  describe '#token_pairs' do
+    def texts(pairs)
+      pairs.transform_values { |original, generated| [original.source, generated.source] }
+    end
+
+    it 'pairs the tokens of a call written as it was parsed' do
+      node, _generated, locations = unparse('a&.b(1)')
+
+      expect(texts(locations.token_pairs(node))).to eql(
+        dot:        %w[&. &.],
+        selector:   %w[b b],
+        begin:      %w[( (],
+        end:        %w[) )],
+        expression: %w[a&.b(1) a&.b(1)]
+      )
+    end
+
+    it 'pairs tokens by role when their text changes' do
+      node, _generated, locations = unparse('foo do |x| x end')
+
+      expect(texts(locations.token_pairs(node))).to eql(
+        begin:      %w[do {],
+        end:        %w[end }],
+        expression: ['foo do |x| x end', "foo { |x|\n  x\n}"]
+      )
+    end
+
+    it 'leaves out a token on only one side' do
+      node, _generated, locations = unparse('def foo(a) = a + 1')
+      pairs = locations.token_pairs(node)
+
+      expect(pairs.keys).to eql(%i[keyword name expression])
+      expect(pairs.fetch(:name).map(&:source)).to eql(%w[foo foo])
+    end
+
+    it 'returns frozen pairs' do
+      node, _generated, locations = unparse('foo')
+      pairs = locations.token_pairs(node)
+
+      expect(pairs).to be_frozen
+      expect(pairs.fetch(:selector)).to be_frozen
+    end
+
+    it 'has no pairs for a node built by hand' do
+      node = s(:send, nil, :foo)
+      _generated, locations = described_class.unparse_with_locations(node)
+
+      expect(locations.for_node(node)).not_to be(nil)
+      expect(locations.token_pairs(node)).to be(Unparser.const_get(:EMPTY_HASH))
+    end
+
+    it 'has no pairs for a node without a generated location' do
+      node = Unparser.parse('a')
+      _generated, locations = described_class.unparse_with_locations(Unparser.parse('b'))
+
+      expect(locations.token_pairs(node)).to be(Unparser.const_get(:EMPTY_HASH))
+    end
+  end
+
   describe 'on the test corpus' do
     def nodes(node, &block)
       yield node
@@ -132,7 +191,8 @@ RSpec.describe Unparser, '.unparse_with_locations' do
 
     (Dir.glob('test/corpus/**/*.rb') - excludes).each do |path|
       it "locates every node of #{path}" do
-        ast = Unparser.parse_ast(File.read(path))
+        source = File.read(path)
+        ast = Unparser.parse_ast(source)
         generated, locations = described_class.unparse_ast_with_locations(ast)
         next unless ast.node
 
@@ -146,6 +206,11 @@ RSpec.describe Unparser, '.unparse_with_locations' do
           # A token the node does not have is nil
           location.to_hash.values.compact.each do |range|
             expect(range.source_buffer.source.eql?(generated)).to be(true), "#{node.type} outside output in #{path}"
+          end
+
+          locations.token_pairs(node).each do |name, (original, generated_range)|
+            expect(original.source_buffer.source.eql?(source)).to be(true), "#{node.type} #{name} not in #{path}"
+            expect(generated_range.source_buffer.source.eql?(generated)).to be(true), "#{node.type} #{name} outside output"
           end
         end
       end

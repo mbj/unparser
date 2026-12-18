@@ -49,6 +49,34 @@ module Unparser
       index[node]
     end
 
+    # Pair a node's tokens in the source it was parsed from with the same
+    # tokens in the generated source
+    #
+    # Tokens are paired by their role, such as `selector` or `begin`,
+    # so their text can differ: unparser may write `do` and `end` as `{`
+    # and `}`. A token on only one side, like the `=` of an endless def
+    # that is written with `end`, is left out. A node without a location
+    # on either side, such as one built by hand, has no pairs.
+    #
+    # @param [Parser::AST::Node] node
+    #
+    # @return [Hash{Symbol => Array(Parser::Source::Range, Parser::Source::Range)}]
+    #   the original and the generated range of each token, by name
+    #
+    # @api public
+    def token_pairs(node)
+      original  = node.location
+      generated = for_node(node)
+      return EMPTY_HASH unless original && generated
+
+      original_ranges = original.to_hash
+
+      generated.to_hash.each_with_object({}) do |(name, range), pairs|
+        original_range = original_ranges[name]
+        pairs[name] = [original_range, range].freeze if original_range && range
+      end.freeze
+    end
+
     def self.pair(node, parsed, index)
       return unless shape(node).eql?(shape(parsed))
 

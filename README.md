@@ -143,6 +143,21 @@ Where the two ASTs differ, the nodes of that subtree have no location: that happ
 an AST the parser would not build, or for a local variable that is one only through
 `static_local_variables`.
 
+For a node parsed from source, `token_pairs` pairs each of its tokens in that source with
+the same token in the generated source:
+
+```ruby
+node = Unparser.parse('foo do |x| x end')
+
+_source, locations = Unparser.unparse_with_locations(node)
+
+locations.token_pairs(node).transform_values { |original, generated| [original.source, generated.source] }
+# => { begin: ["do", "{"], end: ["end", "}"], expression: ["foo do |x| x end", "foo { |x|\n  x\n}"] }
+```
+
+Tokens are paired by role, so their text can differ, and a token on only one side, like the
+`=` of an endless `def` that is written with `end`, is left out.
+
 Ruby Versions:
 --------------
 
