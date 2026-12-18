@@ -21,6 +21,11 @@ RSpec.describe Unparser::SourceMap do
     it 'matches nodes by identity, not by equality' do
       expect(object.for_node(node_b)).to eql([])
     end
+
+    it 'returns entries that cannot be changed' do
+      expect(object.for_node(node_a)).to be_frozen
+      expect(object.for_node(node_b)).to be_frozen
+    end
   end
 end
 

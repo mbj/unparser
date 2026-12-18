@@ -37,9 +37,12 @@ module Unparser
   private
 
     def index
-      entries.each_with_object({}.compare_by_identity) do |entry, index|
-        (index[entry.node] ||= []) << entry
+      index = entries.each_with_object({}.compare_by_identity) do |entry, entries_by_node|
+        (entries_by_node[entry.node] ||= []) << entry
       end
+
+      # The arrays are returned by #for_node, so they must not change
+      index.each_value(&:freeze)
     end
     memoize :index
   end # SourceMap
