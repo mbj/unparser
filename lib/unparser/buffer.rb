@@ -213,6 +213,23 @@ module Unparser
       self
     end
 
+    # Write the terminator of a heredoc
+    #
+    # The newline that ends the terminator line is layout, so it is
+    # left out of the range of the heredoc. It does not flush pending
+    # heredocs.
+    #
+    # @param [String] delimiter
+    #
+    # @return [self]
+    #
+    # @api private
+    #
+    def heredoc_terminator(delimiter)
+      append(delimiter)
+      write(NL)
+    end
+
     # Write final newline
     def final_newline
       return if fresh_line? || @no_nl
@@ -327,6 +344,11 @@ module Unparser
       @content
     end
 
+    # Return where the last content written ends
+    #
+    # @return [Integer, nil]
+    attr_reader :content_end
+
   private
 
     INDENT_SPACE = '  '.freeze
@@ -338,7 +360,7 @@ module Unparser
     def write_content(string)
       start = @content.length
       write(string)
-      mark_content(start) unless string.empty?
+      mark_content(start, @content.length) unless string.empty?
       self
     end
 
@@ -346,23 +368,20 @@ module Unparser
       offset = @content.length
       return write(other.raw_content) unless @frames
 
-      write_content(other.raw_content)
+      write(other.raw_content)
+      mark_content(offset, offset + other.content_end) if other.content_end
       other.entries.each { |entry| @entries << shift_entry(entry, offset) }
       self
     end
 
-    def mark_content(start)
+    # Newlines written by #nl and #heredoc_terminator are layout, not
+    # content, so a range ends at the last content written.
+    def mark_content(start, stop)
+      @content_end = stop
       @frames.each do |frame|
         frame.start ||= start
-        frame.stop = content_end(start)
+        frame.stop = stop
       end
-    end
-
-    # A trailing newline ends a line rather than the node, so it is
-    # left out of the range, unless it is all that was written.
-    def content_end(start)
-      stop = @content.length
-      @content.end_with?(NL) && stop.pred > start ? stop.pred : stop
     end
 
     def add_entry(frame)

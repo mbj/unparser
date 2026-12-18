@@ -29,7 +29,7 @@ module Unparser
           buffer.record_node(child) { emit_heredoc_child(child) }
         end
         buffer.unindent
-        write("HEREDOC\n")
+        buffer.heredoc_terminator('HEREDOC')
       end
 
       def emit_heredoc_child(child)

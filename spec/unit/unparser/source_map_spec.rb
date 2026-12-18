@@ -133,8 +133,17 @@ RSpec.describe Unparser::Buffer do
       expect(ranges).to eql([[node, 0...3]])
     end
 
-    it 'leaves out a trailing newline written as content' do
+    it 'keeps a trailing newline written as content' do
       object.record_node(node) { object.append("a\n") }
+
+      expect(ranges).to eql([[node, 0...2]])
+    end
+
+    it 'leaves out a trailing newline written as layout' do
+      object.record_node(node) do
+        object.append('a')
+        object.nl
+      end
 
       expect(ranges).to eql([[node, 0...1]])
     end
@@ -385,14 +394,14 @@ RSpec.describe Unparser::Buffer do
 
   describe '#push_heredoc' do
     def body(text)
-      object.sub_buffer.append(text)
+      object.sub_buffer.append(text).nl
     end
 
     it 'writes heredocs in the order they were pushed, once' do
       first  = s(:dstr, s(:str, 'a'))
       second = s(:dstr, s(:str, 'b'))
-      object.push_heredoc(first, body("a\n"))
-      object.push_heredoc(second, body("b\n"))
+      object.push_heredoc(first, body('a'))
+      object.push_heredoc(second, body('b'))
       object.nl
       object.nl
 
@@ -403,9 +412,9 @@ RSpec.describe Unparser::Buffer do
     it 'records heredocs flushed one after the other' do
       first  = s(:dstr, s(:str, 'a'))
       second = s(:dstr, s(:str, 'b'))
-      object.push_heredoc(first, body("a\n"))
+      object.push_heredoc(first, body('a'))
       object.nl
-      object.push_heredoc(second, body("b\n"))
+      object.push_heredoc(second, body('b'))
       object.nl
 
       expect(ranges).to eql([[first, 1...2], [second, 4...5]])
@@ -423,7 +432,8 @@ RSpec.describe Unparser::Buffer do
       dstr  = s(:dstr)
       body  = object.sub_buffer
       body.record_node(node) { body.append('1') }
-      body.append("\nHEREDOC\n")
+      body.nl
+      body.heredoc_terminator('HEREDOC')
 
       object.record_node(dstr) { object.append('<<-HEREDOC') }
       expect(object.push_heredoc(dstr, body)).to be(object)
@@ -431,6 +441,34 @@ RSpec.describe Unparser::Buffer do
 
       expect(object.content).to eql("<<-HEREDOC\n1\nHEREDOC\n")
       expect(ranges).to eql([[dstr, 0...10], [node, 11...12], [dstr, 11...20]])
+    end
+
+    it 'records an empty range for a heredoc body without content' do
+      dstr = s(:dstr)
+      object.push_heredoc(dstr, object.sub_buffer.nl)
+      object.nl
+
+      expect(object.content).to eql("\n\n")
+      expect(ranges).to eql([[dstr, 2...2]])
+    end
+  end
+
+  describe '#heredoc_terminator' do
+    it 'writes the delimiter and a newline left out of the range' do
+      object.indent
+      object.append('a')
+      object.nl
+      object.record_node(node) { expect(object.heredoc_terminator('HEREDOC')).to be(object) }
+
+      expect(object.content).to eql("a\n  HEREDOC\n")
+      expect(ranges).to eql([[node, 4...11]])
+    end
+
+    it 'does not flush pending heredocs' do
+      object.push_heredoc(s(:dstr), object.sub_buffer.append('a').nl)
+      object.heredoc_terminator('HEREDOC')
+
+      expect(object.content).to eql("HEREDOC\n")
     end
   end
 end
@@ -541,6 +579,21 @@ RSpec.describe Unparser, '.unparse_with_source_map' do
     expect(texts(generated, source_map, node.children.first)).to eql(['a'])
   end
 
+  it 'keeps the newline at the end of a string' do
+    node, generated, source_map = unparse('foo("a\\nb\\n#{x}\\n")')
+    dstr = node.children.fetch(2)
+
+    expect(texts(generated, source_map, dstr.children.first)).to eql(['a\\nb\\n'])
+    expect(texts(generated, source_map, dstr.children.last)).to eql(['\\n'])
+  end
+
+  it 'keeps the newline at the end of a string in a heredoc' do
+    node, generated, source_map = unparse("foo(<<~DOC)\n  \#{x}\n  \\\\d\n  b\n\n  c\nDOC\n")
+    strs = node.children.fetch(2).children.drop(1)
+
+    expect(strs.map { |str| texts(generated, source_map, str) }).to eql([["\n"], ["\\\\d\n"], ["b\n"], ["\n"], ["c\n"]])
+  end
+
   it 'maps the bodies of several heredocs' do
     node, generated, source_map = unparse(<<~'RUBY')
       foo(<<~A, <<~B)
@@ -601,7 +654,7 @@ RSpec.describe Unparser, '.unparse_with_source_map' do
 
     expect(generated).to eql("<<~`HEREDOC`\n  a\n  \#{b}\n  HEREDOC\n")
     expect(texts(generated, source_map, node)).to eql(["<<~`HEREDOC`\n  a\n  \#{b}\n  HEREDOC"])
-    expect(texts(generated, source_map, node.children.first)).to eql(['a'])
+    expect(texts(generated, source_map, node.children.first)).to eql(["a\n"])
     expect(texts(generated, source_map, node.children.fetch(1))).to eql(['#{b}'])
     expect(texts(generated, source_map, node.children.fetch(2))).to eql(["\n"])
   end
@@ -611,7 +664,7 @@ RSpec.describe Unparser, '.unparse_with_source_map' do
     generated, source_map = described_class.unparse_with_source_map(node)
 
     expect(generated).to eql("<<~`HEREDOC`\n  a\nHEREDOC\n")
-    expect(texts(generated, source_map, node.children.last)).to eql(['a'])
+    expect(texts(generated, source_map, node.children.last)).to eql(["a\n"])
   end
 
   it 'maps a hash pattern key written as a string' do

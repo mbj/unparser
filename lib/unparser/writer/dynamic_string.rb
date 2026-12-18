@@ -12,7 +12,6 @@ module Unparser
       HEREDOC_THRESHOLD = 8
       HEREDOC_DELIMITER = 'HEREDOC'
       HEREDOC_HEADER    = "<<-#{HEREDOC_DELIMITER}".freeze
-      HEREDOC_FOOTER    = "#{HEREDOC_DELIMITER}\n".freeze
 
       private_constant(*constants(false))
 
@@ -92,18 +91,15 @@ module Unparser
       end
 
       def heredoc_body
-        buffer = buffer().sub_buffer
-
-        writer = Heredoc.new(
-          buffer:,
-          comments:,
-          explicit_encoding:    nil,
-          local_variable_scope:,
-          node:
-        )
-
-        writer.emit
-        buffer
+        buffer.sub_buffer.tap do |body|
+          Heredoc.new(
+            buffer:               body,
+            comments:,
+            explicit_encoding:    nil,
+            local_variable_scope:,
+            node:
+          ).emit
+        end
       end
       memoize :heredoc_body
 
@@ -123,7 +119,7 @@ module Unparser
 
         def emit
           emit_heredoc_body
-          write(HEREDOC_FOOTER)
+          buffer.heredoc_terminator(HEREDOC_DELIMITER)
         end
 
       private
