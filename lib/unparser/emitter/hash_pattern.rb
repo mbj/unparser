@@ -22,7 +22,9 @@ module Unparser
       end
 
       def emit_hash_body
-        delimited(children, &method(:emit_member))
+        delimited(children) do |member|
+          buffer.record_node(member) { emit_member(member) }
+        end
       end
 
       def emit_member(node)
@@ -46,13 +48,15 @@ module Unparser
       def emit_pair(node)
         key, value = node.children
 
-        if n_sym?(key)
-          write_symbol_body(key.children.first)
-        else
-          visit(s(:dstr, *key))
-        end
+        buffer.record_node(key) do
+          if n_sym?(key)
+            write_symbol_body(key.children.first)
+          else
+            visit_synthetic(s(:dstr, *key))
+          end
 
-        write(':')
+          write(':')
+        end
 
         ws
 

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `Unparser.unparse_with_source_map` and `Unparser.unparse_ast_with_source_map`, which also return a source map from each AST node to its range in the generated source ([#434](https://github.com/mbj/unparser/pull/434))
+
 ### Fixed
 
 - Unparsing of heredocs with a backslash or `\n` escape after an interpolation ([#472](https://github.com/mbj/unparser/pull/472))

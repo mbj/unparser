@@ -7,17 +7,57 @@ module Unparser
 
     NL = "\n".freeze
 
+    # A node whose output is being written
+    Frame = Struct.new(:node, :start, :stop)
+    private_constant(:Frame)
+
     # Initialize object
+    #
+    # @param [Boolean] track_nodes
+    #   whether to record the output range of each node
     #
     # @return [undefined]
     #
     # @api private
     #
-    def initialize
+    def initialize(track_nodes: false)
       @content  = +''
       @heredocs = []
       @indent   = 0
       @no_nl    = true
+      return unless track_nodes
+
+      @entries       = []
+      @frames        = []
+      @heredoc_nodes = []
+    end
+
+    # Test if node output ranges are recorded
+    #
+    # @return [Boolean]
+    #
+    # @api private
+    def track_nodes?
+      !@entries.nil?
+    end
+
+    # Return the recorded source map entries
+    #
+    # @return [Array<SourceMap::Entry>, nil]
+    #   nil unless this buffer tracks nodes
+    #
+    # @api private
+    def entries
+      @entries.dup.freeze
+    end
+
+    # Return a new buffer that tracks nodes when this one does
+    #
+    # @return [Buffer]
+    #
+    # @api private
+    def sub_buffer
+      self.class.new(track_nodes: track_nodes?)
     end
 
     # Append string
@@ -29,18 +69,88 @@ module Unparser
     # @api private
     #
     def append(string)
-      if @content[-1].eql?(NL)
-        prefix
-      end
+      prefix if @content[-1].eql?(NL)
+      return write(string) unless @frames
+
+      write_content(string)
+    end
+
+    # Append a comment
+    #
+    # Unlike #append the comment does not count as output of the
+    # nodes being written.
+    #
+    # @param [String] string
+    #
+    # @return [self]
+    #
+    # @api private
+    #
+    def append_comment(string)
+      prefix if @content[-1].eql?(NL)
       write(string)
+    end
+
+    # Append comments, on lines of their own
+    #
+    # Like #append_comment the comments do not count as output of the
+    # nodes being written.
+    #
+    # @param [Array<Parser::Source::Comment>] comments
+    #
+    # @return [self]
+    #
+    # @api private
+    #
+    def append_comments(comments)
+      comments.each_with_index do |comment, index|
+        nl unless index.zero?
+        if comment.document?
+          write(comment.text.chomp)
+        else
+          append_comment(comment.text)
+        end
+      end
       self
+    end
+
+    # Return a generator that records its node around each call to it
+    #
+    # Returns the generator itself unless this buffer tracks nodes.
+    #
+    # @param [Emitter, Writer] generator
+    #
+    # @return [Object]
+    #
+    # @api private
+    #
+    def record_nodes(generator)
+      @entries ? NodeRecorder.new(self, generator) : generator
+    end
+
+    # Append the content of another buffer, adopting its entries
+    #
+    # @param [Buffer] other
+    #
+    # @return [self]
+    #
+    # @api private
+    #
+    def append_buffer(other)
+      prefix if @content[-1].eql?(NL)
+      write_buffer(other)
     end
 
     # Push to heredoc stack
     #
-    # @param [String] heredoc
-    def push_heredoc(heredoc)
-      @heredocs << heredoc
+    # @param [Parser::AST::Node] node
+    # @param [Buffer] body
+    #
+    # @return [self]
+    def push_heredoc(node, body)
+      @heredocs << body
+      @heredoc_nodes&.push(node)
+      self
     end
 
     # Test for heredocs whose body is not written yet
@@ -59,7 +169,9 @@ module Unparser
     # @api private
     #
     def append_without_prefix(string)
-      write(string)
+      return write(string) unless @frames
+
+      write_content(string)
     end
 
     # Increase indent
@@ -99,6 +211,23 @@ module Unparser
       write(NL)
       flush_heredocs
       self
+    end
+
+    # Write the terminator of a heredoc
+    #
+    # The newline that ends the terminator line is layout, so it is
+    # left out of the range of the heredoc. It does not flush pending
+    # heredocs.
+    #
+    # @param [String] delimiter
+    #
+    # @return [self]
+    #
+    # @api private
+    #
+    def heredoc_terminator(delimiter)
+      append(delimiter)
+      write(NL)
     end
 
     # Write final newline
@@ -161,6 +290,65 @@ module Unparser
       write("# -*- encoding: #{encoding} -*-\n")
     end
 
+    # Record the output range of a node written in the block
+    #
+    # The range runs from the first to the last character of content
+    # written for the node. Indentation, comments and newlines around
+    # it are left out. A node that is already the innermost one being
+    # recorded is not recorded again.
+    #
+    # @param [Parser::AST::Node] node
+    #
+    # @return [Object]
+    #   the value of the block
+    #
+    # @api private
+    def record_node(node)
+      return yield unless @entries
+      return yield if @frames.last&.node.equal?(node)
+
+      frame = Frame.new(node)
+      @frames << frame
+      result = yield
+      @frames.pop
+      add_entry(frame)
+      result
+    end
+
+    # Write a node that is not part of the AST being unparsed
+    #
+    # The node gets no entry, but nodes of the AST written in the block
+    # still do.
+    #
+    # @param [Parser::AST::Node] node
+    #
+    # @return [Object]
+    #   the value of the block
+    #
+    # @api private
+    def without_entry(node)
+      return yield unless @frames
+
+      @frames << Frame.new(node)
+      result = yield
+      @frames.pop
+      result
+    end
+
+  protected
+
+    # Return content without copying it
+    #
+    # @return [String]
+    def raw_content
+      @content
+    end
+
+    # Return where the last content written ends
+    #
+    # @return [Integer, nil]
+    attr_reader :content_end
+
   private
 
     INDENT_SPACE = '  '.freeze
@@ -169,10 +357,96 @@ module Unparser
       write(INDENT_SPACE * @indent)
     end
 
-    def flush_heredocs
-      @heredocs.each(&public_method(:write))
-      @heredocs = []
+    def write_content(string)
+      start = @content.length
+      write(string)
+      mark_content(start, @content.length) unless string.empty?
+      self
     end
 
+    def write_buffer(other)
+      offset = @content.length
+      return write(other.raw_content) unless @frames
+
+      write(other.raw_content)
+      mark_content(offset, offset + other.content_end) if other.content_end
+      other.entries.each { |entry| @entries << shift_entry(entry, offset) }
+      self
+    end
+
+    # Newlines written by #nl and #heredoc_terminator are layout, not
+    # content, so a range ends at the last content written.
+    def mark_content(start, stop)
+      @content_end = stop
+      @frames.each do |frame|
+        frame.start ||= start
+        frame.stop = stop
+      end
+    end
+
+    def add_entry(frame)
+      start = frame.start || @content.length
+      @entries << SourceMap::Entry.new(node: frame.node, generated_range: start...(frame.stop || start))
+    end
+
+    def shift_entry(entry, offset)
+      range = entry.generated_range
+      SourceMap::Entry.new(node: entry.node, generated_range: (range.begin + offset)...(range.end + offset))
+    end
+
+    def flush_heredocs
+      if @heredoc_nodes
+        flush_tracked_heredocs
+      else
+        @heredocs.each(&method(:write_buffer))
+        @heredocs = []
+      end
+    end
+
+    def flush_tracked_heredocs
+      heredocs = @heredocs
+      nodes    = @heredoc_nodes
+      @heredocs      = []
+      @heredoc_nodes = []
+      heredocs.zip(nodes) do |body, node|
+        record_node(node) { write_buffer(body) }
+      end
+    end
+
+    # Records the node of an emitter or writer around each call to it
+    #
+    # Used only when the buffer tracks nodes, so every child node gets
+    # a source map entry however its emitter or writer is called.
+    class NodeRecorder
+      # Initialize object
+      #
+      # @param [Buffer] buffer
+      # @param [Emitter, Writer] generator
+      #
+      # @return [undefined]
+      def initialize(buffer, generator)
+        @buffer    = buffer
+        @generator = generator
+      end
+
+      # Answer whether the node is written as a symbol name
+      #
+      # A query writes nothing, so it is not recorded.
+      #
+      # @return [Boolean, nil]
+      def symbol_name
+        @generator.symbol_name
+      end
+
+    private
+
+      def respond_to_missing?(name, include_private)
+        @generator.respond_to?(name, include_private)
+      end
+
+      def method_missing(name, ...)
+        @buffer.record_node(@generator.node) { @generator.public_send(name, ...) }
+      end
+    end # NodeRecorder
   end # Buffer
 end # Unparser

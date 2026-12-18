@@ -98,6 +98,29 @@ Unparser.parse(generated) == node # true, but identical AST
 
 Summary: unparser does not reproduce your source! It produces equivalent source.
 
+To find where each node ended up in the generated source:
+
+```ruby
+require 'unparser'
+
+node = Unparser.parse('foo(1, bar)')
+
+source, source_map = Unparser.unparse_with_source_map(node)
+
+argument = node.children.last # s(:send, nil, :bar)
+
+source_map.for_node(argument).map { |entry| source[entry.generated_range] } # => ["bar"]
+```
+
+Nodes are looked up by identity, so pass the node objects from the AST you unparsed.
+A range counts characters, not bytes, and covers the node's own text: the indentation,
+comments and newlines around it are left out. A heredoc has two entries, its opening
+and its body. An empty argument list writes nothing and has no entry.
+
+A heredoc body is written after the line its opening is on, so it can land inside the
+range of a node that spans that line break, even one that is not the heredoc's parent.
+In `foo(<<-HEREDOC, bar { ... })` the range of the block includes the heredoc body.
+
 Ruby Versions:
 --------------
 

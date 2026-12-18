@@ -58,9 +58,11 @@ module Unparser
       end
 
       def emit_send_target
-        target_writer.emit_receiver
-        target_writer.emit_selector
-        target_writer.emit_arguments_without_heredoc_body
+        buffer.record_node(target) do
+          target_writer.emit_receiver
+          target_writer.emit_selector
+          target_writer.emit_arguments_without_heredoc_body
+        end
       end
 
       # NOTE: mutant fails on Ruby < 3.4

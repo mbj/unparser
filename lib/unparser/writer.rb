@@ -17,12 +17,14 @@ module Unparser
 
     # mutant:disable
     def emitter(node)
-      Emitter.emitter(
-        buffer:               buffer,
-        comments:             comments,
-        explicit_encoding:    explicit_encoding,
-        local_variable_scope: local_variable_scope,
-        node:                 node
+      buffer.record_nodes(
+        Emitter.emitter(
+          buffer:               buffer,
+          comments:             comments,
+          explicit_encoding:    explicit_encoding,
+          local_variable_scope: local_variable_scope,
+          node:                 node
+        )
       )
     end
 

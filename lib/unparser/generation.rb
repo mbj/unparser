@@ -51,7 +51,8 @@ module Unparser
 
     def emit_eol_comments
       comments.take_eol_comments.each do |comment|
-        write(' ', comment.text)
+        buffer.append_comment(' ')
+        buffer.append_comment(comment.text)
       end
     end
 
@@ -73,19 +74,11 @@ module Unparser
     end
 
     def emit_comments(comments)
-      max = comments.size - 1
-      comments.each_with_index do |comment, index|
-        if comment.type.equal?(:document)
-          buffer.append_without_prefix(comment.text.chomp)
-        else
-          write(comment.text)
-        end
-        buffer.nl if index < max
-      end
+      buffer.append_comments(comments)
     end
 
     def write(*strings)
-      strings.each(&buffer.method(:append))
+      strings.each { |string| buffer.append(string) }
     end
 
     def k_end
@@ -122,11 +115,11 @@ module Unparser
       with_indent(indent: indent) do
         if n_begin?(node)
           if node.children.empty?
-            write('()')
+            buffer.record_node(node) { write('()') }
           elsif node.children.one?
             visit_deep(node)
           else
-            emit_body_inner(node)
+            buffer.record_node(node) { emit_body_inner(node) }
           end
         else
           visit_deep(node)
@@ -203,7 +196,7 @@ module Unparser
 
     def emit_body_ensure_rescue(node)
       if n_ensure?(node)
-        emit_ensure(node)
+        buffer.record_node(node) { emit_ensure(node) }
       elsif n_rescue?(node)
         emit_rescue_regular(node)
       else
@@ -221,11 +214,11 @@ module Unparser
     end
 
     def emitter(node)
-      Emitter.emitter(**to_h, node: node)
+      buffer.record_nodes(Emitter.emitter(**to_h, node: node))
     end
 
     def writer_with(klass, node:, **attributes)
-      klass.new(to_h.merge(node: node, **attributes))
+      buffer.record_nodes(klass.new(to_h.merge(node: node, **attributes)))
     end
 
     def visit(node)
@@ -234,6 +227,12 @@ module Unparser
 
     def visit_deep(node)
       emitter(node).tap(&:write_to_buffer)
+    end
+
+    # Visit a node built by the emitter, which is not part of the AST
+    # being unparsed and so gets no source map entry
+    def visit_synthetic(node)
+      buffer.without_entry(node) { visit(node) }
     end
 
     def first_child

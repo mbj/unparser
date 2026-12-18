@@ -478,12 +478,24 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       excludes.flat_map { |file| ['--ignore', file] }
     end
 
+    # The corpus has binary strings, so the report of a failure is kept
+    # ASCII: mutant cannot report a killed mutation whose output is not.
+    def expect_corpus_passes(arguments)
+      output   = StringIO.new
+      original = $stdout
+      $stdout  = output
+      status   = Unparser::CLI.run(arguments + version_excludes)
+    ensure
+      $stdout = original
+      expect(status).to be(0), output.string.lines.grep_v(/\ASuccess: /).join.dump
+    end
+
     it 'passes the literal corpus' do
-      expect(Unparser::CLI.run(%w[test/corpus/literal --literal] + version_excludes)).to be(0)
+      expect_corpus_passes(%w[test/corpus/literal --literal])
     end
 
     it 'passes the semantic corpus' do
-      expect(Unparser::CLI.run(%w[test/corpus/semantic] + version_excludes)).to be(0)
+      expect_corpus_passes(%w[test/corpus/semantic])
     end
   end
 end
