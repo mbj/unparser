@@ -121,6 +121,28 @@ A heredoc body is written after the line its opening is on, so it can land insid
 range of a node that spans that line break, even one that is not the heredoc's parent.
 In `foo(<<-HEREDOC, bar { ... })` the range of the block includes the heredoc body.
 
+To find the tokens of each node in the generated source, such as the selector of a call
+or the keyword and `end` of a `def`:
+
+```ruby
+require 'unparser'
+
+node = Unparser.parse('foo.bar(1)')
+
+source, locations = Unparser.unparse_with_locations(node)
+
+location = locations.for_node(node) # a Parser::Source::Map::Send
+
+location.selector.source # => "bar"
+location.begin.source    # => "("
+```
+
+The generated source is parsed again, and each node gets the location the parser computed
+for the node at the same place, so its tokens and ranges follow the parser's conventions.
+Where the two ASTs differ, the nodes of that subtree have no location: that happens only for
+an AST the parser would not build, or for a local variable that is one only through
+`static_local_variables`.
+
 Ruby Versions:
 --------------
 
