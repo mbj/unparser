@@ -206,15 +206,13 @@ module Unparser # rubocop:disable Metrics/ModuleLength
       static_local_variables: ast.static_local_variables
     )
 
-    buffer.record_node(ast.node) do
-      Emitter::Root.new(
-        buffer:               buffer,
-        comments:             Comments.new(ast.comments),
-        explicit_encoding:    ast.explicit_encoding,
-        local_variable_scope: local_variable_scope,
-        node:                 ast.node
-      ).write_to_buffer
-    end
+    Emitter::Root.new(
+      buffer:               buffer,
+      comments:             Comments.new(ast.comments),
+      explicit_encoding:    ast.explicit_encoding,
+      local_variable_scope: local_variable_scope,
+      node:                 ast.node
+    ).write_to_buffer
 
     buffer
   end

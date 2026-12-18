@@ -410,6 +410,15 @@ module Unparser
         @generator = generator
       end
 
+      # Answer whether the node is written as a symbol name
+      #
+      # A query writes nothing, so it is not recorded.
+      #
+      # @return [Boolean, nil]
+      def symbol_name
+        @generator.symbol_name
+      end
+
     private
 
       def respond_to_missing?(name, include_private)

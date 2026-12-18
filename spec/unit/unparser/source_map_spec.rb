@@ -257,6 +257,10 @@ RSpec.describe Unparser::Buffer do
           @buffer = buffer
         end
 
+        def symbol_name
+          :symbol_name
+        end
+
         def emit(prefix, suffix:)
           @buffer.append(prefix)
           @buffer.append(yield)
@@ -294,6 +298,13 @@ RSpec.describe Unparser::Buffer do
       expect(recorder.respond_to?(:secret)).to be(false)
       expect(recorder.respond_to?(:secret, true)).to be(true)
       expect(recorder.respond_to?(:unknown, true)).to be(false)
+    end
+
+    it 'asks the generator for its symbol name without recording the node' do
+      result = object.record_nodes(generator).symbol_name
+
+      expect(result).to be(:symbol_name)
+      expect(ranges).to eql([])
     end
   end
 
@@ -500,6 +511,36 @@ RSpec.describe Unparser, '.unparse_with_source_map' do
     expect(texts(generated, source_map, node.children.last)).to eql(['bar'])
   end
 
+  it 'maps a root heredoc to its opening and its body' do
+    node, generated, source_map = unparse("<<~DOC\n  \#{x}\n  \\\\d\n  b\nDOC\n")
+
+    expect(texts(generated, source_map, node)).to eql(['<<-HEREDOC', "\#{x}\n\\\\d\nb\nHEREDOC"])
+  end
+
+  it 'leaves the heredoc bodies out of the root node' do
+    node, generated, source_map = unparse("foo(<<~DOC, 1)\n  \#{x}\n  \\\\d\n  b\nDOC\n")
+
+    expect(texts(generated, source_map, node)).to eql(['foo(<<-HEREDOC, 1)'])
+  end
+
+  it 'maps the call of a block to one entry' do
+    node, generated, source_map = unparse('a.foo(1) { x }')
+
+    expect(texts(generated, source_map, node.children.first)).to eql(['a.foo(1)'])
+  end
+
+  it 'maps the call of a block without arguments to one entry' do
+    node, generated, source_map = unparse('foo { x }')
+
+    expect(texts(generated, source_map, node.children.first)).to eql(['foo'])
+  end
+
+  it 'maps the left side of a binary operator to one entry' do
+    node, generated, source_map = unparse('a && b')
+
+    expect(texts(generated, source_map, node.children.first)).to eql(['a'])
+  end
+
   it 'maps the bodies of several heredocs' do
     node, generated, source_map = unparse(<<~'RUBY')
       foo(<<~A, <<~B)
@@ -625,6 +666,7 @@ RSpec.describe Unparser, '.unparse_with_source_map' do
 
   describe 'on the test corpus' do
     WHITESPACE_CONTENT = %i[str dstr xstr].freeze
+    HEREDOC_OPENING    = '<<-HEREDOC'
 
     def nodes(node, parent = nil, &block)
       yield node, parent
@@ -658,6 +700,11 @@ RSpec.describe Unparser, '.unparse_with_source_map' do
 
           expect(entries).not_to be_empty, "no entry for #{node.type} in #{path}"
           expect(entries.uniq(&:generated_range).size).to eql(entries.size), "duplicate #{node.type} in #{path}"
+
+          # Only a heredoc is split, into its opening and its body
+          unless generated[entries.first.generated_range].eql?(HEREDOC_OPENING)
+            expect(entries.size).to be(1), "#{entries.size} entries for #{node.type} in #{path}"
+          end
 
           unless WHITESPACE_CONTENT.include?(node.type)
             entries.each do |entry|
