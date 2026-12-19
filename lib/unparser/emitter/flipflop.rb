@@ -9,15 +9,6 @@ module Unparser
         eflipflop: '...'
       }.freeze
 
-      SYMBOLS = {
-        eflipflop: :tDOT3,
-        iflipflop: :tDOT2
-      }.freeze
-
-      def symbol_name
-        true
-      end
-
       handle(*MAP.keys)
 
       children :left, :right

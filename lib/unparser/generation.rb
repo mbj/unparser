@@ -7,11 +7,8 @@ module Unparser
 
     private_constant(*constants(false))
 
-    def symbol_name; end
-
     def write_to_buffer
       with_comments { dispatch }
-      self
     end
 
   private

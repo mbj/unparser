@@ -370,6 +370,59 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_source '-(2)'
     end
 
+    context 'and / or with an operand only their keyword can have' do
+      [
+        'a = 1',
+        'A = 1',
+        '@a = 1',
+        '@@a = 1',
+        '$a = 1',
+        'a ||= 1',
+        'a &&= 1',
+        'a += 1',
+        'a[1] = 2',
+        'a.b=1',
+        'a&.b=1',
+        'a = 1 and b',
+        'a and return',
+        'a or next',
+        'a in b',
+        '1..2',
+        '1...2'
+      ].each do |left|
+        assert_source "#{left} and c"
+        assert_source "#{left} or c"
+      end
+
+      %w[return break next].each do |right|
+        assert_source "a and #{right}"
+        assert_source "a or #{right}"
+      end
+
+      # Prism rejects these, as they have no value
+      %i[return break next].each do |type|
+        it "unparses #{type} on the left of and" do
+          expect(Unparser.unparse(s(:and, s(type), s(:self)))).to eql("#{type} and self")
+        end
+      end
+
+      assert_source 'a and b in c'
+      assert_source 'a || b and c'
+      assert_source "if a..b and c\nend"
+      assert_source "if a...b or c\nend"
+    end
+
+    context 'and / or with operands their operator can have' do
+      assert_source 'a && b'
+      assert_source 'a || b'
+      assert_source 'a && b && c'
+      assert_source 'a || b || c'
+      assert_source 'a && b || c'
+      assert_source 'a.b == 1 && c'
+      assert_source 'a && (b = 1)'
+      assert_source "def self.a=(b)\nend && c"
+    end
+
     context 'op assign' do
       %w(|= ||= &= &&= += -= *= /= **= %=).each do |op|
         assert_source "self.foo #{op} bar"

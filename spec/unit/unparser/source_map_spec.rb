@@ -271,10 +271,6 @@ RSpec.describe Unparser::Buffer do
           @buffer = buffer
         end
 
-        def symbol_name
-          :symbol_name
-        end
-
         def emit(prefix, suffix:)
           @buffer.append(prefix)
           @buffer.append(yield)
@@ -312,13 +308,6 @@ RSpec.describe Unparser::Buffer do
       expect(recorder.respond_to?(:secret)).to be(false)
       expect(recorder.respond_to?(:secret, true)).to be(true)
       expect(recorder.respond_to?(:unknown, true)).to be(false)
-    end
-
-    it 'asks the generator for its symbol name without recording the node' do
-      result = object.record_nodes(generator).symbol_name
-
-      expect(result).to be(:symbol_name)
-      expect(ranges).to eql([])
     end
   end
 
