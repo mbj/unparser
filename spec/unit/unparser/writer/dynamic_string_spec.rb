@@ -58,7 +58,6 @@ RSpec.describe 'Dynamic string unparsing edge cases' do
 
     it 'handles very large dynamic strings without performance issues' do
       # Create a large dynamic string with many segments
-      # This ensures exhaustive search is efficient in practice
       parts = []
       20.times do |i|
         parts << '"str' + i.to_s + '"'
@@ -68,8 +67,6 @@ RSpec.describe 'Dynamic string unparsing edge cases' do
 
       ast = Unparser.parse(code)
 
-      # Should complete quickly despite exponential search space
-      # Early termination on first valid segmentation makes this efficient
       unparsed = nil
       elapsed = Benchmark.realtime { unparsed = Unparser.unparse(ast) }
 
@@ -79,8 +76,15 @@ RSpec.describe 'Dynamic string unparsing edge cases' do
       expect(ast).to eq(reparsed)
     end
 
+    # The local variable is assigned outside of the string, so no way to
+    # write it round trips. Trying each way to split it never finished.
+    it 'fails for a large dynamic string that does not round trip' do
+      dstr = Unparser.parse(%(x = 1; "#{'#{x}a' * 20}")).children.last
+
+      expect { Unparser.unparse(dstr) }.to raise_error(Unparser::UnsupportedNodeError)
+    end
+
     it 'handles deeply nested string concatenation' do
-      # Test case that exercises the recursive segmentation search
       code = '"a" "b" "c" "#{x}" "d" "e" "f" "#{y}" "g" "h"'
       ast = Unparser.parse(code)
       unparsed = Unparser.unparse(ast)
