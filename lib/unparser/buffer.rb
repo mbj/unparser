@@ -105,6 +105,7 @@ module Unparser
     def append_comments(comments)
       comments.each_with_index do |comment, index|
         nl unless index.zero?
+        nl if becomes_encoding_comment?(comment)
         if comment.document?
           write(comment.text.chomp)
         else
@@ -352,6 +353,27 @@ module Unparser
   private
 
     INDENT_SPACE = '  '.freeze
+
+    # Ruby reads the encoding of source from a magic comment at the start
+    # of its first line, or of its second after a shebang. Blank lines and
+    # indentation before comments are not written, so a comment that was
+    # not at either can come to stand there and change how the source is
+    # read. A blank line before it keeps it off.
+    def becomes_encoding_comment?(comment)
+      Parser::Source::Buffer::ENCODING_RE.match?(comment.text) &&
+        encoding_line_start?(@content) &&
+        !encoding_comment_in_source?(comment.location.expression)
+    end
+
+    def encoding_comment_in_source?(range)
+      range.column.zero? && encoding_line_start?(range.source_buffer.source[0, range.begin_pos])
+    end
+
+    # Whether the text that comes before is where Ruby reads the encoding
+    # from
+    def encoding_line_start?(before)
+      before.empty? || (before.start_with?('#!') && before.count(NL).eql?(1))
+    end
 
     def prefix
       write(INDENT_SPACE * @indent)

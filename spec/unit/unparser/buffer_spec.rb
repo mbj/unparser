@@ -173,6 +173,54 @@ RSpec.describe Unparser::Buffer do
     it_behaves_like 'a command method'
   end
 
+  describe '#append_comments' do
+    def comments(source)
+      Unparser.parser.parse_with_comments(Unparser.buffer(source)).last
+    end
+
+    def append(before, comments)
+      described_class.new.write(before).append_comments(comments).content
+    end
+
+    it 'writes each comment on a line of its own' do
+      expect(append('', comments("# a\n\n# b\nfoo\n"))).to eql("# a\n# b")
+    end
+
+    it 'keeps a blank line after a shebang before a comment naming an encoding' do
+      expect(append('', comments("#!/usr/bin/env ruby\n\n# encoding: binary\nfoo\n")))
+        .to eql("#!/usr/bin/env ruby\n\n# encoding: binary")
+    end
+
+    [
+      ['',      "\n# encoding: binary\nfoo\n"],
+      ['',      "  # encoding: binary\nfoo\n"],
+      ['',      "# a\n# encoding: binary\nfoo\n"],
+      ['',      "#!x\n# a\n# encoding: binary\nfoo\n"],
+      ["#!x\n", "#!x\n  # encoding: binary\nfoo\n"],
+      ["#!x\n", "#!x\n\n# -*- coding: binary -*-\nfoo\n"]
+    ].each do |before, source|
+      it "keeps the last comment of #{source.inspect} off the line after #{before.inspect}" do
+        comment = comments(source).last
+
+        expect(append(before, [comment])).to eql("#{before}\n#{comment.text}")
+      end
+    end
+
+    [
+      ['',           "# encoding: binary\nfoo\n"],
+      ["#!x\n",      "#!x\n# encoding: binary\nfoo\n"],
+      ['',           "\n# a\nfoo\n"],
+      ["# a\n",      "\n# encoding: binary\nfoo\n"],
+      ["#!x\n# a\n", "\n# encoding: binary\nfoo\n"]
+    ].each do |before, source|
+      it "writes the last comment of #{source.inspect} right after #{before.inspect}" do
+        comment = comments(source).last
+
+        expect(append(before, [comment])).to eql(before + comment.text)
+      end
+    end
+  end
+
   describe '#write_encoding' do
     let(:object) { described_class.new }
 
