@@ -26,6 +26,14 @@ module Unparser
         effective_writer.emit_send_mlhs
       end
 
+      def emit_command
+        effective_writer.emit_send_command
+      end
+
+      def emit_send_command
+        dispatch
+      end
+
       def emit_selector
         write(details.string_selector)
       end

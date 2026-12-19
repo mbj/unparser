@@ -9,6 +9,16 @@ module Unparser
 
       children :target, :arguments, :body
 
+      def emit_command
+        return dispatch if n_lambda?(target)
+
+        visit_command(target)
+        write(' do')
+        emit_block_arguments
+        emit_optional_body_ensure_rescue(body)
+        k_end
+      end
+
     private
 
       def dispatch

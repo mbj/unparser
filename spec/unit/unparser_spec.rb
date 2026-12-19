@@ -423,6 +423,114 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_source "def self.a=(b)\nend && c"
     end
 
+    context 'rescue modifier that takes a statement, as it follows a command' do
+      ['a = ', 'A = ', 'a::A = ', '@a = ', 'a ||= ', 'a &&= ', 'a += ', 'a[1] = ', 'a.b=', 'a = b = '].each do |target|
+        assert_source "#{target}foo 1 rescue c => d"
+      end
+
+      [
+        'foo 1, 2',
+        'foo a: 1',
+        'foo(1).bar 2',
+        'foo&.bar 1',
+        'super 1, 2',
+        'yield 1, 2',
+        "foo 1 do\nend",
+        "foo 1 do |b, c|\n  b\nend",
+        "foo 1 do\n  b\nrescue\n  c\nend",
+        "super 1 do\nend",
+        "foo 1 do\nend.bar",
+        "foo {\n}.bar 1"
+      ].each do |command|
+        assert_source "a = #{command} rescue c => d"
+      end
+
+      ['a in b', 'return 1', 'break 1', 'next 1', 'b and return', 'b or c in d', 'b = c => d'].each do |handler|
+        assert_source "a = foo 1 rescue #{handler}"
+      end
+
+      assert_source <<~'RUBY'
+        a = foo 1 do # first
+          b # second
+        end rescue c => d # third
+      RUBY
+
+      ['b', 'return', 'b && c', 'b = 1'].each do |handler|
+        assert_source "a = foo(1) rescue #{handler}"
+      end
+    end
+
+    context 'rescue modifier after an assignment' do
+      assert_source 'a = b = c ||= foo(1) rescue d rescue e'
+      assert_source 'a = 1, 2'
+      assert_source 'a = 1, 2 rescue 3'
+      assert_source 'a = [1] rescue 2'
+    end
+
+    # Prism 1 cannot parse these, or parses them as something else
+    context 'rescue modifier that only some parsers read correctly' do
+      def assert_unparses(node, expected)
+        expect(Unparser.unparse(node)).to eql(expected)
+      end
+
+      def rescued(body, handler)
+        s(:rescue, body, s(:resbody, nil, nil, handler), nil)
+      end
+
+      def masgn(*source)
+        s(:masgn, s(:mlhs, s(:lvasgn, :b), s(:lvasgn, :c)), *source)
+      end
+
+      let(:command) { s(:send, nil, :foo, s(:int, 1)) }
+      let(:foo)     { s(:send, nil, :foo) }
+
+      it 'writes a multiple assignment in the modifier' do
+        assert_unparses(s(:lvasgn, :a, rescued(command, masgn(s(:self)))), 'a = foo 1 rescue (b, c) = self')
+      end
+
+      it 'writes a command before a modifier with a modifier in it' do
+        handler = s(:lvasgn, :d, rescued(command, masgn(s(:self))))
+
+        assert_unparses(s(:lvasgn, :a, rescued(command, handler)), 'a = foo 1 rescue d = foo 1 rescue (b, c) = self')
+      end
+
+      it 'writes a command in an assignment before the modifier' do
+        {
+          s(:lvasgn, :a)                  => 'a = ',
+          s(:casgn, nil, :A)              => 'A = ',
+          s(:indexasgn, foo, s(:int, 1))  => 'foo[1] = ',
+          s(:send, foo, :a=)              => 'foo.a=',
+          s(:csend, foo, :a=)             => 'foo&.a=',
+          s(:or_asgn, s(:lvasgn, :a))     => 'a ||= ',
+          s(:op_asgn, s(:lvasgn, :a), :+) => 'a += ',
+          masgn                           => '(b, c) = '
+        }.each do |target, expected|
+          inner = s(:lvasgn, :d, rescued(command, foo))
+
+          assert_unparses(rescued(target << command, s(:self)), "#{expected}foo 1 rescue self")
+          assert_unparses(rescued(target << inner, s(:self)), "#{expected}d = foo 1 rescue foo rescue self")
+        end
+      end
+
+      it 'keeps what cannot be a command' do
+        assert_unparses(rescued(masgn(foo), s(:self)), '(b, c) = foo rescue self')
+        assert_unparses(rescued(masgn(s(:send, command, :bar)), s(:self)), '(b, c) = foo(1).bar rescue self')
+        assert_unparses(rescued(masgn(s(:send, foo, :+, foo)), s(:self)), '(b, c) = foo + foo rescue self')
+        assert_unparses(rescued(masgn(s(:array, foo)), s(:self)), '(b, c) = [foo] rescue self')
+        assert_unparses(rescued(masgn(s(:super)), s(:self)), '(b, c) = super() rescue self')
+        assert_unparses(rescued(masgn(s(:yield)), s(:self)), '(b, c) = yield rescue self')
+        assert_unparses(rescued(masgn(s(:block, s(:lambda), s(:args), nil)), s(:self)), "(b, c) = ->() {\n} rescue self")
+      end
+
+      it 'writes an endless method for a negated modifier' do
+        negated = s(:send, rescued(foo, s(:self)), :!)
+
+        assert_unparses(s(:def, :a, s(:args), negated), 'def a = not foo rescue self')
+        assert_unparses(s(:def, :a, s(:args), s(:send, negated, :!)), 'def a = not not foo rescue self')
+        assert_unparses(s(:defs, s(:self), :a, s(:args, s(:arg, :b)), negated), 'def self.a(b) = not foo rescue self')
+      end
+    end
+
     context 'op assign' do
       %w(|= ||= &= &&= += -= *= /= **= %=).each do |op|
         assert_source "self.foo #{op} bar"

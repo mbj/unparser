@@ -21,11 +21,26 @@ module Unparser
       end
 
       def emit_postcontrol
+        return emit_command if body && (n_masgn?(body) || n_assignment?(body))
+
+        emit_argument
+      end
+
+      def emit_argument
         visit(body) if body
-        writer_with(Resbody, node: rescue_body).emit_postcontrol
+        emit_modifier
+      end
+
+      def emit_command
+        visit_command(body)
+        emit_modifier
       end
 
     private
+
+      def emit_modifier
+        writer_with(Resbody, node: rescue_body).emit_postcontrol
+      end
 
       def else_node
         children.last

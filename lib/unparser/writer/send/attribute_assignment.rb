@@ -13,10 +13,17 @@ module Unparser
           write('=')
 
           if arguments.one?
-            visit(first_argument)
+            visit_assigned(first_argument)
           else
             parentheses { delimited(arguments) }
           end
+        end
+
+        def emit_send_command
+          emit_receiver
+          emit_attribute
+          write('=')
+          visit_command(first_argument)
         end
 
         def emit_send_mlhs

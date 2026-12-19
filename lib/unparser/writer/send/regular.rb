@@ -11,6 +11,15 @@ module Unparser
           emit_arguments
         end
 
+        def emit_send_command
+          return emit_command_receiver if arguments.empty?
+
+          emit_receiver
+          emit_selector
+          ws
+          delimited(arguments)
+        end
+
         def emit_send_mlhs
           dispatch
         end
@@ -27,6 +36,16 @@ module Unparser
           emit_operator
         end
 
+      private
+
+        # `a b do end.c` is a command, because the call in it is one
+        def emit_command_receiver
+          return dispatch unless receiver && n_block?(receiver)
+
+          visit_command(receiver)
+          emit_operator
+          emit_selector
+        end
       end # Regular
     end # Send
   end # Writer

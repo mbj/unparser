@@ -6,6 +6,10 @@ module Unparser
     class Rescue < self
       handle :rescue
 
+      def emit_command
+        writer_with(Writer::Rescue, node:).emit_command
+      end
+
     private
 
       def dispatch

@@ -11,6 +11,16 @@ module Unparser
       with_comments { dispatch }
     end
 
+    # Write the node as a command where it can be one
+    #
+    # A command is a call without parentheses around its arguments, or an
+    # assignment of one.
+    #
+    # @return [undefined]
+    def emit_command
+      dispatch
+    end
+
   private
 
     def delimited(nodes, delimiter = ', ', &block)
@@ -220,6 +230,28 @@ module Unparser
 
     def visit(node)
       emitter(node).write_to_buffer
+    end
+
+    def visit_command(node)
+      if n_array?(node) && node.children.size > 1
+        buffer.record_node(node) { delimited(node.children) }
+      else
+        emitter(node).emit_command
+      end
+    end
+
+    # Visit the value of an assignment
+    #
+    # The rescue modifier in `a = b(c) rescue d` only takes an argument, but
+    # the one in `a = b c rescue d` takes any statement.
+    def visit_assigned(node)
+      if !n_rescue?(node)
+        visit(node)
+      elsif statement?(node)
+        visit_command(node)
+      else
+        writer_with(Writer::Rescue, node:).emit_argument
+      end
     end
 
     def visit_deep(node)

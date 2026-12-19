@@ -10,6 +10,10 @@ module Unparser
         writer.emit_mlhs
       end
 
+      def emit_command
+        writer.emit_command
+      end
+
     private
 
       def dispatch

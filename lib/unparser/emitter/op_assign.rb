@@ -14,12 +14,21 @@ module Unparser
 
       handle(*MAP.keys)
 
+      def emit_command
+        emit_target
+        visit_command(expression)
+      end
+
     private
 
       def dispatch
+        emit_target
+        visit_assigned(expression)
+      end
+
+      def emit_target
         emitter(target).emit_mlhs
         write(' ', MAP.fetch(node.type), ' ')
-        visit(expression)
       end
 
     end # BinaryAssign
@@ -30,12 +39,21 @@ module Unparser
 
       children :target, :operator, :value
 
+      def emit_command
+        emit_target
+        visit_command(value)
+      end
+
     private
 
       def dispatch
+        emit_target
+        visit_assigned(value)
+      end
+
+      def emit_target
         emitter(first_child).emit_mlhs
         emit_operator
-        visit(value)
       end
 
       def emit_operator

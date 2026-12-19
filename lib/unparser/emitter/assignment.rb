@@ -7,6 +7,12 @@ module Unparser
     class Assignment < self
       BINARY_OPERATOR = %i[and or].freeze
 
+      def emit_command
+        emit_left
+        write(' = ')
+        visit_command(right)
+      end
+
     private
 
       def dispatch
@@ -22,24 +28,11 @@ module Unparser
         if BINARY_OPERATOR.include?(right.type)
           writer_with(Writer::Binary, node: right).emit_operator
         elsif n_array?(right)
-          emit_array
+          visit_command(right)
         else
-          right_emitter.write_to_buffer
+          visit_assigned(right)
         end
       end
-
-      def emit_array
-        if right.children.size > 1
-          buffer.record_node(right) { delimited(right.children) }
-        else
-          right_emitter.write_to_buffer
-        end
-      end
-
-      def right_emitter
-        emitter(right)
-      end
-      memoize :right_emitter
 
       abstract_method :emit_left
 

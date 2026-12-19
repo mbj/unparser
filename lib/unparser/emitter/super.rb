@@ -7,6 +7,13 @@ module Unparser
     class Super < self
       handle :super
 
+      def emit_command
+        return dispatch if children.empty?
+
+        write('super ')
+        delimited(children)
+      end
+
     private
 
       def dispatch
