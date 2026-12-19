@@ -201,7 +201,7 @@ For dependency reduction reasons unparser ships vendored (and reduced) versions 
 * [adamantium](https://github.com/dkubb/adamantium) -> Unparser::Adamantium
 * [anima](https://github.com/mbj/anima) -> Unparser::Anima
 * [equalizer](https://github.com/dkubb/equalizer) -> Unparser::Equalizer
-* [memoizable](https://github.com/dkubb/memoizable) -> Unparser::Memoizable
+* [memoizable](https://github.com/dkubb/memoizable) -> Unparser::Adamantium
 * [mprelude](http://prelude.rubyforge.org/) -> Unparser::Either
 
 Contributing

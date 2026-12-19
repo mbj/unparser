@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require 'monitor'
+
 module Unparser
   # Allows objects to be made immutable
   #

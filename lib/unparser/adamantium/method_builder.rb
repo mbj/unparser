@@ -81,15 +81,13 @@ module Unparser
       end
 
       def create_memoized_method
-        name =   @method_name
+        name   = @method_name
         method = @original_method
-        @descendant.module_eval do
-          define_method(name) do |&block|
-            fail BlockNotAllowedError.new(self.class, name) if block
+        @descendant.define_method(name) do |&block|
+          fail BlockNotAllowedError.new(self.class, name) if block
 
-            memoized_method_cache.fetch(name) do
-              method.bind(self).call.freeze
-            end
+          memoized_method_cache.fetch(name) do
+            method.bind_call(self).freeze
           end
         end
       end
