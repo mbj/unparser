@@ -12,6 +12,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `Unparser.unparse_with_source_map` and `Unparser.unparse_ast_with_source_map`, which also return a source map from each AST node to its range in the generated source ([#434](https://github.com/mbj/unparser/pull/434))
 - Support for the syntax that is new in Ruby 4.1: `&nil` parameters, and a trailing comma in the parameters of a method definition. It needs Prism 2 ([#485](https://github.com/mbj/unparser/pull/485))
 
+### Changed
+
+- Update the vendored Memoizable to 0.5.1. Memoizing a method allocates one object less each time, which is up to 7% fewer allocations for an unparse ([#493](https://github.com/mbj/unparser/pull/493))
+
 ### Fixed
 
 - Unparsing of heredocs with a backslash or `\n` escape after an interpolation ([#472](https://github.com/mbj/unparser/pull/472))
