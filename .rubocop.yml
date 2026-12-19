@@ -1,3 +1,6 @@
+plugins:
+  - rubocop-performance
+
 AllCops:
   Include:
     - 'lib/unparser.rb'
@@ -121,3 +124,7 @@ Naming/PredicateMethod:
 Style/OneClassPerFile:
   Exclude:
   - bin/**/*
+
+# Passing a method as a block is the style here, as in `each(&method(:visit))`
+Performance/MethodObjectAsBlock:
+  Enabled: false
