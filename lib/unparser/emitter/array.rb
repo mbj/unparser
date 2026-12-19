@@ -15,7 +15,7 @@ module Unparser
       end
 
       def emitters
-        children.map(&method(:emitter))
+        children.map { |child| emitter(child) }
       end
       memoize :emitters
     end # Array

@@ -21,8 +21,7 @@ module Unparser
         write('case ')
         visit(target)
         nl
-        patterns.each(&method(:visit))
-        nl unless buffer.fresh_line?
+        patterns.each { |pattern| visit(pattern) }
         emit_else_branch
         k_end
       end

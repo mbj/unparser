@@ -62,7 +62,7 @@ module Unparser
       #
       # @api public
       def abstract_method(*names)
-        names.each(&method(:create_abstract_instance_method))
+        names.each { |name| create_abstract_instance_method(name) }
         self
       end
 
@@ -82,7 +82,7 @@ module Unparser
       #
       # @api private
       def abstract_singleton_method(*names)
-        names.each(&method(:create_abstract_singleton_method))
+        names.each { |name| create_abstract_singleton_method(name) }
         self
       end
 

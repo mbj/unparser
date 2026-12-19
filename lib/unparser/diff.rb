@@ -40,7 +40,7 @@ module Unparser
     def colorized_diff
       return unless diff
 
-      diff.lines.map(&self.class.method(:colorize_line)).join
+      diff.lines.map { |line| colorize_line(line) }.join
     end
     memoize :colorized_diff
 
@@ -89,7 +89,7 @@ module Unparser
       [old, new].map(&:length).max
     end
 
-    def self.colorize_line(line)
+    def colorize_line(line)
       case line[0]
       when ADDITION
         Color::GREEN
@@ -99,7 +99,6 @@ module Unparser
         Color::NONE
       end.format(line)
     end
-    private_class_method :colorize_line
 
   end # Diff
 end # Unparser

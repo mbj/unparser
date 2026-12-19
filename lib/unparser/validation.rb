@@ -67,12 +67,12 @@ module Unparser
       original_ast = parse_ast_either(original_source)
 
       generated_source = original_ast
-        .lmap(&method(:const_unit))
-        .bind(&method(:unparse_ast_either))
+        .lmap { |value| const_unit(value) }
+        .bind { |ast| unparse_ast_either(ast) }
 
       generated_node = generated_source
-        .lmap(&method(:const_unit))
-        .bind(&method(:parse_ast_either))
+        .lmap { |value| const_unit(value) }
+        .bind { |source| parse_ast_either(source) }
         .fmap(&:node)
 
       new(
@@ -95,8 +95,8 @@ module Unparser
       generated_source = Unparser.unparse_ast_either(ast)
 
       generated_node = generated_source
-        .lmap(&method(:const_unit))
-        .bind(&method(:parse_ast_either))
+        .lmap { |value| const_unit(value) }
+        .bind { |source| parse_ast_either(source) }
         .fmap(&:node)
 
       new(

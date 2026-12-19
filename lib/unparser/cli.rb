@@ -198,7 +198,7 @@ module Unparser
         end
       else
         @targets
-      end.reject(&@ignore.method(:include?))
+      end.reject { |target| @ignore.include?(target) }
     end
 
     # mutant:disable

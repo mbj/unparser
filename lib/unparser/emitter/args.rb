@@ -35,12 +35,12 @@ module Unparser
       end
 
       def normal_arguments
-        children.reject(&method(:n_shadowarg?))
+        children.reject { |child| n_shadowarg?(child) }
       end
       memoize :normal_arguments
 
       def shadowargs
-        children.select(&method(:n_shadowarg?))
+        children.select { |child| n_shadowarg?(child) }
       end
       memoize :shadowargs
 
