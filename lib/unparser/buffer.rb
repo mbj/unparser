@@ -105,7 +105,7 @@ module Unparser
     def append_comments(comments)
       comments.each_with_index do |comment, index|
         nl unless index.zero?
-        nl if becomes_encoding_comment?(comment)
+        keep_encoding_as_read(comment) if ENCODING_COMMENT.match?(comment.text) && encoding_line_start?(@content)
         if comment.document?
           write(comment.text.chomp)
         else
@@ -354,19 +354,31 @@ module Unparser
 
     INDENT_SPACE = '  '.freeze
 
-    # Ruby reads the encoding of source from a magic comment at the start
-    # of its first line, or of its second after a shebang. Blank lines and
-    # indentation before comments are not written, so a comment that was
-    # not at either can come to stand there and change how the source is
-    # read. A blank line before it keeps it off.
-    def becomes_encoding_comment?(comment)
-      Parser::Source::Buffer::ENCODING_RE.match?(comment.text) &&
-        encoding_line_start?(@content) &&
-        !encoding_comment_in_source?(comment.location.expression)
-    end
+    # Ruby finds the encoding of source in a magic comment on its first
+    # line, or on its second after a shebang, even an indented one, and
+    # reads `coding` in any case and with any prefix, as in `Encoding:`
+    # or vim's `fileencoding=`. This matches every such comment, and more
+    # costs only a blank line.
+    ENCODING_COMMENT = /coding\s*[:=]/i
+    BOM              = "\uFEFF"
 
-    def encoding_comment_in_source?(range)
-      range.column.zero? && encoding_line_start?(range.source_buffer.source[0, range.begin_pos])
+    # Blank lines and indentation before comments are not written, so a
+    # comment naming an encoding can come to stand where Ruby reads it
+    # from. One that was read from there in source keeps its indentation,
+    # so Ruby and parser read it as they did, though parser does not read
+    # an indented one. Any other gets a blank line before it, which keeps
+    # it off. A byte order mark is not written, so the source is read as
+    # if it had none.
+    def keep_encoding_as_read(comment)
+      range       = comment.location.expression
+      before      = range.source_buffer.source[0, range.begin_pos].delete_prefix(BOM)
+      indentation = before[/[^\n]*\z/]
+
+      if encoding_line_start?(before.delete_suffix(indentation))
+        write(indentation)
+      else
+        nl
+      end
     end
 
     # Whether the text that comes before is where Ruby reads the encoding
