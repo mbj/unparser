@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby: [ruby-3.3, ruby-3.4, ruby-4.0]
+        ruby: [ruby-3.3, ruby-3.4, ruby-4.0, ruby-4.1]
         os: [ubuntu-latest]
     steps:
     - uses: actions/checkout@v7
@@ -35,7 +35,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby: [ruby-3.3, ruby-3.4, ruby-4.0]
+        ruby: [ruby-3.3, ruby-3.4, ruby-4.0, ruby-4.1]
         os: [ubuntu-latest]
     steps:
     - uses: actions/checkout@v7
@@ -51,7 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby: [ruby-3.3, ruby-3.4, ruby-4.0]
+        ruby: [ruby-3.3, ruby-3.4, ruby-4.0, ruby-4.1]
         os: [ubuntu-latest]
     steps:
     - uses: actions/checkout@v7
@@ -69,7 +69,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby: [ruby-3.3, ruby-3.4, ruby-4.0]
+        ruby: [ruby-3.3, ruby-3.4, ruby-4.0, ruby-4.1]
         os: [ubuntu-latest]
     steps:
     - uses: actions/checkout@v7
@@ -85,7 +85,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby: [ruby-3.3, ruby-3.4, ruby-4.0]
+        ruby: [ruby-3.3, ruby-3.4, ruby-4.0, ruby-4.1]
         os: [ubuntu-latest]
     steps:
     - uses: actions/checkout@v7
@@ -101,7 +101,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby: [ruby-3.3, ruby-3.4, ruby-4.0]
+        ruby: [ruby-3.3, ruby-3.4, ruby-4.0, ruby-4.1]
         os: [ubuntu-latest]
     steps:
     - uses: actions/checkout@v7
