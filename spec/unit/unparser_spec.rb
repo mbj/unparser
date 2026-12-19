@@ -343,6 +343,11 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
+    context 'dynamic symbol with interpolated variables' do
+      assert_source ':"a#@b#@@c#$d#$1"'
+      assert_generates '%I[a#{b}c #@d]', '[:"a#{b}c", :"#@d"]'
+    end
+
     context 'op assign' do
       %w(|= ||= &= &&= += -= *= /= **= %=).each do |op|
         assert_source "self.foo #{op} bar"

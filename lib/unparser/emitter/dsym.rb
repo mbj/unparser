@@ -22,6 +22,9 @@ module Unparser
           emit_str_child(child)
         when :begin
           emit_begin_child(child)
+        else
+          write('#')
+          visit(child)
         end
       end
 
