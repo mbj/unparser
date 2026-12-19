@@ -294,7 +294,8 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
     context 'with a byte order mark before a comment naming an encoding' do
       [
         ["\uFEFF# encoding: binary\nfoo\n", "# encoding: binary\nfoo"],
-        ["\uFEFF#!/usr/bin/env ruby\n# encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n# encoding: binary\nfoo"]
+        ["\uFEFF#!/usr/bin/env ruby\n# encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"],
+        ["\uFEFF  # encoding: binary\nfoo\n", "  # encoding: binary\nfoo"]
       ].each do |input, expected|
         it "generates #{input.dump} as #{expected.dump}" do
           assert_generates_from_string(parser, input, expected)

@@ -369,15 +369,23 @@ module Unparser
     # an indented one. Ruby reads it only with nothing but whitespace
     # before it on its line, and code before it, which is there when only
     # part of the source is written, is not written. Any other gets a
-    # blank line before it, which keeps it off. A byte order mark is not written, so the source is read as
-    # if it had none. The source is compared as bytes, as parser keeps a
-    # binary one in binary.
+    # blank line before it, which keeps it off.
+    #
+    # A byte order mark is not written. Ruby still reads a comment right
+    # after one, so that keeps its place. After one, Ruby's parse.y and
+    # parser do not take a first line starting with #! as a shebang,
+    # though prism does, so a comment after such a line is kept off.
+    #
+    # The source is compared as bytes, as parser keeps a binary one in
+    # binary.
     def keep_encoding_as_read(comment)
-      range       = comment.location.expression
-      before      = range.source_buffer.source[0, range.begin_pos].b.delete_prefix(BOM)
-      line        = before[/[^\n]*\z/]
+      range  = comment.location.expression
+      before = range.source_buffer.source[0, range.begin_pos].b
+      bom    = before.delete_prefix!(BOM)
+      line   = before[/[^\n]*\z/]
+      lines  = before.delete_suffix(line)
 
-      if line.match?(/\A\s*\z/) && encoding_line_start?(before.delete_suffix(line))
+      if line.match?(/\A\s*\z/) && (lines.empty? || (!bom && encoding_line_start?(lines)))
         write(line)
       else
         nl
