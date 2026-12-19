@@ -739,6 +739,7 @@ RSpec.describe Unparser, '.unparse_with_source_map' do
     excludes = []
     excludes << 'test/corpus/literal/before/34.rb' if RUBY_VERSION >= '3.4.'
     excludes << 'test/corpus/semantic/since/40.rb' if RUBY_VERSION < '4.0.'
+    excludes << 'test/corpus/semantic/since/41.rb' if RUBY_VERSION < '4.1.'
 
     # The corpus has non-ASCII strings. Failure messages are kept ASCII,
     # as mutant cannot report a killed mutation whose output is not.
