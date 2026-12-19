@@ -111,13 +111,29 @@ module Unparser
     def keyword_left_operand?(node, left)
       case left.type
       when :or
-        n_and?(node) || keyword_operator?(left)
+        n_and?(node) || keyword_operator?(left) || ends_with_assignment?(left)
       when :and
-        keyword_operator?(left)
+        keyword_operator?(left) || ends_with_assignment?(left)
       when KEYWORD_OPERANDS, RANGES
         true
       else
-        n_assignment?(left)
+        ends_with_assignment?(left)
+      end
+    end
+
+    # Test if what follows the node would be read as part of a value
+    #
+    # As in `a && b = c` and `!b = c`.
+    def ends_with_assignment?(node)
+      case node.type
+      when :and, :or
+        ends_with_assignment?(node.children.last)
+      when :send
+        receiver, selector = node.children
+
+        setter?(node) || (selector.equal?(:!) && ends_with_assignment?(receiver))
+      else
+        n_assignment?(node)
       end
     end
 
