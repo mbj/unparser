@@ -360,7 +360,7 @@ module Unparser
     # or vim's `fileencoding=`. This matches every such comment, and more
     # costs only a blank line.
     ENCODING_COMMENT = /coding\s*[:=]/i
-    BOM              = "\uFEFF"
+    BOM              = "\uFEFF".b.freeze
 
     # Blank lines and indentation before comments are not written, so a
     # comment naming an encoding can come to stand where Ruby reads it
@@ -368,10 +368,11 @@ module Unparser
     # so Ruby and parser read it as they did, though parser does not read
     # an indented one. Any other gets a blank line before it, which keeps
     # it off. A byte order mark is not written, so the source is read as
-    # if it had none.
+    # if it had none. The source is compared as bytes, as parser keeps a
+    # binary one in binary.
     def keep_encoding_as_read(comment)
       range       = comment.location.expression
-      before      = range.source_buffer.source[0, range.begin_pos].delete_prefix(BOM)
+      before      = range.source_buffer.source[0, range.begin_pos].b.delete_prefix(BOM)
       indentation = before[/[^\n]*\z/]
 
       if encoding_line_start?(before.delete_suffix(indentation))

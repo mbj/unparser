@@ -209,6 +209,12 @@ RSpec.describe Unparser::Buffer do
       end
     end
 
+    it 'reads binary source that is not ASCII before a comment naming an encoding' do
+      source = "#!/usr/bin/caf\xC3\xA9 ruby\n# encoding: binary\nfoo\n".b
+
+      expect(append('', comments(source))).to eql("#!/usr/bin/caf\xC3\xA9 ruby\n# encoding: binary".b)
+    end
+
     it 'keeps the indentation of a comment naming an encoding where it was read from' do
       expect(append('', comments("  # encoding: binary\nfoo\n"))).to eql('  # encoding: binary')
       expect(append('', comments("#!x\n\t# encoding: binary\nfoo\n"))).to eql("#!x\n\t# encoding: binary")
