@@ -265,6 +265,19 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_source ''
     end
 
+    context 'with a comment naming an encoding off the lines Ruby reads it from' do
+      assert_generates "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"
+      assert_generates "#!/usr/bin/env ruby\n\n\n# encoding: bogus\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: bogus\nfoo"
+      assert_generates "\n# -*- coding: binary -*-\nfoo\n", "\n# -*- coding: binary -*-\nfoo"
+      assert_generates "\n#!/usr/bin/env ruby\n# encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"
+      assert_generates "  # encoding: binary\nfoo\n", "\n# encoding: binary\nfoo"
+      assert_generates "#!/usr/bin/env ruby\n  # encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"
+      assert_generates "# a\n\n# encoding: binary\nfoo\n", "# a\n# encoding: binary\nfoo"
+      assert_generates "#!/usr/bin/env ruby\n\n# a\nfoo\n", "#!/usr/bin/env ruby\n# a\nfoo"
+      assert_source "# encoding: binary\nfoo"
+      assert_source "#!/usr/bin/env ruby\n# encoding: binary\nfoo"
+    end
+
     context 'invalid send selector' do
       let(:node) { s(:send, nil, :module) }
 
