@@ -447,7 +447,7 @@ module Unparser
       if @heredoc_nodes
         flush_tracked_heredocs
       else
-        @heredocs.each(&method(:write_buffer))
+        @heredocs.each { |heredoc| write_buffer(heredoc) }
         @heredocs = []
       end
     end

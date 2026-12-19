@@ -1,3 +1,6 @@
+plugins:
+  - rubocop-performance
+
 AllCops:
   Include:
     - 'lib/unparser.rb'

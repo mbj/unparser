@@ -268,11 +268,11 @@ module Unparser
       children.first
     end
 
-    def conditional_parentheses(flag, &block)
+    def conditional_parentheses(flag, &)
       if flag
-        parentheses(&block)
+        parentheses(&)
       else
-        block.call
+        yield
       end
     end
 

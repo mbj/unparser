@@ -43,9 +43,9 @@ b\nar
       Dir.mkdir("#{PARSER_PATH}/test/prism/fixtures-tmp")
 
       Dir.glob("#{PARSER_PATH}/test/prism/fixtures/**/*.txt")
-       .then(&method(:select_fixtures))
+       .then { |paths| select_fixtures(paths) }
        .each do |path|
-          examples = File.read(path).split(/(?<=\n\n)/).then(&method(:reject_no_round_trip_examples))
+          examples = reject_no_round_trip_examples(File.read(path).split(/(?<=\n\n)/))
           output_path = path.gsub('prism/fixtures', 'prism/fixtures-tmp')
           dirname = File.dirname(output_path)
           FileUtils.mkdir_p(dirname) unless File.directory?(dirname)

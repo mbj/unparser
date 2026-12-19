@@ -96,7 +96,7 @@ module Unparser
       #
       # @api public
       def memoize(*methods)
-        methods.each(&method(:memoize_method))
+        methods.each { |name| memoize_method(name) }
         self
       end
 

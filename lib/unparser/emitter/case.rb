@@ -29,7 +29,7 @@ module Unparser
 
       def emit_whens
         nl
-        whens.each(&method(:visit))
+        whens.each { |node| visit(node) }
       end
 
       def emit_condition

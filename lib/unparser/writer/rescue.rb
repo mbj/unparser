@@ -12,7 +12,7 @@ module Unparser
       def emit_regular
         emit_optional_body(body)
 
-        rescue_bodies.each(&method(:emit_rescue_body))
+        rescue_bodies.each { |body| emit_rescue_body(body) }
 
         if else_node
           write('else')

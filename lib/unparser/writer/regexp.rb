@@ -53,7 +53,7 @@ module Unparser
         def emit_body(node)
           if n_begin?(node)
             write('#{')
-            node.children.each(&method(:visit))
+            node.children.each { |child| visit(child) }
             write('}')
           elsif n_gvar?(node)
             write('#')
