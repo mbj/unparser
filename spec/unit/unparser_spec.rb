@@ -273,6 +273,15 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
+    context 'method that accepts no block' do
+      let(:node) { s(:def, :foo, s(:args, s(:arg, :bar), s(:blocknilarg)), nil) }
+
+      # Only Ruby 4.1 and later can parse it
+      it 'generates expected source' do
+        expect(Unparser.unparse(node)).to eql("def foo(bar, &nil)\nend")
+      end
+    end
+
     context 'with a comment naming an encoding off the lines Ruby reads it from' do
       assert_generates "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"
       assert_generates "#!/usr/bin/env ruby\n\n\n# encoding: bogus\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: bogus\nfoo"
@@ -709,6 +718,15 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
         excludes.concat(
           %w[
             test/corpus/semantic/since/40.rb
+          ]
+        )
+      end
+
+      # Only Ruby 4.1 and later can parse it
+      if RUBY_VERSION < '4.1.'
+        excludes.concat(
+          %w[
+            test/corpus/semantic/since/41.rb
           ]
         )
       end

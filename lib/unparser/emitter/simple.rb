@@ -8,6 +8,7 @@ module Unparser
         __ENCODING__:      '__ENCODING__',
         __FILE__:          '__FILE__',
         __LINE__:          '__LINE__',
+        blocknilarg:       '&nil',
         false:             'false',
         forward_arg:       '...',
         forwarded_args:    '...',

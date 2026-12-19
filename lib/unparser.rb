@@ -52,7 +52,11 @@ module Unparser # rubocop:disable Metrics/ModuleLength
       end
     else
       prism_translation_parser =
-        if Gem::Version.new(RUBY_VERSION) >= '4.0'
+        # Prereleases of Ruby 4.1 already have its syntax, and report their
+        # RUBY_VERSION as 4.1.0. Prism before 1.7 has no parser for it.
+        if Gem::Version.new(RUBY_VERSION) >= '4.1' && Prism::Translation.const_defined?(:Parser41)
+          Prism::Translation::Parser41
+        elsif Gem::Version.new(RUBY_VERSION) >= '4.0'
           Prism::Translation::Parser40
         else
           Prism::Translation::Parser34
