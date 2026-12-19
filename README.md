@@ -121,6 +121,63 @@ A heredoc body is written after the line its opening is on, so it can land insid
 range of a node that spans that line break, even one that is not the heredoc's parent.
 In `foo(<<-HEREDOC, bar { ... })` the range of the block includes the heredoc body.
 
+To find the tokens of each node in the generated source, such as the selector of a call
+or the keyword and `end` of a `def`:
+
+```ruby
+require 'unparser'
+
+node = Unparser.parse('foo.bar(1)')
+
+source, locations = Unparser.unparse_with_locations(node)
+
+location, = locations.for_node(node) # a Parser::Source::Map::Send
+
+location.selector.source # => "bar"
+location.begin.source    # => "("
+```
+
+`for_node` returns an array, like the source map does: most nodes have one location, but a
+node object used at more than one place in the AST has one for each, in the order they were
+written. A location without an expression, like that of empty arguments written without
+parentheses, has nothing to order it by, so those come last.
+
+The generated source is parsed again, and each node gets the location the parser computed
+for the node at the same place, so its tokens and ranges follow the parser's conventions.
+The `static_local_variables` you pass are declared when the source is parsed again, so a
+local variable that is one only through them gets its location too. For a subtree whose
+local variables are assigned outside of it, like `foo(a)` taken out of `a = 1; foo(a)`, pass
+them, or `a` is parsed back as a method call and has no location.
+
+An `explicit_encoding` is written as a magic comment in front of the source, so its strings
+parse as they were written. Whatever encoding the parser reads it in, the ranges count
+characters of the returned source and point into a buffer holding it, which reads each
+`\r\n` as `\n` like every `Parser::Source::Buffer` does.
+
+Where the two ASTs differ, the nodes of that subtree have no location, which happens only
+for an AST the parser would not build from the returned source. Source that does not parse
+on its own, like `foo(...)` outside of a method that takes `...`, a string that is not valid
+in its encoding, a magic comment naming an unknown encoding, or source in an encoding that is
+not ASCII compatible or that it does not convert back from, like UTF8-MAC, has no locations
+at all.
+
+For a node parsed from source, `token_pairs` pairs each of its tokens in that source with
+the same token in the generated source:
+
+```ruby
+node = Unparser.parse('foo do |x| x end')
+
+_source, locations = Unparser.unparse_with_locations(node)
+
+pairs, = locations.token_pairs(node)
+
+pairs.transform_values { |original, generated| [original.source, generated.source] }
+# => { begin: ["do", "{"], end: ["end", "}"], expression: ["foo do |x| x end", "foo { |x|\n  x\n}"] }
+```
+
+Tokens are paired by role, so their text can differ, and a token on only one side, like the
+`=` of an endless `def` that is written with `end`, is left out.
+
 Ruby Versions:
 --------------
 
