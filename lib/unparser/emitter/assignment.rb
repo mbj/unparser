@@ -7,10 +7,6 @@ module Unparser
     class Assignment < self
       BINARY_OPERATOR = %i[and or].freeze
 
-      def symbol_name
-        true
-      end
-
     private
 
       def dispatch

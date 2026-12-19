@@ -9,15 +9,6 @@ module Unparser
         erange: '...'
       }.freeze
 
-      SYMBOLS = {
-        erange: :tDOT3,
-        irange: :tDOT2
-      }.freeze
-
-      def symbol_name
-        true
-      end
-
       handle(*TOKENS.keys)
 
       children :begin_node, :end_node
