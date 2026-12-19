@@ -7,14 +7,15 @@ module Unparser
 
     FIRST_CHILD = ->(node) { node.children.first }.freeze
 
-    RESET_NODES   = %i[module class sclass def defs].freeze
-    INHERIT_NODES = [:block].freeze
-    CLOSE_NODES   = (RESET_NODES + INHERIT_NODES).freeze
+    RESET_NODES   = %i[module class sclass def defs].to_set.freeze
+    INHERIT_NODES = %i[block itblock numblock].to_set.freeze
+    CLOSE_NODES   = (RESET_NODES | INHERIT_NODES).freeze
 
     # Nodes that assign a local variable
     ASSIGN_NODES =
       %i[
         arg
+        blockarg
         kwarg
         kwoptarg
         kwrestarg
@@ -22,6 +23,7 @@ module Unparser
         match_var
         optarg
         restarg
+        shadowarg
       ].to_set.freeze
 
     # mutant:disable
