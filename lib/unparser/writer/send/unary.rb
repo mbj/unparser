@@ -10,23 +10,46 @@ module Unparser
           '+@': '+'
         }.freeze
 
+        NUMERIC = %i[int float rational complex].to_set.freeze
+
         private_constant(*constants(false))
 
-        def dispatch # rubocop:disable Metrics/AbcSize
-          name = selector
-          first_child = children.fetch(0)
-
-          if n_flipflop?(first_child) || n_and?(first_child) || n_or?(first_child)
-            write 'not '
+        def dispatch
+          if parenthesized?
+            write('not')
+            parentheses { visit(receiver) }
+          elsif literal_sign?
+            writer_with(Regular, node:).dispatch
           else
-            write(MAP.fetch(name, name).to_s)
-
-            if n_int?(receiver) && selector.equal?(:+@)
-              write('+')
-            end
+            write(operator)
+            visit(receiver)
           end
+        end
 
-          visit(receiver)
+      private
+
+        def operator
+          if n_flipflop?(receiver)
+            'not '
+          elsif positive_integer?
+            '++'
+          else
+            MAP.fetch(selector, selector).to_s
+          end
+        end
+
+        def parenthesized?
+          n_and?(receiver) || n_or?(receiver) || n_match_pattern_p?(receiver)
+        end
+
+        # Test if the operator would be read as the sign of the number
+        def literal_sign?
+          MAP.key?(selector) && NUMERIC.include?(receiver.type) && !positive_integer?
+        end
+
+        # `+1` is an integer, but `++1` calls +@ on one
+        def positive_integer?
+          n_int?(receiver) && selector.equal?(:+@)
         end
       end # Unary
     end # Send
