@@ -94,3 +94,33 @@ RSpec.describe 'Dynamic string unparsing edge cases' do
     end
   end
 end
+
+RSpec.describe Unparser do
+  describe 'strings that only round trip with escapes' do
+    let(:string) { %("a\\\\\n\#{x}\n\\\\d\nb") }
+
+    it 'writes one string with escapes' do
+      expect(Unparser.unparse(Unparser.parse(string))).to eql(%("a\\\\\\n\#{x}\n\\\\d\nb"))
+    end
+
+    it 'writes a heredoc if that round trips' do
+      source = %(<<-HEREDOC\na\n\\\\d\n\#{x}\n\\\\d\nb\nHEREDOC\n)
+
+      expect(Unparser.unparse(Unparser.parse(source))).to eql(source)
+    end
+
+    # The string would have to span the line where the heredoc starts
+    it 'fails after a heredoc on the same line' do
+      heredoc = Unparser.parse("<<-HEREDOC\n#{"a\n" * 8}HEREDOC\n")
+      node    = Parser::AST::Node.new(:array, [heredoc, Unparser.parse(string)])
+
+      expect { Unparser.unparse(node) }.to raise_error(Unparser::UnsupportedNodeError)
+    end
+
+    it 'fails if the string does not round trip with escapes either' do
+      node = Unparser.parse('x = 1; "#{x}"').children.last
+
+      expect { Unparser.unparse(node) }.to raise_error(Unparser::UnsupportedNodeError)
+    end
+  end
+end
