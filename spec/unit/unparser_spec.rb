@@ -265,6 +265,14 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_source ''
     end
 
+    context 'send with a selector that is not ASCII' do
+      let(:node) { s(:send, nil, :fé) }
+
+      it 'unparses it without changing the string of its selector' do
+        expect { expect(Unparser.unparse(node)).to eql('fé') }.not_to output.to_stderr
+      end
+    end
+
     context 'invalid send selector' do
       let(:node) { s(:send, nil, :module) }
 
