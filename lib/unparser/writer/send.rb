@@ -83,7 +83,7 @@ module Unparser
 
       def parses_as_constant?
         test = Unparser
-          .parse_ast_either(selector.to_s)
+          .parse_ast_either(selector.name)
           .fmap(&:node)
           .from_right do
             fail InvalidNodeError.new("Invalid selector for send node: #{selector.inspect}", node)
