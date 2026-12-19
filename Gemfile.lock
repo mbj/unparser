@@ -137,6 +137,7 @@ DEPENDENCIES
 CHECKSUMS
   ast (2.4.3) sha256=954615157c1d6a382bc27d690d973195e79db7f55e9765ac7c481c60bdb4d383
   benchmark (0.5.0) sha256=465df122341aedcb81a2a24b4d3bd19b6c67c1530713fd533f3ff034e419236c
+  bundler (4.1.2) sha256=00d5414102213caaae7b4ab058d4b921a27351ac3b87acdb261817f6dccbb667
   diff-lcs (1.6.2) sha256=9ae0d2cba7d4df3075fe8cd8602a8604993efc0dfa934cff568969efb1909962
   duel (0.4.0) sha256=adaef9388445fdfc1aa048d657cccd8ad23216e81f8a3471bdd1f1422aeb3df6
   erb (6.1.0) sha256=23b3069b7da84f36519eb4a18f40bb8e79b98efa9afacdaaf19e39eff350037b
@@ -180,4 +181,4 @@ CHECKSUMS
   unparser (0.9.0)
 
 BUNDLED WITH
-  4.0.6
+  4.1.2
