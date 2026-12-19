@@ -1,10 +1,10 @@
 GIT
   remote: https://github.com/mbj/mutant.git
-  revision: 13ee59a1272daf0bdcfb219d44e1dea673614b8a
+  revision: 7f80462c146d2960af78a6124199c9a45e8d9d12
   branch: main
   glob: ruby/*.gemspec
   specs:
-    mutant (1.0.0)
+    mutant (0.17.1)
       diff-lcs (>= 1.6, < 3)
       irb (~> 1.15)
       parser (~> 3.3.10)
@@ -12,8 +12,8 @@ GIT
       securerandom (>= 0.3)
       sorbet-runtime (~> 0.6.0)
       unparser (>= 0.8.2, < 0.10)
-    mutant-rspec (1.0.0)
-      mutant (= 1.0.0)
+    mutant-rspec (0.17.1)
+      mutant (= 0.17.1)
       rspec-core (>= 3.8.0, < 5.0.0)
 
 PATH
@@ -144,8 +144,8 @@ CHECKSUMS
   json (3.1.0) sha256=3ce7ccf8fde58960177a3a756c31f292a4c1e1dedee884547096a5b0604e3bd8
   language_server-protocol (3.17.0.6) sha256=5ef2c0c138f8267e1bc631d3328347d354f96724b0af22f2c79516120443b7f0
   lint_roller (1.1.0) sha256=2c0c845b632a7d172cb849cc90c1bce937a28c5c8ccccb50dfd46a485003cc87
-  mutant (1.0.0)
-  mutant-rspec (1.0.0)
+  mutant (0.17.1)
+  mutant-rspec (0.17.1)
   parallel (2.3.0) sha256=f75a3e904101ce6a1ccb6b8dc800cbafd42166d83330192438dcf29395167a6f
   parser (3.3.12.0) sha256=21a6d7f755d5a24dfbdc6e6b772e4e879a52e7631a88bc5a3a134606052c9828
   pp (0.6.3) sha256=2951d514450b93ccfeb1df7d021cae0da16e0a7f95ee1e2273719669d0ab9df6
