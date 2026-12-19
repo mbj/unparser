@@ -10,14 +10,9 @@ module Unparser
 
       def dispatch
         parentheses('[', ']') do
-          delimited(emitters, &:write_to_buffer)
+          delimited(children)
         end
       end
-
-      def emitters
-        children.map { |child| emitter(child) }
-      end
-      memoize :emitters
     end # Array
   end # Emitter
 end # Unparser

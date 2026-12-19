@@ -473,7 +473,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
 
     context 'rescue modifier after an assignment' do
       assert_source 'a = b = c ||= foo(1) rescue d rescue e'
-      assert_source 'a = 1, 2'
+      assert_source 'a = [1, 2]'
       assert_source 'a = 1, 2 rescue 3'
       assert_source 'a = [1] rescue 2'
     end
