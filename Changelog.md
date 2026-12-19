@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Unparsing of heredocs with a backslash or `\n` escape after an interpolation ([#472](https://github.com/mbj/unparser/pull/472))
 - Round trip code that reads a local variable bound by pattern matching. `h => {a:}; "#{a}"` raised `UnsupportedNodeError`, and `(x in a) if a` unparsed as a different program
+- Keep instance, class, global, and `$1` style variables interpolated in a dynamic symbol. `:"a#@b"` unparsed as `:"a"` ([#487](https://github.com/mbj/unparser/pull/487))
 
 ## [0.9.0] - 2026-03-19
 
