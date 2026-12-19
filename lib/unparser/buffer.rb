@@ -105,6 +105,7 @@ module Unparser
     def append_comments(comments)
       comments.each_with_index do |comment, index|
         nl unless index.zero?
+        keep_encoding_as_read(comment) if ENCODING_COMMENT.match?(comment.text) && encoding_line_start?(@content)
         if comment.document?
           write(comment.text.chomp)
         else
@@ -352,6 +353,50 @@ module Unparser
   private
 
     INDENT_SPACE = '  '.freeze
+
+    # Ruby finds the encoding of source in a magic comment on its first
+    # line, or on its second after a shebang, even an indented one, and
+    # reads `coding` in any case and with any prefix, as in `Encoding:`
+    # or vim's `fileencoding=`. This matches every such comment, and more
+    # costs only a blank line.
+    ENCODING_COMMENT = /coding\s*[:=]/i
+    BOM              = "\uFEFF".b.freeze
+
+    # Blank lines and indentation before comments are not written, so a
+    # comment naming an encoding can come to stand where Ruby reads it
+    # from. One that was read from there in source keeps its indentation,
+    # so Ruby and parser read it as they did, though parser does not read
+    # an indented one. Ruby reads it only with nothing but whitespace
+    # before it on its line, and code before it, which is there when only
+    # part of the source is written, is not written. Any other gets a
+    # blank line before it, which keeps it off.
+    #
+    # A byte order mark is not written. Ruby still reads a comment right
+    # after one, so that keeps its place. After one, Ruby's parse.y and
+    # parser do not take a first line starting with #! as a shebang,
+    # though prism does, so a comment after such a line is kept off.
+    #
+    # The source is compared as bytes, as parser keeps a binary one in
+    # binary.
+    def keep_encoding_as_read(comment)
+      range  = comment.location.expression
+      before = range.source_buffer.source[0, range.begin_pos].b
+      bom    = before.delete_prefix!(BOM)
+      line   = before[/[^\n]*\z/]
+      lines  = before.delete_suffix(line)
+
+      if line.match?(/\A\s*\z/) && (lines.empty? || (!bom && encoding_line_start?(lines)))
+        write(line)
+      else
+        nl
+      end
+    end
+
+    # Whether the text that comes before is where Ruby reads the encoding
+    # from
+    def encoding_line_start?(before)
+      before.empty? || (before.start_with?('#!') && before.count(NL).eql?(1))
+    end
 
     def prefix
       write(INDENT_SPACE * @indent)
