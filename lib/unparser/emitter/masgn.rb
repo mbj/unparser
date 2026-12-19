@@ -8,6 +8,12 @@ module Unparser
 
       children :target, :source
 
+      def emit_command
+        visit(target)
+        write(' = ')
+        visit_command(source)
+      end
+
     private
 
       def dispatch

@@ -18,8 +18,14 @@ module Unparser
         write('def ')
         emit_name
         emit_arguments
-        emit_optional_body_ensure_rescue(body)
-        k_end
+
+        if body && negated_rescue?(body)
+          write(' = ')
+          visit(body)
+        else
+          emit_optional_body_ensure_rescue(body)
+          k_end
+        end
       end
 
       def emit_arguments

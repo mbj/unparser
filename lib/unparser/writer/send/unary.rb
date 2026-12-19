@@ -29,7 +29,7 @@ module Unparser
       private
 
         def operator
-          if n_flipflop?(receiver)
+          if n_flipflop?(receiver) || negated_rescue?(node)
             'not '
           elsif positive_integer?
             '++'

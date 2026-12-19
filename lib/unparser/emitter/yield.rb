@@ -7,6 +7,13 @@ module Unparser
     class Yield < self
       handle :yield
 
+      def emit_command
+        return dispatch if children.empty?
+
+        write('yield ')
+        delimited(children)
+      end
+
     private
 
       def dispatch

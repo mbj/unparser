@@ -41,10 +41,8 @@ module Unparser
         private_constant(*constants(false))
 
         def dispatch
-          emit_receiver
-          emit_operation(children[VALUE_RANGE])
-          write(' = ')
-          visit(children.last)
+          emit_target
+          visit_assigned(children.last)
         end
 
         def emit_mlhs
@@ -52,7 +50,18 @@ module Unparser
           emit_operation(children.drop(1))
         end
 
+        def emit_command
+          emit_target
+          visit_command(children.last)
+        end
+
       private
+
+        def emit_target
+          emit_receiver
+          emit_operation(children[VALUE_RANGE])
+          write(' = ')
+        end
 
         def emit_operation(indices)
           parentheses('[', ']') do
