@@ -201,6 +201,7 @@ RSpec.describe Unparser::Buffer do
       ["#!x\n", "#!x\n\n# Encoding: binary\nfoo\n"],
       ["#!x\n", "#!x\n\n# vim: set fileencoding=binary :\nfoo\n"],
       ["#!x\n", "#!x\n\n# coding=binary\nfoo\n"],
+      ["#!x\n", "\uFEFF#!x\n# encoding: binary\nfoo\n"],
       ['',      "foo # encoding: binary\nbar\n"],
       ["#!x\n", "#!x\nfoo # coding: binary\nbar\n"]
     ].each do |before, source|
@@ -226,7 +227,6 @@ RSpec.describe Unparser::Buffer do
       ['',           "# encoding: binary\nfoo\n"],
       ['',           "\uFEFF# encoding: binary\nfoo\n"],
       ["#!x\n",      "#!x\n# encoding: binary\nfoo\n"],
-      ["#!x\n",      "\uFEFF#!x\n# encoding: binary\nfoo\n"],
       ['',           "\n# encoding binary\nfoo\n"],
       ['',           "\n# a\nfoo\n"],
       ["# a\n",      "\n# encoding: binary\nfoo\n"],
