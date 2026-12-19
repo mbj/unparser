@@ -294,6 +294,18 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
+    context 'with a comment naming an encoding after code outside the node' do
+      def unparse_last(source)
+        ast, comments = parse_with_comments(source)
+        Unparser.unparse(ast.children.last, comments:)
+      end
+
+      it 'writes neither the code nor the comment where Ruby reads an encoding from' do
+        expect(unparse_last("foo # encoding: binary\nbar\n")).to eql("\n# encoding: binary\nbar")
+        expect(unparse_last("#!x\nfoo # coding: binary\nbar\n")).to eql("#!x\n\n# coding: binary\nbar")
+      end
+    end
+
     context 'invalid send selector' do
       let(:node) { s(:send, nil, :module) }
 

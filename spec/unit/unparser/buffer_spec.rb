@@ -200,7 +200,9 @@ RSpec.describe Unparser::Buffer do
       ["#!x\n", "#!x\n\n# -*- coding: binary -*-\nfoo\n"],
       ["#!x\n", "#!x\n\n# Encoding: binary\nfoo\n"],
       ["#!x\n", "#!x\n\n# vim: set fileencoding=binary :\nfoo\n"],
-      ["#!x\n", "#!x\n\n# coding=binary\nfoo\n"]
+      ["#!x\n", "#!x\n\n# coding=binary\nfoo\n"],
+      ['',      "foo # encoding: binary\nbar\n"],
+      ["#!x\n", "#!x\nfoo # coding: binary\nbar\n"]
     ].each do |before, source|
       it "keeps the last comment of #{source.dump} off the line after #{before.dump}" do
         comment = comments(source).last
