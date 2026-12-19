@@ -366,17 +366,19 @@ module Unparser
     # comment naming an encoding can come to stand where Ruby reads it
     # from. One that was read from there in source keeps its indentation,
     # so Ruby and parser read it as they did, though parser does not read
-    # an indented one. Any other gets a blank line before it, which keeps
-    # it off. A byte order mark is not written, so the source is read as
+    # an indented one. Ruby reads it only with nothing but whitespace
+    # before it on its line, and code before it, which is there when only
+    # part of the source is written, is not written. Any other gets a
+    # blank line before it, which keeps it off. A byte order mark is not written, so the source is read as
     # if it had none. The source is compared as bytes, as parser keeps a
     # binary one in binary.
     def keep_encoding_as_read(comment)
       range       = comment.location.expression
       before      = range.source_buffer.source[0, range.begin_pos].b.delete_prefix(BOM)
-      indentation = before[/[^\n]*\z/]
+      line        = before[/[^\n]*\z/]
 
-      if encoding_line_start?(before.delete_suffix(indentation))
-        write(indentation)
+      if line.match?(/\A\s*\z/) && encoding_line_start?(before.delete_suffix(line))
+        write(line)
       else
         nl
       end
