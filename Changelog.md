@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Round trip code that reads a local variable bound by pattern matching. `h => {a:}; "#{a}"` raised `UnsupportedNodeError`, and `(x in a) if a` unparsed as a different program
 - Keep instance, class, global, and `$1` style variables interpolated in a dynamic symbol. `:"a#@b"` unparsed as `:"a"` ([#487](https://github.com/mbj/unparser/pull/487))
 - Keep the parentheses of `not(a in b)`, `foo(not(a && b))`, and the like, which unparsed as a different program ([#488](https://github.com/mbj/unparser/pull/488))
+- Keep the parentheses of `not(a == b)` and other binary operators. It unparsed as `!a == b`, which only negates `a` ([#499](https://github.com/mbj/unparser/issues/499))
 - Keep a call of `-@` or `+@` on a number, such as `2.-@`, which unparsed as the literal `-2` ([#488](https://github.com/mbj/unparser/pull/488))
 - Write `and` / `or` after every kind of assignment. `a ||= 1 and b` unparsed as `a ||= 1 && b`, which assigns the result of both ([#489](https://github.com/mbj/unparser/pull/489))
 - Round trip a `rescue` modifier after a command or an assignment. `a = b c rescue d => e`, `a, b = c d rescue e`, and `def a = not b rescue c` unparsed as a different program, or as none ([#490](https://github.com/mbj/unparser/pull/490))
