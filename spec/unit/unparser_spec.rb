@@ -348,6 +348,28 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_generates '%I[a#{b}c #@d]', '[:"a#{b}c", :"#@d"]'
     end
 
+    context 'negation of an expression with a lower precedence' do
+      assert_source 'foo(not(a && b))'
+      assert_source 'foo(not(a || b))'
+      assert_source 'a || not(b in c)'
+      assert_source "case not(1 in 2)\nin false then\n  3\nend"
+      assert_generates 'not a and b', '!a && b'
+      assert_generates '!(a in b)', '!(a in b)'
+    end
+
+    context 'sign that is not a part of the number after it' do
+      assert_source '2.-@'
+      assert_source '0.5.-@'
+      assert_source '2r.-@'
+      assert_source '2i.-@'
+      assert_source '1..2.-@'
+      assert_source '0.5.+@'
+      assert_source '++2'
+      assert_source '-2.-@'
+      assert_source '!2'
+      assert_source '-(2)'
+    end
+
     context 'op assign' do
       %w(|= ||= &= &&= += -= *= /= **= %=).each do |op|
         assert_source "self.foo #{op} bar"

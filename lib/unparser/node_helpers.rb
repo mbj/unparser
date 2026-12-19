@@ -67,6 +67,7 @@ module Unparser
       kwsplat
       lambda
       lvar
+      match_pattern_p
       match_rest
       mlhs
       or
