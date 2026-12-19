@@ -278,12 +278,28 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_generates "#!/usr/bin/env ruby\n\n\n# encoding: bogus\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: bogus\nfoo"
       assert_generates "\n# -*- coding: binary -*-\nfoo\n", "\n# -*- coding: binary -*-\nfoo"
       assert_generates "\n#!/usr/bin/env ruby\n# encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"
-      assert_generates "  # encoding: binary\nfoo\n", "\n# encoding: binary\nfoo"
-      assert_generates "#!/usr/bin/env ruby\n  # encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"
+      assert_generates "\n  # encoding: binary\nfoo\n", "\n# encoding: binary\nfoo"
+      assert_generates "#!/usr/bin/env ruby\n\n# Encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# Encoding: binary\nfoo"
+      assert_generates "\n# vim: set fileencoding=binary :\nfoo\n", "\n# vim: set fileencoding=binary :\nfoo"
       assert_generates "# a\n\n# encoding: binary\nfoo\n", "# a\n# encoding: binary\nfoo"
       assert_generates "#!/usr/bin/env ruby\n\n# a\nfoo\n", "#!/usr/bin/env ruby\n# a\nfoo"
       assert_source "# encoding: binary\nfoo"
       assert_source "#!/usr/bin/env ruby\n# encoding: binary\nfoo"
+      assert_source "  # encoding: binary\nfoo"
+      assert_source "#!/usr/bin/env ruby\n\t# encoding: binary\nfoo"
+    end
+
+    # A byte order mark is written escaped in these names, as mutant cannot
+    # report a name that holds one
+    context 'with a byte order mark before a comment naming an encoding' do
+      [
+        ["\uFEFF# encoding: binary\nfoo\n", "# encoding: binary\nfoo"],
+        ["\uFEFF#!/usr/bin/env ruby\n# encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n# encoding: binary\nfoo"]
+      ].each do |input, expected|
+        it "generates #{input.dump} as #{expected.dump}" do
+          assert_generates_from_string(parser, input, expected)
+        end
+      end
     end
 
     context 'invalid send selector' do

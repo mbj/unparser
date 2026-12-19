@@ -193,27 +193,38 @@ RSpec.describe Unparser::Buffer do
 
     [
       ['',      "\n# encoding: binary\nfoo\n"],
-      ['',      "  # encoding: binary\nfoo\n"],
+      ['',      "\n  # encoding: binary\nfoo\n"],
       ['',      "# a\n# encoding: binary\nfoo\n"],
       ['',      "#!x\n# a\n# encoding: binary\nfoo\n"],
-      ["#!x\n", "#!x\n  # encoding: binary\nfoo\n"],
-      ["#!x\n", "#!x\n\n# -*- coding: binary -*-\nfoo\n"]
+      ['',      "\uFEFF\n# encoding: binary\nfoo\n"],
+      ["#!x\n", "#!x\n\n# -*- coding: binary -*-\nfoo\n"],
+      ["#!x\n", "#!x\n\n# Encoding: binary\nfoo\n"],
+      ["#!x\n", "#!x\n\n# vim: set fileencoding=binary :\nfoo\n"],
+      ["#!x\n", "#!x\n\n# coding=binary\nfoo\n"]
     ].each do |before, source|
-      it "keeps the last comment of #{source.inspect} off the line after #{before.inspect}" do
+      it "keeps the last comment of #{source.dump} off the line after #{before.dump}" do
         comment = comments(source).last
 
         expect(append(before, [comment])).to eql("#{before}\n#{comment.text}")
       end
     end
 
+    it 'keeps the indentation of a comment naming an encoding where it was read from' do
+      expect(append('', comments("  # encoding: binary\nfoo\n"))).to eql('  # encoding: binary')
+      expect(append('', comments("#!x\n\t# encoding: binary\nfoo\n"))).to eql("#!x\n\t# encoding: binary")
+    end
+
     [
       ['',           "# encoding: binary\nfoo\n"],
+      ['',           "\uFEFF# encoding: binary\nfoo\n"],
       ["#!x\n",      "#!x\n# encoding: binary\nfoo\n"],
+      ["#!x\n",      "\uFEFF#!x\n# encoding: binary\nfoo\n"],
+      ['',           "\n# encoding binary\nfoo\n"],
       ['',           "\n# a\nfoo\n"],
       ["# a\n",      "\n# encoding: binary\nfoo\n"],
       ["#!x\n# a\n", "\n# encoding: binary\nfoo\n"]
     ].each do |before, source|
-      it "writes the last comment of #{source.inspect} right after #{before.inspect}" do
+      it "writes the last comment of #{source.dump} right after #{before.dump}" do
         comment = comments(source).last
 
         expect(append(before, [comment])).to eql(before + comment.text)
