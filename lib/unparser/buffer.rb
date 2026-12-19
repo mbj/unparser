@@ -360,7 +360,10 @@ module Unparser
     # or vim's `fileencoding=`. This matches every such comment, and more
     # costs only a blank line.
     ENCODING_COMMENT = /coding\s*[:=]/i
-    BOM              = "\uFEFF".b.freeze
+
+    # What can come before such a comment on its line: a byte order mark,
+    # and whitespace
+    ENCODING_INDENT = /\A(?:\xEF\xBB\xBF)?\s*\z/n
 
     # Blank lines and indentation before comments are not written, so a
     # comment naming an encoding can come to stand where Ruby reads it
@@ -371,22 +374,23 @@ module Unparser
     # part of the source is written, is not written. Any other gets a
     # blank line before it, which keeps it off.
     #
-    # A byte order mark is not written. Ruby still reads a comment right
-    # after one, so that keeps its place. After one, Ruby's parse.y and
-    # parser do not take a first line starting with #! as a shebang,
-    # though prism does, so a comment after such a line is kept off.
+    # A byte order mark is written only before a comment on its line. Ruby
+    # reads the encoding from that comment, but parser from the mark, so
+    # without it parser would read the output in another encoding. After a
+    # mark, Ruby's parse.y and parser do not take a first line starting
+    # with #! as a shebang, though prism does, so a comment after such a
+    # line is kept off.
     #
     # The source is compared as bytes, as parser keeps a binary one in
     # binary.
     def keep_encoding_as_read(comment)
       range  = comment.location.expression
       before = range.source_buffer.source[0, range.begin_pos].b
-      bom    = before.delete_prefix!(BOM)
       line   = before[/[^\n]*\z/]
       lines  = before.delete_suffix(line)
 
-      if line.match?(/\A\s*\z/) && (lines.empty? || (!bom && encoding_line_start?(lines)))
-        write(line)
+      if line.match?(ENCODING_INDENT) && encoding_line_start?(lines)
+        write(line.force_encoding(Encoding::UTF_8))
       else
         nl
       end

@@ -223,9 +223,13 @@ RSpec.describe Unparser::Buffer do
       expect(append('', comments("#!x\n\t# encoding: binary\nfoo\n"))).to eql("#!x\n\t# encoding: binary")
     end
 
+    it 'keeps a byte order mark before a comment naming an encoding' do
+      expect(append('', comments("\uFEFF# encoding: binary\nfoo\n"))).to eql("\uFEFF# encoding: binary")
+      expect(append('', comments("\uFEFF  # encoding: binary\nfoo\n"))).to eql("\uFEFF  # encoding: binary")
+    end
+
     [
       ['',           "# encoding: binary\nfoo\n"],
-      ['',           "\uFEFF# encoding: binary\nfoo\n"],
       ["#!x\n",      "#!x\n# encoding: binary\nfoo\n"],
       ['',           "\n# encoding binary\nfoo\n"],
       ['',           "\n# a\nfoo\n"],
