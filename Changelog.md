@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unparsing of heredocs with a backslash or `\n` escape after an interpolation ([#472](https://github.com/mbj/unparser/pull/472))
 - Round trip code that reads a local variable bound by pattern matching. `h => {a:}; "#{a}"` raised `UnsupportedNodeError`, and `(x in a) if a` unparsed as a different program
 - Keep instance, class, global, and `$1` style variables interpolated in a dynamic symbol. `:"a#@b"` unparsed as `:"a"` ([#487](https://github.com/mbj/unparser/pull/487))
+- Round trip instance, class, and global variables, `$1`, and `$&` interpolated without braces in heredocs, regexps, and backticks, which raised a `NoMethodError` or a `TypeError` ([#503](https://github.com/mbj/unparser/issues/503))
 - Keep the parentheses of `not(a in b)`, `foo(not(a && b))`, and the like, which unparsed as a different program ([#488](https://github.com/mbj/unparser/pull/488))
 - Keep a call of `-@` or `+@` on a number, such as `2.-@`, which unparsed as the literal `-2` ([#488](https://github.com/mbj/unparser/pull/488))
 - Write `and` / `or` after every kind of assignment. `a ||= 1 and b` unparsed as `a ||= 1 && b`, which assigns the result of both ([#489](https://github.com/mbj/unparser/pull/489))

@@ -33,8 +33,11 @@ module Unparser
       end
 
       def emit_heredoc_child(child)
-        if n_str?(child)
+        case child.type
+        when :str
           write(child.children.first)
+        when FLAT_INTERPOLATION
+          write_interpolated_variable(child)
         else
           emit_begin(child)
         end
@@ -49,10 +52,11 @@ module Unparser
       end
 
       def emit_xstr_child(child)
-        if n_begin?(child)
+        case child.type
+        when :begin
           emit_begin(child)
-        elsif n_gvar?(child)
-          emit_gvar(child)
+        when FLAT_INTERPOLATION
+          write_interpolated_variable(child)
         else
           emit_string(child)
         end
@@ -76,11 +80,6 @@ module Unparser
         write('#{')
         visit(Util.one(component.children)) if component.children.any?
         write('}')
-      end
-
-      def emit_gvar(component)
-        write('#')
-        write(Util.one(component.children).to_s)
       end
     end # XStr
   end # Emitter

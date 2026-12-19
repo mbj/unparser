@@ -669,6 +669,15 @@ RSpec.describe Unparser, '.unparse_with_source_map' do
     expect(texts(generated, source_map, node.children.fetch(2))).to eql(["\n"])
   end
 
+  it 'maps variables without braces in a heredoc command string' do
+    node = s(:xstr, s(:str, ''), s(:ivar, :@a), s(:nth_ref, 1), s(:str, "\n"))
+    generated, source_map = described_class.unparse_with_source_map(node)
+
+    expect(generated).to eql("<<~`HEREDOC`\n  \#@a\#$1\nHEREDOC\n")
+    expect(texts(generated, source_map, node.children.fetch(1))).to eql(['#@a'])
+    expect(texts(generated, source_map, node.children.fetch(2))).to eql(['#$1'])
+  end
+
   it 'writes the terminator of a heredoc command string unindented' do
     node = s(:xstr, s(:str, ''), s(:str, "a\n"))
     generated, source_map = described_class.unparse_with_source_map(node)
