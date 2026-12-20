@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Escape backslashes and `#{` in backticks. `` `a \#{b}` `` unparsed as `` `a #{b}` ``, which interpolates `b`, and `\\n` as `\n` ([#513](https://github.com/mbj/unparser/issues/513))
 - Keep the parentheses of `not(a in b)`, `foo(not(a && b))`, and the like, which unparsed as a different program ([#488](https://github.com/mbj/unparser/pull/488))
 - Keep the parentheses of `not(a == b)` and other binary operators. It unparsed as `!a == b`, which only negates `a` ([#499](https://github.com/mbj/unparser/issues/499))
+- Write `and` / `or` where the right operand needs it. `a and b || c` unparsed as `a && b || c`, which is another program. Never write them in an argument or a value, where `foo(a && return)` unparsed as `foo(a and return)` ([#521](https://github.com/mbj/unparser/issues/521))
 - Keep a call of `-@` or `+@` on a number, such as `2.-@`, which unparsed as the literal `-2` ([#488](https://github.com/mbj/unparser/pull/488))
 - Write `and` / `or` after every kind of assignment. `a ||= 1 and b` unparsed as `a ||= 1 && b`, which assigns the result of both ([#489](https://github.com/mbj/unparser/pull/489))
 - Write `and` / `or` after an assignment in the middle. `a and b = c and d` unparsed as `a && b = c && d`, which assigns the result of both ([#501](https://github.com/mbj/unparser/issues/501))

@@ -5,8 +5,6 @@ module Unparser
 
     # Base class for assignment emitters
     class Assignment < self
-      BINARY_OPERATOR = %i[and or].freeze
-
       def emit_command
         emit_left
         write(' = ')
@@ -25,11 +23,7 @@ module Unparser
 
         write(' = ')
 
-        if BINARY_OPERATOR.include?(right.type)
-          writer_with(Writer::Binary, node: right).emit_operator
-        else
-          visit_assigned(right)
-        end
+        visit_assigned(right)
       end
 
       abstract_method :emit_left

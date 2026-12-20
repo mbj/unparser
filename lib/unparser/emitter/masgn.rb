@@ -19,7 +19,7 @@ module Unparser
       def dispatch
         visit(target)
         write(' = ')
-        visit(source)
+        visit_value(source)
       end
     end # MLHS
   end # Emitter

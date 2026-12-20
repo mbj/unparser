@@ -26,7 +26,7 @@ module Unparser
     def delimited(nodes, delimiter = ', ')
       nodes.each_with_index do |node, index|
         write(delimiter) unless index.zero?
-        block_given? ? yield(node) : visit(node)
+        block_given? ? yield(node) : visit_value(node)
       end
     end
 
@@ -241,13 +241,22 @@ module Unparser
       end
     end
 
+    # Visit a node where `and` / `or` can not be written, such as an argument
+    def visit_value(node)
+      if n_and?(node) || n_or?(node)
+        writer_with(Writer::Binary, node:).emit_operator
+      else
+        visit(node)
+      end
+    end
+
     # Visit the value of an assignment
     #
     # The rescue modifier in `a = b(c) rescue d` only takes an argument, but
     # the one in `a = b c rescue d` takes any statement.
     def visit_assigned(node)
       if !n_rescue?(node)
-        visit(node)
+        visit_value(node)
       elsif statement?(node)
         visit_command(node)
       else
