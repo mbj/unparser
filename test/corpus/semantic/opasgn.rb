@@ -14,3 +14,22 @@ while a = [1, 2]; end
 foo(a = [*b, 1])
 a = *b
 a = *b, 1
+
+# Issue #515: Operators before an assignment
+1 - -x += 9
+1 + !x ||= 9
+1 - ~x = 9
+1 - - -x = 9
+1 - -x.y = 9
+1 - -x
+1 - x = 2
+1 - x = 2 and 3
+1 + 2 * x = 2 and 3
+1 - -x = 2 or 3
+-x = 1 and b
+~x += 1 and b
+a && -x = 1 and b
+a == b.c = 1 and d
+a.b(x = 1) && c
+a.!(x = 1) && c
+-(x = 1) && b
