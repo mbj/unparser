@@ -19,12 +19,12 @@ module Unparser
           emit_colon
           unless implicit_value_lvar? || implicit_value_send?
             write(' ')
-            visit(value)
+            visit_value(value)
           end
         else
           visit(key)
           write(' => ')
-          visit(value)
+          visit_value(value)
         end
       end
 

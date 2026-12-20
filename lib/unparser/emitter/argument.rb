@@ -33,7 +33,7 @@ module Unparser
 
       def dispatch
         write(name.to_s, ' = ')
-        visit(value)
+        visit_value(value)
       end
     end
 
@@ -47,7 +47,7 @@ module Unparser
 
       def dispatch
         write(name.to_s, ': ')
-        visit(value)
+        visit_value(value)
       end
 
     end # KeywordOptional

@@ -21,20 +21,23 @@ module Unparser
 
       private_constant(*constants(false))
 
+      # Write with `&&` / `||`, also in the operands, where `and` / `or`
+      # are no valid syntax or take in less
       def emit_operator
-        emit_with(OPERATOR_TOKENS)
+        visit_value(left)
+        emit_right(OPERATOR_TOKENS)
       end
 
       def dispatch
-        emit_with(keyword_operator?(node) ? KEYWORD_TOKENS : OPERATOR_TOKENS)
+        visit(left)
+        emit_right(keyword_operator?(node) ? KEYWORD_TOKENS : OPERATOR_TOKENS)
       end
 
     private
 
-      def emit_with(map)
-        visit(left)
-        write(' ', map.fetch(node.type), ' ')
-        visit(right)
+      def emit_right(tokens)
+        write(' ', tokens.fetch(node.type), ' ')
+        visit_value(right)
       end
     end # Binary
   end # Writer

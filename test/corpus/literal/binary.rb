@@ -1,5 +1,6 @@
 (a || b).foo
 a && b && c
+a || b && c
 a = b || return
 a and return foo
 a or return

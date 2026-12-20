@@ -12,7 +12,7 @@ module Unparser
 
       def dispatch
         parentheses do
-          delimited(children, '; ')
+          delimited(children, '; ') { |node| visit(node) }
         end
       end
     end # Begin

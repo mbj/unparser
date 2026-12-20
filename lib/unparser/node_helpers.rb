@@ -114,7 +114,16 @@ module Unparser
     def keyword_operator?(node)
       left, right = node.children
 
-      KEYWORD_OPERANDS.include?(right.type) || keyword_left_operand?(node, left)
+      KEYWORD_OPERANDS.include?(right.type) ||
+        grouped_right_operand?(node, right) ||
+        keyword_left_operand?(node, left)
+    end
+
+    # Test if the right operand would not stay one after `&&` / `||`
+    #
+    # As in `a and b || c`, where `&&` takes only `b`.
+    def grouped_right_operand?(node, right)
+      n_or?(right) || (n_and?(right) && n_and?(node))
     end
 
     def keyword_left_operand?(node, left)
