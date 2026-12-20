@@ -7,7 +7,7 @@ module Unparser
       def emit_block_arguments
         delimited(normal_arguments)
 
-        write(',') if normal_arguments.one? && n_arg?(normal_arguments.first)
+        write(',') if normal_arguments.one? && trailing_comma?(normal_arguments.first)
 
         emit_shadowargs
       end
@@ -26,6 +26,13 @@ module Unparser
       end
 
     private
+
+      # Test if a lone parameter only takes the first element
+      #
+      # Without the comma, as in `|a|` and `|(a)|`, it parses to a procarg0.
+      def trailing_comma?(argument)
+        n_arg?(argument) || n_mlhs?(argument)
+      end
 
       def emit_shadowargs
         return if shadowargs.empty?

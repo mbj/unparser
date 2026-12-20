@@ -6,6 +6,12 @@ foo { |a,|
 }
 foo { |a,; x|
 }
+foo { |(a),|
+}
+foo { |(a, b),|
+}
+foo { |(a),; x|
+}
 foo { |a, b|
 }
 foo(1) {
