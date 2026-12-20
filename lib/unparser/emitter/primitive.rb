@@ -14,7 +14,8 @@ module Unparser
         private
 
         def dispatch
-          write(value.inspect)
+          name = value.name
+          write(escape_unicode?(name) ? ":#{escape_unicode(name.inspect)}" : value.inspect)
         end
       end # Symbol
 

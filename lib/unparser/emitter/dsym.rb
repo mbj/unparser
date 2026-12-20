@@ -31,10 +31,10 @@ module Unparser
       def emit_str_child(value)
         string = value.children.first
         if string.end_with?("\n")
-          write(string.inspect[1..-4])
+          write(escape_unicode(string.inspect[1..-4]))
           nl
         else
-          write(string.inspect[1..-2])
+          write(escape_unicode(string.inspect[1..-2]))
         end
       end
 

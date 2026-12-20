@@ -63,7 +63,7 @@ module Unparser
       end
 
       def emit_string(value)
-        write(escape_xstr(value.children.first))
+        write(escape_unicode(escape_xstr(value.children.first)))
       end
 
       def escape_xstr(input)

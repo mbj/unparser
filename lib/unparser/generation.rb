@@ -282,6 +282,20 @@ module Unparser
       write('#', variable_name(node))
     end
 
+    # Escape characters that source in the explicit encoding can not hold
+    #
+    # Only a unicode escape gives a string in UTF-8 there.
+    def escape_unicode(string)
+      return string unless escape_unicode?(string)
+
+      string.gsub(/[^\x00-\x7F]/) { |character| format('\u{%x}', character.ord) }
+    end
+
+    def escape_unicode?(string)
+      explicit_encoding && !explicit_encoding.equal?(Encoding::UTF_8) &&
+        string.encoding.equal?(Encoding::UTF_8) && string.valid_encoding?
+    end
+
     def variable_name(node)
       name = node.children.first
 
