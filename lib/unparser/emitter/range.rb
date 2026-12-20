@@ -9,6 +9,13 @@ module Unparser
         erange: '...'
       }.freeze
 
+      STRINGS = %i[str dstr].to_set.freeze
+      SYMBOLS = %i[sym dsym].to_set.freeze
+
+      WORD = /\A[^\s\\\[\]]+\z/
+
+      private_constant(*constants(false))
+
       handle(*TOKENS.keys)
 
       children :begin_node, :end_node
@@ -16,30 +23,35 @@ module Unparser
     private
 
       def dispatch
-        visit_begin_node(begin_node)
+        visit_bound(begin_node) if begin_node
         write(TOKENS.fetch(node.type))
-        visit_end_node(end_node)
-      end
-
-      def visit_begin_node(node)
-        return unless node
-
-        if n_array?(begin_node)
-          writer_with(Writer::Array, node: begin_node).emit_compact
-        else
-          visit(begin_node)
-        end
+        visit_end_node(end_node) if end_node
       end
 
       def visit_end_node(node)
-        return unless node
-
         write(' ') if n_range?(node)
-        if n_array?(node)
-          writer_with(Writer::Array, node: node).emit_compact
+        visit_bound(node)
+      end
+
+      # In a pattern, only an array of words is an array
+      def visit_bound(node)
+        if n_array?(node) && (words?(node, STRINGS) || words?(node, SYMBOLS))
+          writer_with(Writer::Array, node:).emit_compact
         else
           visit(node)
         end
+      end
+
+      def words?(array, types)
+        array.children.all? { |child| types.include?(child.type) && word?(child.children) }
+      end
+
+      # A word is a string or a single interpolation
+      def word?(parts)
+        return false unless parts.one?
+
+        part = parts.first
+        part.instance_of?(Parser::AST::Node) ? n_begin?(part) : WORD.match?(part)
       end
 
     end # Range

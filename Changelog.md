@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Write `and` / `or` after an assignment in the middle. `a and b = c and d` unparsed as `a && b = c && d`, which assigns the result of both ([#501](https://github.com/mbj/unparser/issues/501))
 - Round trip a `rescue` modifier after a command or an assignment. `a = b c rescue d => e`, `a, b = c d rescue e`, and `def a = not b rescue c` unparsed as a different program, or as none ([#490](https://github.com/mbj/unparser/pull/490))
 - Round trip regexps with an escaped Ctrl-D, Ctrl-Z, or null character on Ruby 3.3, such as `/\cZa/`, which raised a `RuntimeError` ([#509](https://github.com/mbj/unparser/issues/509))
+- Unparse ranges with any array at either end, such as `[1]..[2]`, which raised a `KeyError`. Strings with whitespace or brackets in them, as in `["a b"]..`, unparsed as `%w[a b]..` ([#518](https://github.com/mbj/unparser/issues/518))
 - Keep a byte order mark before a comment that names an encoding. Without it, the parser gem read the strings of the output in another encoding ([#480](https://github.com/mbj/unparser/issues/480))
 - Raise `UnsupportedNodeError` right away for a long dynamic string that does not round trip. The time that took doubled with each part of the string ([#496](https://github.com/mbj/unparser/issues/496))
 - Round trip more strings that span several lines and have a backslash, a literal `#{`, or a carriage return, which raised `UnsupportedNodeError` ([#495](https://github.com/mbj/unparser/issues/495))
