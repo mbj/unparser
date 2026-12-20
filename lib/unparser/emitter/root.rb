@@ -13,7 +13,7 @@ module Unparser
         buffer.nl_flush_heredocs
         emit_eof_comments
 
-        nl if END_NL.include?(node.type) && !buffer.fresh_line?
+        end_line if END_NL.include?(node.type) && !buffer.fresh_line?
       end
     end # Root
   end # Emitter

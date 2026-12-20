@@ -32,7 +32,7 @@ module Unparser
         string = value.children.first
         if string.end_with?("\n")
           write(escape_unicode(string.inspect[1..-4]))
-          nl
+          end_line
         else
           write(escape_unicode(string.inspect[1..-2]))
         end
