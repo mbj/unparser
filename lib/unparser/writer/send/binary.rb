@@ -17,8 +17,15 @@ module Unparser
           write(' ', details.string_selector, ' ')
         end
 
+        # Other calls are written with a dot, as `a - b - c` is not `a - b.-(c)`
         def emit_right
-          emit_send_regular(children.fetch(2))
+          right = children.fetch(2)
+
+          if setter?(right) || unary_operation?(right)
+            visit(right)
+          else
+            emit_send_regular(right)
+          end
         end
 
       end # Binary

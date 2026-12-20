@@ -132,18 +132,38 @@ module Unparser
 
     # Test if what follows the node would be read as part of a value
     #
-    # As in `a && b = c` and `!b = c`.
+    # As in `a && b = c`, `!b = c`, and `a + b = c`.
     def ends_with_assignment?(node)
       case node.type
       when :and, :or
         ends_with_assignment?(node.children.last)
       when :send
-        receiver, selector = node.children
-
-        setter?(node) || (selector.equal?(:!) && ends_with_assignment?(receiver))
+        setter?(node) || operand_ends_with_assignment?(node)
       else
         n_assignment?(node)
       end
+    end
+
+    def operand_ends_with_assignment?(node)
+      if unary_operation?(node)
+        ends_with_assignment?(node.children.first)
+      else
+        binary_operation?(node) && ends_with_assignment?(node.children.last)
+      end
+    end
+
+    # Test if the call is one of an operator with one argument, as in `a + b`
+    def binary_operation?(node)
+      children = node.children
+
+      children.length.equal?(3) && Constants::BINARY_OPERATORS.include?(children.fetch(1))
+    end
+
+    # Test if the call is one of an operator without arguments, as in `-a`
+    def unary_operation?(node)
+      children = node.children
+
+      children.length.equal?(2) && Constants::UNARY_OPERATORS.include?(children.fetch(1))
     end
 
     def n_range?(node)
