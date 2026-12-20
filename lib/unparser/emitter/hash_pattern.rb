@@ -60,7 +60,7 @@ module Unparser
 
         ws
 
-        visit(value)
+        visit_pattern(value)
       end
 
       def write_symbol_body(symbol)

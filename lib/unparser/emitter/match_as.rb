@@ -12,7 +12,7 @@ module Unparser
     private
 
       def dispatch
-        visit(left)
+        visit_pattern(left)
         write(' => ')
         visit(right)
       end

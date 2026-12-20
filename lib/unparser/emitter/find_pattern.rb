@@ -10,7 +10,7 @@ module Unparser
 
       def dispatch
         write('[')
-        delimited(children)
+        delimited(children) { |child| visit_pattern(child) }
         write(']')
       end
     end # FindPattern

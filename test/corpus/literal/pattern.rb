@@ -86,3 +86,12 @@ foo => b
 (foo => d) while d
 foo in [e]
 e()
+a => [%w[a b], *, %i[c]]
+a => [%w[a], b]
+a => {a: %w[a b], b: (%w[c])}
+a => %w[a " #{b} é] | %i[c]
+a => %w[a b] => c
+a => %W[a\ b \[ \] \\ \#{c} \n\tu]
+a => %W[a#{b}\ c d #@e #$f #{}]
+a => %I[a\ b c#{d; e}f]
+a => %W[a\ b " c"d]

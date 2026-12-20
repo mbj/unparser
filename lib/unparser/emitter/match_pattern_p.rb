@@ -13,12 +13,7 @@ module Unparser
       def dispatch
         visit(target)
         write(' in ')
-
-        if n_array?(pattern)
-          writer_with(Writer::Array, node: pattern).emit_compact
-        else
-          visit(pattern)
-        end
+        visit_pattern(pattern)
       end
     end # MatchPatternP
   end # Emitter

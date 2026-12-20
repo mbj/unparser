@@ -20,6 +20,12 @@ module Unparser
 
       children :begin_node, :end_node
 
+      def emit_pattern
+        visit_pattern(begin_node) if begin_node
+        write(TOKENS.fetch(node.type))
+        visit_pattern(end_node) if end_node
+      end
+
     private
 
       def dispatch
@@ -33,7 +39,6 @@ module Unparser
         visit_bound(node)
       end
 
-      # In a pattern, only an array of words is an array
       def visit_bound(node)
         if n_array?(node) && (words?(node, STRINGS) || words?(node, SYMBOLS))
           writer_with(Writer::Array, node:).emit_compact
