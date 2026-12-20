@@ -104,7 +104,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
   end
 
   it 'counts positions in the generated source with each \r\n read as \n, as the parser does' do
-    node = s(:begin, s(:xstr, s(:str, "a\r\nb\r\nc\r\nd")), s(:send, nil, :"fé"), s(:send, nil, :foo))
+    node = s(:begin, s(:xstr, s(:str, "a\r\n"), s(:str, "b\r\n"), s(:str, "c\r\n"), s(:str, "d")), s(:send, nil, :"fé"), s(:send, nil, :foo))
     generated, locations = described_class.unparse_with_locations(node)
     location = only(locations.for_node(node.children.last))
 
