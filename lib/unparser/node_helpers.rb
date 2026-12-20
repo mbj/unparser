@@ -173,6 +173,7 @@ module Unparser
       masgn
       match_pattern_p
       match_rest
+      match_with_lvasgn
       mlhs
       or
       pair

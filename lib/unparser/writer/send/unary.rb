@@ -39,7 +39,15 @@ module Unparser
         end
 
         def parenthesized?
-          n_and?(receiver) || n_or?(receiver) || n_match_pattern_p?(receiver)
+          n_and?(receiver) || n_or?(receiver) || n_match_pattern_p?(receiver) || negated_operator?
+        end
+
+        # Test if `!` would only negate the left operand
+        def negated_operator?
+          return false unless selector.equal?(:!)
+
+          n_match_with_lvasgn?(receiver) ||
+            (n_send?(receiver) && BINARY_OPERATORS.include?(receiver.children.fetch(1)))
         end
 
         # Test if the operator would be read as the sign of the number
