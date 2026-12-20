@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Round trip strings that interpolate a block parameter such as `&a`, a block-local variable, a numbered parameter, `it`, or a named capture, which raised `UnsupportedNodeError` ([#502](https://github.com/mbj/unparser/issues/502))
 - Keep instance, class, global, and `$1` style variables interpolated in a dynamic symbol. `:"a#@b"` unparsed as `:"a"` ([#487](https://github.com/mbj/unparser/pull/487))
 - Round trip instance, class, and global variables, `$1`, and `$&` interpolated without braces in heredocs, regexps, and backticks, which raised a `NoMethodError` or a `TypeError` ([#503](https://github.com/mbj/unparser/issues/503))
+- Escape backslashes and `#{` in backticks. `` `a \#{b}` `` unparsed as `` `a #{b}` ``, which interpolates `b`, and `\\n` as `\n` ([#513](https://github.com/mbj/unparser/issues/513))
 - Keep the parentheses of `not(a in b)`, `foo(not(a && b))`, and the like, which unparsed as a different program ([#488](https://github.com/mbj/unparser/pull/488))
 - Keep the parentheses of `not(a == b)` and other binary operators. It unparsed as `!a == b`, which only negates `a` ([#499](https://github.com/mbj/unparser/issues/499))
 - Keep a call of `-@` or `+@` on a number, such as `2.-@`, which unparsed as the literal `-2` ([#488](https://github.com/mbj/unparser/pull/488))

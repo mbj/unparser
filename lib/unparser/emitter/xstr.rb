@@ -5,6 +5,19 @@ module Unparser
     # Dynamic execute string literal emitter
     class XStr < self
 
+      # The newline at the end stays as it is, as the parser starts another
+      # string after it.
+      ESCAPES = {
+        '`'  => '\\`',
+        '\\' => '\\\\',
+        '#'  => '\#',
+        "\n" => '\n'
+      }.freeze
+
+      ESCAPED = /[`\\]|#(?=[{$@])|\n(?!\z)/
+
+      private_constant(*constants(false))
+
       handle :xstr
 
     private
@@ -35,7 +48,7 @@ module Unparser
       def emit_heredoc_child(child)
         case child.type
         when :str
-          write(child.children.first)
+          emit_string(child)
         when FLAT_INTERPOLATION
           write_interpolated_variable(child)
         else
@@ -66,14 +79,9 @@ module Unparser
         write(escape_xstr(value.children.first))
       end
 
+      # As bytes, because a string that is not valid in its encoding raises
       def escape_xstr(input)
-        input.chars.map do |char|
-          if char.eql?('`')
-            '\\`'
-          else
-            char
-          end
-        end.join
+        input.b.gsub(ESCAPED, ESCAPES).force_encoding(input.encoding)
       end
 
       def emit_begin(component)
