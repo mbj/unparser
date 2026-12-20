@@ -37,7 +37,18 @@ module Unparser
         return unless exception
 
         ws
-        buffer.record_node(exception) { delimited(exception.children) }
+        buffer.record_node(exception) do
+          delimited(exception.children) { |node| emit_exception_class(node) }
+        end
+      end
+
+      # An `if` right after `rescue` is a modifier
+      def emit_exception_class(node)
+        if n_if?(node)
+          emitter(node).emit_ternary
+        else
+          visit(node)
+        end
       end
 
       def emit_assignment
