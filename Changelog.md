@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Unparsing of heredocs with a backslash or `\n` escape after an interpolation ([#472](https://github.com/mbj/unparser/pull/472))
+- Round trip strings, symbols, regexps, and backticks with several statements in an interpolation, such as `"#{a; b}"`, which raised an error ([#531](https://github.com/mbj/unparser/issues/531))
 - Keep the brackets of an array that is assigned inside of another expression. `foo(a = [1, 2])` unparsed as `foo(a = 1, 2)`. `a = [1, 2]` now keeps them too, where it unparsed as `a = 1, 2` ([#500](https://github.com/mbj/unparser/issues/500))
 - Keep the comma of `|(a), |`, which unparsed as `|(a)|` and then takes the whole argument apart, not only its first element ([#514](https://github.com/mbj/unparser/issues/514))
 - Round trip code that reads a local variable bound by pattern matching. `h => {a:}; "#{a}"` raised `UnsupportedNodeError`, and `(x in a) if a` unparsed as a different program

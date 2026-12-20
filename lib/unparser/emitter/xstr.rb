@@ -52,7 +52,7 @@ module Unparser
         when FLAT_INTERPOLATION
           write_interpolated_variable(child)
         else
-          emit_begin(child)
+          write_interpolation(child.children)
         end
       end
 
@@ -67,7 +67,7 @@ module Unparser
       def emit_xstr_child(child)
         case child.type
         when :begin
-          emit_begin(child)
+          write_interpolation(child.children)
         when FLAT_INTERPOLATION
           write_interpolated_variable(child)
         else
@@ -82,12 +82,6 @@ module Unparser
       # As bytes, because a string that is not valid in its encoding raises
       def escape_xstr(input)
         input.b.gsub(ESCAPED, ESCAPES).force_encoding(input.encoding)
-      end
-
-      def emit_begin(component)
-        write('#{')
-        visit(Util.one(component.children)) if component.children.any?
-        write('}')
       end
     end # XStr
   end # Emitter
