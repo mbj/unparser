@@ -16,10 +16,59 @@ require 'unparser/anima/error'
 
 # Library namespace
 module Unparser # rubocop:disable Metrics/ModuleLength
+  # Builds an AST for what the parser gives the same one as another program
+  #
+  # These nodes are ones that parser never builds, so its AST still unparses
+  # the way it did.
+  module DistinctNodes
+    KWSPLATS = %i[forwarded_kwrestarg kwsplat].to_set.freeze
+
+    private_constant(*constants(false))
+
+    # Keep the parentheses of `|(a)|`, which takes the first element of an
+    # array and is not `|a|`
+    #
+    # @return [Parser::AST::Node]
+    #
+    # @api private
+    def procarg0(argument)
+      return super unless argument.type.equal?(:mlhs) && argument.children.map(&:type).eql?(%i[arg])
+
+      argument.updated(:procarg0, [argument.updated(:begin)])
+    end
+
+    # Keep `[**a]` apart from `[{ **a }]`, as only the former is empty when
+    # `a` is
+    #
+    # @return [Parser::AST::Node]
+    #
+    # @api private
+    def array(begin_token, elements, end_token)
+      # The parser gem has nil for the elements of an empty array
+      last = elements&.last
+
+      if last && only_kwsplats?(last)
+        super(begin_token, [*elements[...-1], last.updated(:kwargs)], end_token)
+      else
+        super
+      end
+    end
+
+  private
+
+    def only_kwsplats?(node)
+      node.type.equal?(:hash) &&
+        node.location.begin.nil? &&
+        node.children.all? { |child| KWSPLATS.include?(child.type) }
+    end
+  end # DistinctNodes
+
   # Unparser specific AST builder defaulting to modern AST format
   if Gem::Version.new(RUBY_VERSION) <= '3.4'
     require 'parser/current'
     class Builder < Parser::Builders::Default
+      include DistinctNodes
+
       modernize
 
       # mutant:disable
@@ -32,6 +81,8 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   else
     require 'prism'
     class Builder < Prism::Translation::Parser::Builder
+      include DistinctNodes
+
       modernize
 
       # mutant:disable

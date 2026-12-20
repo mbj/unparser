@@ -189,6 +189,60 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
     end
   end
 
+  describe 'nodes that parser does not build' do
+    def kwsplat(name)
+      s(:kwsplat, s(:send, nil, name))
+    end
+
+    {
+      'a { |(b)| }'      => s(:begin, s(:arg, :b)),
+      'a { |b| }'        => s(:arg, :b),
+      'a { |((b))| }'    => s(:mlhs, s(:arg, :b)),
+      'a { |(*b)| }'     => s(:restarg, :b)
+    }.each do |source, expected|
+      it "parses the parameter of #{source}" do
+        expect(Unparser.parse(source).children.fetch(1)).to eql(s(:args, s(:procarg0, expected)))
+      end
+    end
+
+    it 'parses several parameters in parentheses as parser does' do
+      expect(Unparser.parse('a { |(b, c)| }').children.fetch(1))
+        .to eql(s(:args, s(:procarg0, s(:arg, :b), s(:arg, :c))))
+    end
+
+    it 'parses keyword splats in an array' do
+      expect(Unparser.parse('[**a]')).to eql(s(:array, s(:kwargs, kwsplat(:a))))
+      expect(Unparser.parse('[1, **a, **b]')).to eql(s(:array, s(:int, 1), s(:kwargs, kwsplat(:a), kwsplat(:b))))
+    end
+
+    it 'parses other hashes in an array as parser does' do
+      expect(Unparser.parse('[{ **a }]')).to eql(s(:array, s(:hash, kwsplat(:a))))
+      expect(Unparser.parse('[{ **a }, 1]')).to eql(s(:array, s(:hash, kwsplat(:a)), s(:int, 1)))
+      expect(Unparser.parse('[**a, b: 1]'))
+        .to eql(s(:array, s(:hash, kwsplat(:a), s(:pair, s(:sym, :b), s(:int, 1)))))
+    end
+
+    it 'builds an empty array from no elements' do
+      buffer = Unparser.buffer('[]')
+      tokens = [0, 1].map do |index|
+        [buffer.source[index], Parser::Source::Range.new(buffer, index, index + 1)]
+      end
+
+      expect(Unparser.parser.builder.array(tokens.first, nil, tokens.last)).to eql(s(:array))
+    end
+
+    it 'locates them' do
+      array      = Unparser.parse('[1, **a]')
+      parameters = Unparser.parse('a { |(b)| }').children.fetch(1)
+
+      expect(array.location.begin.source).to eql('[')
+      expect(array.location.end.source).to eql(']')
+      expect(array.location.expression.source).to eql('[1, **a]')
+      expect(array.children.last.location.expression.source).to eql('**a')
+      expect(parameters.children.first.location.expression.source).to eql('(b)')
+    end
+  end
+
   describe '.unparse' do
     context 'on unknown node type' do
       def apply
