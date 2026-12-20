@@ -300,6 +300,32 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
 
     # A byte order mark is written escaped in these names, as mutant cannot
     # report a name that holds one
+    context 'with unicode escapes' do
+      {
+        ':a'                   => ':a',
+        ':"\u00e9a\u3042"'     => ':"\u{e9}a\u{3042}"',
+        '`\u00e9 \u3042`'      => '`\u{e9} \u{3042}`',
+        '"\u00e9\u3042#{a}"'   => '"\u{e9}\u{3042}#{a}"',
+        ':"\u00e9\n#{a}\u00e9"' => ":\"\\u{e9}\n\#{a}\\u{e9}\""
+      }.each do |source, expected|
+        it "keeps those of #{source} when the source has another encoding" do
+          ast = Unparser.parse_ast("# encoding: us-ascii\n#{source}\n")
+
+          expect(Unparser.unparse_ast(ast)).to eql("# encoding: us-ascii\n#{expected}")
+        end
+      end
+
+      it 'writes the characters when the source is in UTF-8' do
+        ast = Unparser.parse_ast("# encoding: utf-8\n[:\"\\u00e9\", \"\\u00e9\#{a}\"]\n")
+
+        expect(Unparser.unparse_ast(ast)).to eql("# encoding: utf-8\n[:é, \"é\#{a}\"]")
+      end
+
+      it 'writes the characters when the source names no encoding' do
+        expect(Unparser.unparse(s(:sym, :é))).to eql(':é')
+      end
+    end
+
     context 'with a byte order mark before a comment naming an encoding' do
       [
         ["\uFEFF# encoding: binary\n\"é\"\n", "\uFEFF# encoding: binary\n\"é\""],

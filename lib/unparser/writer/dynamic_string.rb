@@ -75,7 +75,7 @@ module Unparser
         writer.new(
           buffer:,
           comments:,
-          explicit_encoding:    nil,
+          explicit_encoding:,
           local_variable_scope:,
           node:,
           segments:
@@ -89,7 +89,7 @@ module Unparser
           Heredoc.new(
             buffer:               body,
             comments:,
-            explicit_encoding:    nil,
+            explicit_encoding:,
             local_variable_scope:,
             node:
           ).emit
@@ -127,7 +127,7 @@ module Unparser
         def emit_heredoc_component(child)
           case child.type
           when :str
-            write(escape_dynamic(child.children.first))
+            write(escape_unicode(escape_dynamic(child.children.first)))
           when FLAT_INTERPOLATION
             write_interpolated_variable(child)
           else
@@ -201,9 +201,9 @@ module Unparser
           next_child = children.at(index.succ)
 
           if next_child && next_child.type.equal?(:str)
-            write(escape(string))
+            write(escape_unicode(escape(string)))
           else
-            write(child.children.first.inspect[1..-2])
+            write(escape_unicode(string.inspect[1..-2]))
           end
         end
 

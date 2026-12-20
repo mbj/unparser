@@ -76,7 +76,7 @@ module Unparser
       end
 
       def emit_string(value)
-        write(escape_xstr(value.children.first))
+        write(escape_unicode(escape_xstr(value.children.first)))
       end
 
       # As bytes, because a string that is not valid in its encoding raises

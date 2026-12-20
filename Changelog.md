@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Write a ternary after `rescue` as one. `rescue a ? B : C` unparsed with a regular `if`, which is a syntax error there ([#516](https://github.com/mbj/unparser/issues/516))
 - Round trip regexps with an escaped Ctrl-D, Ctrl-Z, or null character on Ruby 3.3, such as `/\cZa/`, which raised a `RuntimeError` ([#509](https://github.com/mbj/unparser/issues/509))
 - Keep a byte order mark before a comment that names an encoding. Without it, the parser gem read the strings of the output in another encoding ([#480](https://github.com/mbj/unparser/issues/480))
+- Keep unicode escapes in symbols, backticks, and strings with an interpolation when the source has another encoding than UTF-8. `:"\u00e9"` unparsed as `:é`, and `"\u00e9#{a}"` raised `UnsupportedNodeError` ([#517](https://github.com/mbj/unparser/issues/517))
 - Raise `UnsupportedNodeError` right away for a long dynamic string that does not round trip. The time that took doubled with each part of the string ([#496](https://github.com/mbj/unparser/issues/496))
 - Round trip more strings that span several lines and have a backslash, a literal `#{`, or a carriage return, which raised `UnsupportedNodeError` ([#495](https://github.com/mbj/unparser/issues/495))
 
