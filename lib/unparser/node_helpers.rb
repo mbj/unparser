@@ -15,6 +15,15 @@ module Unparser
       or_asgn
     ].to_set.freeze
 
+    # Nodes a string can interpolate without braces, as in `"#@a"`
+    FLAT_INTERPOLATION = %i[
+      back_ref
+      cvar
+      gvar
+      ivar
+      nth_ref
+    ].to_set.freeze
+
     KEYWORD_OPERANDS = %i[
       break
       match_pattern_p
@@ -157,7 +166,6 @@ module Unparser
       empty_else
       erange
       ensure
-      gvar
       hash
       hash_pattern
       if
@@ -175,6 +183,7 @@ module Unparser
       match_rest
       match_with_lvasgn
       mlhs
+      nth_ref
       or
       pair
       rescue

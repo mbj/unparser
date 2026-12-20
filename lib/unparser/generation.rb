@@ -277,6 +277,17 @@ module Unparser
       end
     end
 
+    # Write a variable into a string, without braces
+    def write_interpolated_variable(node)
+      write('#', variable_name(node))
+    end
+
+    def variable_name(node)
+      name = node.children.first
+
+      n_nth_ref?(node) ? "$#{name}" : name.to_s
+    end
+
     def children
       node.children
     end

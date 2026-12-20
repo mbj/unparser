@@ -51,13 +51,14 @@ module Unparser
       private
 
         def emit_body(node)
-          if n_begin?(node)
+          case node.type
+          when :begin
             write('#{')
             node.children.each { |child| visit(child) }
             write('}')
-          elsif n_gvar?(node)
+          when FLAT_INTERPOLATION
             write('#')
-            write_regular(node.children.first.to_s)
+            write_regular(variable_name(node))
           else
             write_regular(node.children.first)
           end

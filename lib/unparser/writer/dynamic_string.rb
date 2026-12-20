@@ -5,8 +5,6 @@ module Unparser
     class DynamicString
       include Writer, Adamantium
 
-      FLAT_INTERPOLATION = %i[ivar cvar gvar nth_ref].to_set.freeze
-
       # Amount of dstr children at which heredoc emitting is
       # preferred, but not guaranteed.
       HEREDOC_THRESHOLD = 8
@@ -127,8 +125,11 @@ module Unparser
         end
 
         def emit_heredoc_component(child)
-          if n_str?(child)
+          case child.type
+          when :str
             write(escape_dynamic(child.children.first))
+          when FLAT_INTERPOLATION
+            write_interpolated_variable(child)
           else
             emit_dynamic(child)
           end
