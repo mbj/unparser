@@ -9,7 +9,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
     [node, generated, locations]
   end
 
-  # Most nodes have exactly one location
+  # Most nodes have exactly one location, and one hash of token pairs
   def only(items)
     expect(items.length).to be(1)
     items.first
@@ -181,6 +181,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
 
     expect(generated).to eql("foo\nfoo\n")
     expect(locations.for_node(node).map { |location| location.expression.to_range }).to eql([0...3, 4...7])
+    expect(locations.token_pairs(node).map { |pairs| pairs.fetch(:selector).last.to_range }).to eql([0...3, 4...7])
   end
 
   it 'maps the tokens of a call' do
@@ -321,6 +322,66 @@ RSpec.describe Unparser, '.unparse_with_locations' do
     expect(locations.for_node(node)).to eql([])
   end
 
+  describe '#token_pairs' do
+    def texts(pairs)
+      pairs.transform_values { |original, generated| [original.source, generated.source] }
+    end
+
+    it 'pairs the tokens of a call written as it was parsed' do
+      node, _generated, locations = unparse('a&.b(1)')
+
+      expect(texts(only(locations.token_pairs(node)))).to eql(
+        dot:        %w[&. &.],
+        selector:   %w[b b],
+        begin:      %w[( (],
+        end:        %w[) )],
+        expression: %w[a&.b(1) a&.b(1)]
+      )
+    end
+
+    it 'pairs tokens by role when their text changes' do
+      node, _generated, locations = unparse('foo do |x| x end')
+
+      expect(texts(only(locations.token_pairs(node)))).to eql(
+        begin:      %w[do {],
+        end:        %w[end }],
+        expression: ['foo do |x| x end', "foo { |x|\n  x\n}"]
+      )
+    end
+
+    it 'leaves out a token on only one side' do
+      node, _generated, locations = unparse('def foo(a) = a + 1')
+      pairs = only(locations.token_pairs(node))
+
+      expect(pairs.keys).to eql(%i[keyword name expression])
+      expect(pairs.fetch(:name).map(&:source)).to eql(%w[foo foo])
+    end
+
+    it 'returns frozen pairs' do
+      node, _generated, locations = unparse('foo')
+      pairs = locations.token_pairs(node)
+
+      expect(pairs).to be_frozen
+      expect(only(pairs)).to be_frozen
+      expect(only(pairs).fetch(:selector)).to be_frozen
+    end
+
+    it 'has no pairs for a node built by hand' do
+      node = s(:send, nil, :foo)
+      _generated, locations = described_class.unparse_with_locations(node)
+
+      only(locations.for_node(node))
+      expect(locations.token_pairs(node)).to be(Unparser.const_get(:EMPTY_ARRAY))
+    end
+
+    it 'has no pairs for a node without a generated location' do
+      node = Unparser.parse('a')
+      _generated, locations = described_class.unparse_with_locations(Unparser.parse('b'))
+
+      expect(locations.token_pairs(node)).to eql([])
+    end
+  end
+
   describe 'on the test corpus' do
     def nodes(node, &block)
       yield node
@@ -350,6 +411,11 @@ RSpec.describe Unparser, '.unparse_with_locations' do
           # A token the node does not have is nil
           location.to_hash.values.compact.each do |range|
             expect(range.source_buffer.source.eql?(generated)).to be(true), "#{node.type} outside output in #{path}"
+          end
+
+          only(locations.token_pairs(node)).each do |name, (original, generated_range)|
+            expect(original.source_buffer.source.eql?(source)).to be(true), "#{node.type} #{name} not in #{path}"
+            expect(generated_range.source_buffer.source.eql?(generated)).to be(true), "#{node.type} #{name} outside output"
           end
         end
       end

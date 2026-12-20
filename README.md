@@ -166,6 +166,23 @@ in its encoding, a magic comment naming an unknown encoding, or source in an enc
 not ASCII compatible or that it does not convert back from, like UTF8-MAC, has no locations
 at all.
 
+For a node parsed from source, `token_pairs` pairs each of its tokens in that source with
+the same token in the generated source:
+
+```ruby
+node = Unparser.parse('foo do |x| x end')
+
+_source, locations = Unparser.unparse_with_locations(node)
+
+pairs, = locations.token_pairs(node)
+
+pairs.transform_values { |original, generated| [original.source, generated.source] }
+# => { begin: ["do", "{"], end: ["end", "}"], expression: ["foo do |x| x end", "foo { |x|\n  x\n}"] }
+```
+
+Tokens are paired by role, so their text can differ, and a token on only one side, like the
+`=` of an endless `def` that is written with `end`, is left out.
+
 Ruby Versions:
 --------------
 
