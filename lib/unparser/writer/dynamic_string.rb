@@ -29,11 +29,15 @@ module Unparser
         return write_heredoc if children.length >= HEREDOC_THRESHOLD && round_trips_heredoc?
 
         # Pattern 2: Double quoted strings
-        segmented = round_trip_segmented_buffer
+        segmented = round_trip_segmented_buffer(Segmented)
         return buffer.append_buffer(segmented) if segmented
 
-        # Pattern 3: HEREDOC fallback (last resort if segmentation fails)
+        # Pattern 3: HEREDOC fallback (if segmentation fails)
         return write_heredoc if round_trips_heredoc?
+
+        # Pattern 4: Double quoted strings with escapes (last resort, hardest to read)
+        escaped = round_trip_segmented_buffer(Escaped)
+        return buffer.append_buffer(escaped) if escaped
 
         fail UnsupportedNodeError, "Unparser cannot round trip this node: #{node.inspect}"
       end
@@ -55,22 +59,22 @@ module Unparser
       # No other way to split them can round trip: the parser nests a
       # string of several children that is next to another string in a
       # dstr of its own, which is a single child here.
-      def round_trip_segmented_buffer
-        round_trip_segments([children]) || round_trip_segments(children.each_slice(1))
+      def round_trip_segmented_buffer(writer)
+        round_trip_segments([children], writer) || round_trip_segments(children.each_slice(1), writer)
       end
 
-      def round_trip_segments(segments)
-        segmented = segmented_buffer(segments:)
+      def round_trip_segments(segments, writer)
+        segmented = segmented_buffer(segments, writer)
         source    = segmented.content
         return if buffer.heredoc_pending? && source.include?("\n")
 
         segmented if round_trips?(source:)
       end
 
-      def segmented_buffer(segments:)
+      def segmented_buffer(segments, writer)
         buffer = buffer().sub_buffer
 
-        Segmented.new(
+        writer.new(
           buffer:,
           comments:,
           explicit_encoding:    nil,
@@ -196,12 +200,38 @@ module Unparser
           next_child = children.at(index.succ)
 
           if next_child && next_child.type.equal?(:str)
-            write(string.gsub('"', '\\"'))
+            write(escape(string))
           else
             write(child.children.first.inspect[1..-2])
           end
         end
-      end
+
+        def escape(string)
+          string.gsub('"', '\\"')
+        end
+      end # Segmented
+
+      # Also escapes what reads back as something else. The newline at the
+      # end stays as it is, as the parser starts another string after it.
+      class Escaped < Segmented
+        ESCAPES = {
+          '"'  => '\"',
+          '\\' => '\\\\',
+          '#'  => '\#',
+          "\n" => '\n',
+          "\r" => '\r'
+        }.freeze
+
+        ESCAPED = /["\\\r]|#(?=[{$@])|\n(?!\z)/
+
+        private_constant(*constants(false))
+
+      private
+
+        def escape(string)
+          string.gsub(ESCAPED, ESCAPES)
+        end
+      end # Escaped
     end # DynamicString
   end # Writer
 end # Unparser

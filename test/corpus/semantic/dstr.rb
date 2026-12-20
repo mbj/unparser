@@ -150,3 +150,27 @@ b"
 "foo: #{a}\n\nfoo: #{a}\n\nfoo: #{a}\n\n"
 "foo: #{a}\n\nfoo: #{a}\n\nfoo: #{a}\n\nfoo: #{a}\n\n"
 "foo: #{a}\n\nfoo: #{a}\n\nfoo: #{a}\n\nfoo: #{a}\n\nfoo: #{a}\n\n"
+
+# Issue #495: Escapes in a string followed by another string
+"a\\
+#{x}
+\\d\\\"
+b"
+
+"a\\
+\"\#{a}\"
+\#@a
+\#$a
+# #a
+#{x}
+b"
+
+"\\
+a\r
+b\nc\n
+#{x}
+b"
+
+"\\d
+#{x}
+b" "a"
