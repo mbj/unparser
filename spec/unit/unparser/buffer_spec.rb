@@ -5,6 +5,35 @@ RSpec.describe Unparser::Buffer do
     described_class.new.write('HEREDOC')
   end
 
+  describe '#allow_heredocs?' do
+    it 'is true by default' do
+      expect(described_class.new.allow_heredocs?).to be(true)
+    end
+
+    it 'is false when created without heredocs' do
+      expect(described_class.new(heredocs: false).allow_heredocs?).to be(false)
+    end
+  end
+
+  describe '#sub_buffer' do
+    it 'allows heredocs when the buffer does' do
+      expect(described_class.new.sub_buffer.allow_heredocs?).to be(true)
+      expect(described_class.new(heredocs: false).sub_buffer.allow_heredocs?).to be(false)
+    end
+
+    it 'allows no heredocs when told so' do
+      expect(described_class.new.sub_buffer(heredocs: false).allow_heredocs?).to be(false)
+    end
+
+    it 'is empty and tracks nodes when the buffer does' do
+      buffer = described_class.new(track_nodes: true).write('foo')
+
+      expect(buffer.sub_buffer.content).to eql('')
+      expect(buffer.sub_buffer.track_nodes?).to be(true)
+      expect(described_class.new.sub_buffer.track_nodes?).to be(false)
+    end
+  end
+
   describe '#append' do
     subject { object.append(string) }
 

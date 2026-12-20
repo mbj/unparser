@@ -24,14 +24,14 @@ module Unparser
       # mutant:disable
       def dispatch
         # Pattern 1: HEREDOC for large dstr (>= 8 children, preserve readability)
-        return write_heredoc if children.length >= HEREDOC_THRESHOLD && round_trips_heredoc?
+        return write_heredoc if children.length >= HEREDOC_THRESHOLD && heredoc?
 
         # Pattern 2: Double quoted strings
         segmented = round_trip_segmented_buffer(Segmented)
         return buffer.append_buffer(segmented) if segmented
 
         # Pattern 3: HEREDOC fallback (if segmentation fails)
-        return write_heredoc if round_trips_heredoc?
+        return write_heredoc if heredoc?
 
         # Pattern 4: Double quoted strings with escapes (last resort, hardest to read)
         escaped = round_trip_segmented_buffer(Escaped)
@@ -45,6 +45,10 @@ module Unparser
       def write_heredoc
         write(HEREDOC_HEADER)
         buffer.push_heredoc(node, heredoc_body)
+      end
+
+      def heredoc?
+        buffer.allow_heredocs? && round_trips_heredoc?
       end
 
       def round_trips_heredoc?
@@ -69,9 +73,23 @@ module Unparser
         segmented if round_trips?(source:)
       end
 
-      def segmented_buffer(segments, writer)
-        buffer = buffer().sub_buffer
+      # Write into a buffer of its own
+      #
+      # The body of a heredoc goes on the line after it, which is not
+      # written for one that is interpolated into a string, as in
+      # `"#{<<~A}"`. So write again without heredocs if one is left.
+      def write_sub_buffer(&)
+        written = buffer.sub_buffer.tap(&)
+        return written unless written.heredoc_pending?
 
+        buffer.sub_buffer(heredocs: false).tap(&)
+      end
+
+      def segmented_buffer(segments, writer)
+        write_sub_buffer { |buffer| write_segments(buffer, segments, writer) }
+      end
+
+      def write_segments(buffer, segments, writer)
         writer.new(
           buffer:,
           comments:,
@@ -80,12 +98,10 @@ module Unparser
           node:,
           segments:
         ).dispatch
-
-        buffer
       end
 
       def heredoc_body
-        buffer.sub_buffer.tap do |body|
+        write_sub_buffer do |body|
           Heredoc.new(
             buffer:               body,
             comments:,

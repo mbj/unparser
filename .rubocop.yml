@@ -50,7 +50,7 @@ Layout/LineLength:
   Max: 113  # TODO: lower to 79 once the rubocop branch in shared/Gemfile is removed
 
 Metrics/ClassLength:
-  Max: 205
+  Max: 208
 
 # Prefer modifiers and explicit if statements over returning early for small methods
 Style/GuardClause:

@@ -174,3 +174,63 @@ b"
 "\\d
 #{x}
 b" "a"
+
+# Issue #520: Long heredocs in an interpolation
+foo("#{<<~A}\n", 1)
+  a
+  b
+  c
+  d
+  e
+  f
+  g
+  #{h} "i"
+A
+
+"a\n#{<<~"A"}\n#{<<~'B'}"
+  a #{b}
+    c
+  d #{e}
+  f #{g}
+  #{h}
+A
+  a
+  #{b}
+  c
+  d
+  e
+  f
+  g
+  h
+B
+
+<<~A
+  a
+  b
+  c
+  d
+  #{<<~B}
+    a
+    b
+    c
+    d
+    e
+    f
+    g
+    h
+  B
+  e
+  f
+  g
+A
+
+"#{foo { a = <<~A; a }}"
+  a
+  b
+  c
+  d
+  e
+  f
+  g
+  h
+A
