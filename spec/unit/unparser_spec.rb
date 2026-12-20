@@ -298,6 +298,18 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_source "#!/usr/bin/env ruby\n\t# encoding: binary\nfoo"
     end
 
+    it 'writes a comment after a statement on the next line' do
+      ast = Unparser.parse_ast("a = 1..; # b\nc\n")
+
+      expect(Unparser.unparse_ast(ast)).to eql("a = 1..;\n# b\nc\n")
+    end
+
+    it 'writes no empty line after a statement that ends its own line' do
+      node = s(:begin, s(:xstr, s(:str, "a\n"), s(:str, '')), s(:self))
+
+      expect(Unparser.unparse(node)).to eql("<<~`HEREDOC`\n  a\n  HEREDOC\nself\n")
+    end
+
     # A byte order mark is written escaped in these names, as mutant cannot
     # report a name that holds one
     context 'with unicode escapes' do

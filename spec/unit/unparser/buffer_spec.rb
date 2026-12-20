@@ -134,6 +134,22 @@ RSpec.describe Unparser::Buffer do
     end
   end
 
+  describe '#endless_range?' do
+    {
+      ''      => false,
+      'a'     => false,
+      'a.'    => false,
+      'a..'   => true,
+      'a...'  => true,
+      'a..b'  => false,
+      "a..\n" => false
+    }.each do |content, expected|
+      it "is #{expected} for #{content.inspect}" do
+        expect(described_class.new.write(content).endless_range?).to be(expected)
+      end
+    end
+  end
+
   describe '#indent' do
     let(:object) { described_class.new }
 
@@ -389,27 +405,6 @@ RSpec.describe Unparser::Buffer do
         object.write('bar')
         subject
         expect(object.content).to eql("foo\nbar\n")
-      end
-    end
-  end
-
-  describe '#ensure_nl' do
-    let(:object) { described_class.new }
-
-    subject { object.ensure_nl }
-
-    context 'when on a new line' do
-      it 'crates a new line' do
-        subject
-        expect(object.content).to eql('')
-      end
-    end
-
-    context 'when not on a new line' do
-      it 'crates a new line' do
-        object.write('foo')
-        subject
-        expect(object.content).to eql("foo\n")
       end
     end
   end

@@ -212,10 +212,6 @@ module Unparser
       self
     end
 
-    def ensure_nl
-      nl unless fresh_line?
-    end
-
     # Write newline
     #
     # @return [self]
@@ -278,6 +274,16 @@ module Unparser
     #
     def fresh_line?
       @content.empty? || @content[-1].eql?(NL)
+    end
+
+    # Test if the content ends in an endless range
+    #
+    # @return [Boolean]
+    #
+    # @api private
+    #
+    def endless_range?
+      @content.end_with?('..')
     end
 
     # Return content of buffer
