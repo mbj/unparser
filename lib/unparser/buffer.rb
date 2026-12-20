@@ -15,16 +15,19 @@ module Unparser
     #
     # @param [Boolean] track_nodes
     #   whether to record the output range of each node
+    # @param [Boolean] heredocs
+    #   whether strings can be written as heredocs
     #
     # @return [undefined]
     #
     # @api private
     #
-    def initialize(track_nodes: false)
-      @content  = +''
-      @heredocs = []
-      @indent   = 0
-      @no_nl    = true
+    def initialize(track_nodes: false, heredocs: true)
+      @content        = +''
+      @heredocs       = []
+      @allow_heredocs = heredocs
+      @indent         = 0
+      @no_nl          = true
       return unless track_nodes
 
       @entries       = []
@@ -51,13 +54,25 @@ module Unparser
       @entries.dup.freeze
     end
 
+    # Test if strings can be written as heredocs
+    #
+    # @return [Boolean]
+    #
+    # @api private
+    def allow_heredocs?
+      @allow_heredocs
+    end
+
     # Return a new buffer that tracks nodes when this one does
+    #
+    # @param [Boolean] heredocs
+    #   whether strings can be written as heredocs, if they can in this one
     #
     # @return [Buffer]
     #
     # @api private
-    def sub_buffer
-      self.class.new(track_nodes: track_nodes?)
+    def sub_buffer(heredocs: true)
+      self.class.new(track_nodes: track_nodes?, heredocs: heredocs && allow_heredocs?)
     end
 
     # Append string
