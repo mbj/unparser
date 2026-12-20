@@ -12,11 +12,11 @@ module Unparser
     private
 
       def dispatch
-        visit(left)
+        visit_pattern(left)
         ws
         write('|')
         ws
-        visit(right)
+        visit_pattern(right)
       end
     end # MatchAlt
   end # Emitter

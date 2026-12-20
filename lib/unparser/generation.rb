@@ -275,6 +275,22 @@ module Unparser
       emitter(node).tap(&:write_to_buffer)
     end
 
+    # Visit a pattern, where only an array of words is an array
+    #
+    # As in `a => %w[b c]`. Brackets are an array pattern there.
+    def visit_pattern(node)
+      case node.type
+      when :array
+        writer_with(Writer::Array, node:).emit_compact
+      when :begin
+        buffer.record_node(node) { parentheses { visit_pattern(node.children.first) } }
+      when :irange, :erange
+        emitter(node).emit_pattern
+      else
+        visit(node)
+      end
+    end
+
     # Visit a node built by the emitter, which is not part of the AST
     # being unparsed and so gets no source map entry
     def visit_synthetic(node)

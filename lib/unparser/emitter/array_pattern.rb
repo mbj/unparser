@@ -12,7 +12,7 @@ module Unparser
 
       def dispatch
         write('[')
-        delimited(children)
+        delimited(children) { |child| visit_pattern(child) }
         write(', ') if node_type.equal?(:array_pattern_with_tail)
         write(']')
       end
