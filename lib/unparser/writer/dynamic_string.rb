@@ -147,22 +147,12 @@ module Unparser
           when FLAT_INTERPOLATION
             write_interpolated_variable(child)
           else
-            emit_dynamic(child)
+            write_interpolation(child.children)
           end
         end
 
         def escape_dynamic(string)
           string.gsub(/[\\#]|\n(?!\z)/, ESCAPES)
-        end
-
-        def emit_dynamic(child)
-          write('#{')
-          emit_dynamic_component(child.children.first)
-          write('}')
-        end
-
-        def emit_dynamic_component(node)
-          visit(node) if node
         end
       end # Heredoc
 
@@ -198,9 +188,7 @@ module Unparser
         def emit_segment_component(children, child, index)
           case child.type
           when :begin
-            write('#{')
-            visit(child.children.first) if child.children.first
-            write('}')
+            write_interpolation(child.children)
           when FLAT_INTERPOLATION
             write('#')
             visit(child)

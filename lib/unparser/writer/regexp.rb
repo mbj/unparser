@@ -48,9 +48,7 @@ module Unparser
         def emit_body(node)
           case node.type
           when :begin
-            write('#{')
-            node.children.each { |child| visit(child) }
-            write('}')
+            write_interpolation(node.children)
           when FLAT_INTERPOLATION
             write('#')
             write_regular(variable_name(node))

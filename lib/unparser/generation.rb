@@ -286,6 +286,16 @@ module Unparser
       end
     end
 
+    # Write an interpolation, which can have any number of statements
+    def write_interpolation(statements)
+      write('#{')
+      statements.each_index do |index|
+        write('; ') unless index.zero?
+        visit(statements.fetch(index))
+      end
+      write('}')
+    end
+
     # Write a variable into a string, without braces
     def write_interpolated_variable(node)
       write('#', variable_name(node))

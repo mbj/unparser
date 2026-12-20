@@ -21,7 +21,7 @@ module Unparser
         when :str
           emit_str_child(child)
         when :begin
-          emit_begin_child(child)
+          write_interpolation(child.children)
         else
           write('#')
           visit(child)
@@ -36,12 +36,6 @@ module Unparser
         else
           write(escape_unicode(string.inspect[1..-2]))
         end
-      end
-
-      def emit_begin_child(component)
-        write('#{')
-        visit(Util.one(component.children)) if component.children.any?
-        write('}')
       end
     end # DSym
   end # Emitter
