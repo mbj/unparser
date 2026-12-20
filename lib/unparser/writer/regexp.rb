@@ -6,11 +6,6 @@ module Unparser
     class Regexp
       include Writer, Adamantium
 
-      CANDIDATES = [
-        ['/', '/'].freeze,
-        ['%r{', '}'].freeze
-      ].freeze
-
       define_group(:body, 0..-2)
 
       def dispatch
@@ -21,12 +16,12 @@ module Unparser
 
       # mutant:disable
       def effective_writer
-        CANDIDATES.each do |token_open, token_close|
-          source = render_with_delimiter(token_close:, token_open:)
+        CANDIDATES.each do |writer, token_open, token_close|
+          source = render_with_delimiter(token_close:, token_open:, writer:)
 
           next unless round_trips?(source:)
 
-          return writer_with(Effective, node:, token_close:, token_open:)
+          return writer_with(writer, node:, token_close:, token_open:)
         end
 
         fail 'Could not find a round tripping solution for regexp'
@@ -79,11 +74,38 @@ module Unparser
         end
       end
 
+      # Also escapes the characters the parser gem reads as the end of the file
+      class Escaped < Effective
+        ESCAPES = {
+          "\0"   => '\c@',
+          "\x04" => '\cD',
+          "\x1A" => '\cZ'
+        }.freeze
+
+        ESCAPED = ::Regexp.union(ESCAPES.keys)
+
+        private_constant(*constants(false))
+
+      private
+
+        def write_regular(string)
+          super(string.gsub(ESCAPED, ESCAPES))
+        end
+      end # Escaped
+
+      # Escape last, as Prism reads an escape as something else than the character
+      CANDIDATES = [
+        [Effective, '/', '/'].freeze,
+        [Effective, '%r{', '}'].freeze,
+        [Escaped, '/', '/'].freeze,
+        [Escaped, '%r{', '}'].freeze
+      ].freeze
+
       # mutant:disable
-      def render_with_delimiter(token_close:, token_open:)
+      def render_with_delimiter(token_close:, token_open:, writer:)
         buffer = Buffer.new
 
-        writer = Effective.new(
+        writer = writer.new(
           buffer:,
           comments:,
           explicit_encoding:,
