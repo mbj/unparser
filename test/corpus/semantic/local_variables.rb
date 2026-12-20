@@ -31,3 +31,10 @@ a {
   (?<e>.)
 /x =~ a
 "#{c}#{d}#{e}"
+
+# Issue #519: Assigned in the call of a block
+(f = a).each { |b| b }
+"#{f}"
+
+a(g = 1) { "#{g}" }
+/#{g}/
