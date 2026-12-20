@@ -24,18 +24,17 @@ module Unparser
       nth_ref
     ].to_set.freeze
 
+    # Nodes that bind weaker than `&&` / `||`
     KEYWORD_OPERANDS = %i[
       break
-      match_pattern_p
-      next
-      return
-    ].to_set.freeze
-
-    RANGES = %i[
       eflipflop
       erange
       iflipflop
       irange
+      match_pattern
+      match_pattern_p
+      next
+      return
     ].to_set.freeze
 
     private_constant(*constants(false))
@@ -132,7 +131,7 @@ module Unparser
         n_and?(node) || keyword_operator?(left) || ends_with_assignment?(left)
       when :and
         keyword_operator?(left) || ends_with_assignment?(left)
-      when KEYWORD_OPERANDS, RANGES
+      when KEYWORD_OPERANDS
         true
       else
         ends_with_assignment?(left)

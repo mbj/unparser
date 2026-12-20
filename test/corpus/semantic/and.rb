@@ -46,6 +46,21 @@ not(a and b || c)
 a if b and c || d
 "#{a and b || c}"
 
+# Issue #534: Ranges and pattern matches as the right operand
+a and 1..2
+a or 1...2
+a and 1..2 or b
+a and b || 1..2
+a and (b and 1..2)
+a and b => c
+not a and 1..2
+a and (1..2)
+foo((a and 1..2))
+if a and b..c
+end
+if a or b...c
+end
+
 # Issue #521: Values
 foo(a && return)
 foo(a && b && return, b || c)
