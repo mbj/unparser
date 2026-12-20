@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `Unparser.unparse_with_source_map` and `Unparser.unparse_ast_with_source_map`, which also return a source map from each AST node to its range in the generated source ([#434](https://github.com/mbj/unparser/pull/434))
+- `Unparser.unparse_with_locations` and `Unparser.unparse_ast_with_locations`, which also return an `Unparser::Locations` with the location of each AST node and its tokens in the generated source. They parse the generated source again to find them, so they are slower than `Unparser.unparse`. `Unparser::Locations#token_pairs` pairs the tokens of a node parsed from source with the same tokens in the generated source ([#476](https://github.com/mbj/unparser/pull/476))
 - Support for the syntax that is new in Ruby 4.1: `&nil` parameters, and a trailing comma in the parameters of a method definition. It needs Prism 2 ([#485](https://github.com/mbj/unparser/pull/485))
 
 ### Changed
