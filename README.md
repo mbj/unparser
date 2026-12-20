@@ -153,10 +153,18 @@ local variable that is one only through them gets its location too. For a subtre
 local variables are assigned outside of it, like `foo(a)` taken out of `a = 1; foo(a)`, pass
 them, or `a` is parsed back as a method call and has no location.
 
+An `explicit_encoding` is written as a magic comment in front of the source, so its strings
+parse as they were written. The exception is source that starts with a byte order mark, as
+the parser reads the encoding from the mark. Whatever encoding the parser reads it in, the
+ranges count characters of the returned source and point into a buffer holding it, which
+reads each `\r\n` as `\n` like every `Parser::Source::Buffer` does.
+
 Where the two ASTs differ, the nodes of that subtree have no location, which happens only
 for an AST the parser would not build from the returned source. Source that does not parse
 on its own, like `foo(...)` outside of a method that takes `...`, a string that is not valid
-in its encoding, or a magic comment naming an unknown encoding, has no locations at all.
+in its encoding, a magic comment naming an unknown encoding, or source in an encoding that is
+not ASCII compatible or that it does not convert back from, like UTF8-MAC, has no locations
+at all.
 
 Ruby Versions:
 --------------
