@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unparsing of heredocs with a backslash or `\n` escape after an interpolation ([#472](https://github.com/mbj/unparser/pull/472))
 - Keep the brackets of an array that is assigned inside of another expression. `foo(a = [1, 2])` unparsed as `foo(a = 1, 2)`. `a = [1, 2]` now keeps them too, where it unparsed as `a = 1, 2` ([#500](https://github.com/mbj/unparser/issues/500))
 - Round trip code that reads a local variable bound by pattern matching. `h => {a:}; "#{a}"` raised `UnsupportedNodeError`, and `(x in a) if a` unparsed as a different program
+- Round trip strings that interpolate a block parameter such as `&a`, a block-local variable, a numbered parameter, `it`, or a named capture, which raised `UnsupportedNodeError` ([#502](https://github.com/mbj/unparser/issues/502))
 - Keep instance, class, global, and `$1` style variables interpolated in a dynamic symbol. `:"a#@b"` unparsed as `:"a"` ([#487](https://github.com/mbj/unparser/pull/487))
 - Keep the parentheses of `not(a in b)`, `foo(not(a && b))`, and the like, which unparsed as a different program ([#488](https://github.com/mbj/unparser/pull/488))
 - Keep the parentheses of `not(a == b)` and other binary operators. It unparsed as `!a == b`, which only negates `a` ([#499](https://github.com/mbj/unparser/issues/499))

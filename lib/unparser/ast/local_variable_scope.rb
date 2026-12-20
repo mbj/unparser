@@ -96,6 +96,10 @@ module Unparser
     class LocalVariableScopeEnumerator
       include Enumerable
 
+      NAMED_CAPTURE = /\(\?<([[:word:]]+)>/
+
+      private_constant(*constants(false))
+
       # Initialize object
       #
       # @return [undefined]
@@ -143,12 +147,35 @@ module Unparser
 
       def enter(node)
         case node.type
-        when *RESET_NODES
+        when RESET_NODES
           push_reset
         when ASSIGN_NODES
           value = node.children.first and define(value)
-        when *INHERIT_NODES
+        when INHERIT_NODES
           push_inherit
+          define_block_parameters(node)
+        when :match_with_lvasgn
+          define_named_captures(node.children.first)
+        end
+      end
+
+      # Define the parameters of a block that does not declare them
+      def define_block_parameters(node)
+        _send, parameters = node.children
+
+        case node.type
+        when :itblock
+          define(parameters)
+        when :numblock
+          1.upto(parameters) { |number| define(:"_#{number}") }
+        end
+      end
+
+      def define_named_captures(regexp)
+        *strings, _options = regexp.children
+
+        strings.each do |str|
+          str.children.first.scrub.scan(NAMED_CAPTURE) { |name,| define(name.to_sym) }
         end
       end
 
