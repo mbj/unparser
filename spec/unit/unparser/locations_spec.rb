@@ -260,6 +260,83 @@ RSpec.describe Unparser, '.unparse_with_locations' do
     expect(only(locations.for_node(node.children.last)).expression.source).to eql('b')
   end
 
+  it 'locates a numbered parameter passed as a static local variable' do
+    %i[_1 _9].each do |name|
+      node = s(:send, nil, :foo, s(:lvar, name))
+      generated, locations = described_class.unparse_with_locations(node, static_local_variables: Set[:a, name])
+      location = only(locations.for_node(node))
+
+      expect(generated).to eql("foo(#{name})")
+      expect(location.expression.to_range).to eql(0...7)
+      expect(location.expression.source_buffer.source).to eql(generated)
+      expect(only(locations.for_node(node.children.last)).expression.to_range).to eql(4...6)
+    end
+  end
+
+  it 'locates every statement of a block body with a numbered parameter' do
+    node = s(:begin, s(:lvar, :_1), s(:send, nil, :foo))
+    generated, locations = described_class.unparse_with_locations(node, static_local_variables: Set[:_1])
+
+    expect(generated).to eql("_1\nfoo\n")
+    expect(only(locations.for_node(node)).expression.source).to eql("_1\nfoo")
+    expect(only(locations.for_node(node.children.last)).expression.source).to eql('foo')
+  end
+
+  it 'locates a numbered parameter next to a heredoc' do
+    node = Unparser.parse("proc { foo(_1, <<~A) }\n  a\n  b\nA\n").children.last
+    _generated, locations = described_class.unparse_with_locations(node, static_local_variables: Set[:_1])
+
+    expect(only(locations.for_node(node.children.fetch(2))).expression.source).to eql('_1')
+  end
+
+  it 'locates a numbered parameter in source with an explicit encoding' do
+    node = s(:send, nil, :foo, s(:str, "\xFF".b), s(:lvar, :_1))
+    generated, locations = described_class.unparse_with_locations(
+      node,
+      explicit_encoding:      Encoding::BINARY,
+      static_local_variables: Set[:_1]
+    )
+
+    expect(generated).to eql('foo("\\xFF", _1)')
+    expect(only(locations.for_node(node.children.last)).expression.to_range).to eql(12...14)
+  end
+
+  it 'has no locations for nil with a numbered parameter as a static local variable' do
+    _generated, locations = described_class.unparse_with_locations(nil, static_local_variables: Set[:_1])
+
+    expect(locations.index).to eql({})
+  end
+
+  it 'has no locations for source that does not parse with a numbered parameter as a static local variable' do
+    node = s(:send, nil, :foo, s(:forwarded_args))
+    _generated, locations = described_class.unparse_with_locations(node, static_local_variables: Set[:_1])
+
+    expect(locations.index).to eql({})
+  end
+
+  # BEGIN is only allowed outside of a block
+  it 'parses the source again in a block only for a numbered parameter' do
+    locate = lambda do |name|
+      node = s(:preexe, s(:lvar, name))
+      _generated, locations = described_class.unparse_with_locations(node, static_local_variables: Set[name])
+      locations.for_node(node)
+    end
+
+    expect(locate.call(:_1)).to eql([])
+
+    %i[a a_1 _10 _0].each do |name|
+      expect(only(locate.call(name)).keyword.source).to eql('BEGIN')
+    end
+  end
+
+  it 'locates the nodes after a byte order mark with a numbered parameter as a static local variable' do
+    ast = Unparser.parse_ast("\uFEFF# encoding: utf-8\nfoo(bar)\n", static_local_variables: Set[:_1])
+    generated, locations = described_class.unparse_ast_with_locations(ast)
+
+    expect(generated).to eql("\uFEFF# encoding: utf-8\nfoo(bar)")
+    expect(only(locations.for_node(ast.node.children.last)).expression.source).to eql('bar')
+  end
+
   it 'locates the parent of a node that differs' do
     node = s(:send, nil, :foo, s(:float, 1))
     generated, locations = described_class.unparse_with_locations(node)
