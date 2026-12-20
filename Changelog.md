@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Write `and` / `or` after every kind of assignment. `a ||= 1 and b` unparsed as `a ||= 1 && b`, which assigns the result of both ([#489](https://github.com/mbj/unparser/pull/489))
 - Round trip a `rescue` modifier after a command or an assignment. `a = b c rescue d => e`, `a, b = c d rescue e`, and `def a = not b rescue c` unparsed as a different program, or as none ([#490](https://github.com/mbj/unparser/pull/490))
 - Keep a byte order mark before a comment that names an encoding. Without it, the parser gem read the strings of the output in another encoding ([#480](https://github.com/mbj/unparser/issues/480))
+- Raise `UnsupportedNodeError` right away for a long dynamic string that does not round trip. The time that took doubled with each part of the string ([#496](https://github.com/mbj/unparser/issues/496))
 
 ## [0.9.0] - 2026-03-19
 

@@ -25,13 +25,11 @@ module Unparser
       #
       # mutant:disable
       def dispatch
-        # Try predictable patterns first before exhaustive search
-
         # Pattern 1: HEREDOC for large dstr (>= 8 children, preserve readability)
         return write_heredoc if children.length >= HEREDOC_THRESHOLD && round_trips_heredoc?
 
-        # Pattern 2: Limited search (prevent exponential blowup)
-        segmented = limited_search_segmented_buffer
+        # Pattern 2: Double quoted strings
+        segmented = round_trip_segmented_buffer
         return buffer.append_buffer(segmented) if segmented
 
         # Pattern 3: HEREDOC fallback (last resort if segmentation fails)
@@ -52,27 +50,21 @@ module Unparser
       end
       memoize :round_trips_heredoc?
 
-      def limited_search_segmented_buffer
-        each_segments(children) do |segments|
-          segmented = segmented_buffer(segments: segments)
-          source    = segmented.content
-          next if buffer.heredoc_pending? && source.include?("\n")
-          return segmented if round_trips?(source: source)
-        end
-
-        nil
+      # All children in one string, or each child in a string of its own
+      #
+      # No other way to split them can round trip: the parser nests a
+      # string of several children that is next to another string in a
+      # dstr of its own, which is a single child here.
+      def round_trip_segmented_buffer
+        round_trip_segments([children]) || round_trip_segments(children.each_slice(1))
       end
 
-      def each_segments(array)
-        yield [array]
+      def round_trip_segments(segments)
+        segmented = segmented_buffer(segments:)
+        source    = segmented.content
+        return if buffer.heredoc_pending? && source.include?("\n")
 
-        1.upto(array.length) do |take|
-          prefix = [array.take(take)]
-          suffix = array.drop(take)
-          each_segments(suffix) do |items|
-            yield(prefix + items)
-          end
-        end
+        segmented if round_trips?(source:)
       end
 
       def segmented_buffer(segments:)
