@@ -136,6 +136,8 @@ module Unparser
       end
 
       def visit(node, &block)
+        return visit_block(node, &block) if INHERIT_NODES.include?(node.type)
+
         before = current.dup
         enter(node)
         yield node, current.dup, before
@@ -145,15 +147,26 @@ module Unparser
         leave(node)
       end
 
+      # The call a block is passed to is not in the scope of the block
+      def visit_block(node, &)
+        call, parameters, body = node.children
+
+        visit(call, &)
+        before = current.dup
+        push_inherit
+        define_block_parameters(node)
+        yield node, current.dup, before
+        visit(parameters, &) if node.type.equal?(:block)
+        visit(body, &) if body
+        pop
+      end
+
       def enter(node)
         case node.type
         when RESET_NODES
           push_reset
         when ASSIGN_NODES
           value = node.children.first and define(value)
-        when INHERIT_NODES
-          push_inherit
-          define_block_parameters(node)
         when :match_with_lvasgn
           define_named_captures(node.children.first)
         end
@@ -180,7 +193,7 @@ module Unparser
       end
 
       def leave(node)
-        pop if CLOSE_NODES.include?(node.type)
+        pop if RESET_NODES.include?(node.type)
       end
 
       def define(name)

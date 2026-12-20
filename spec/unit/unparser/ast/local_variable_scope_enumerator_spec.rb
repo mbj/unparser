@@ -49,6 +49,11 @@ RSpec.describe Unparser::AST::LocalVariableScopeEnumerator do
       'foo { |a:, b: 1, **c, &d| here }'     => %i[a b c d],
       'foo { |a; b| here }'                  => %i[a b],
       '->(a, &b) { here }'                   => %i[a b],
+      # The call of a block is outside of it
+      'foo(a = 1) { |b| c = 1 }; here'       => %i[a],
+      '(a = 1).foo { |b| here }'             => %i[a b],
+      'foo(here) { |a| b = 1 }'              => [],
+      'foo(a = 1) { _1 }; here'              => %i[a],
       # Blocks with parameters that are not declared
       'a = 1; foo { _1; here }'              => %i[a _1],
       'foo { _2; here }'                     => %i[_1 _2],
@@ -80,10 +85,34 @@ RSpec.describe Unparser::AST::LocalVariableScopeEnumerator do
       expect(scopes(node).map { |child, current| [child.type, current] }).to eql(
         [
           [:begin,   Set[]],
+          [:send,    Set[]],
           [:itblock, Set[:it]],
           [:send,    Set[:it]],
-          [:send,    Set[:it]],
           [:self,    Set[]]
+        ]
+      )
+    end
+
+    it 'yields a block after the call it is passed to' do
+      value      = s(:int, 1)
+      assign     = s(:lvasgn, :a, value)
+      call       = s(:send, nil, :foo, assign)
+      parameter  = s(:arg, :b)
+      parameters = s(:args, parameter)
+      block      = s(:block, call, parameters, nil)
+      after      = s(:lvasgn, :c)
+      node       = s(:begin, block, after)
+
+      expect(scopes(node)).to eql(
+        [
+          [node,       Set[],       Set[]],
+          [call,       Set[],       Set[]],
+          [assign,     Set[:a],     Set[]],
+          [value,      Set[:a],     Set[:a]],
+          [block,      Set[:a],     Set[:a]],
+          [parameters, Set[:a],     Set[:a]],
+          [parameter,  Set[:a, :b], Set[:a]],
+          [after,      Set[:a, :c], Set[:a]]
         ]
       )
     end
