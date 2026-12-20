@@ -121,6 +121,43 @@ A heredoc body is written after the line its opening is on, so it can land insid
 range of a node that spans that line break, even one that is not the heredoc's parent.
 In `foo(<<-HEREDOC, bar { ... })` the range of the block includes the heredoc body.
 
+To find the tokens of each node in the generated source, such as the selector of a call
+or the keyword and `end` of a `def`:
+
+```ruby
+require 'unparser'
+
+node = Unparser.parse('foo.bar(1)')
+
+source, locations = Unparser.unparse_with_locations(node)
+
+location, = locations.for_node(node) # a Parser::Source::Map::Send
+
+location.selector.source # => "bar"
+location.begin.source    # => "("
+```
+
+`unparse_with_locations` parses the generated source again to find the tokens, so it takes
+about twice as long as `unparse`. If the range of each node is enough, use
+`unparse_with_source_map`, which does not need that extra parse.
+
+`for_node` returns an array, like the source map does: most nodes have one location, but a
+node object used at more than one place in the AST has one for each, in the order they were
+written. A location without an expression, like that of empty arguments written without
+parentheses, has nothing to order it by, so those come last.
+
+Each node gets the location the parser computed for the node at the same place in the
+parsed source, so its tokens and ranges follow the parser's conventions.
+The `static_local_variables` you pass are declared when the source is parsed again, so a
+local variable that is one only through them gets its location too. For a subtree whose
+local variables are assigned outside of it, like `foo(a)` taken out of `a = 1; foo(a)`, pass
+them, or `a` is parsed back as a method call and has no location.
+
+Where the two ASTs differ, the nodes of that subtree have no location, which happens only
+for an AST the parser would not build from the returned source. Source that does not parse
+on its own, like `foo(...)` outside of a method that takes `...`, a string that is not valid
+in its encoding, or a magic comment naming an unknown encoding, has no locations at all.
+
 Ruby Versions:
 --------------
 

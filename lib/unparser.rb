@@ -159,6 +159,42 @@ module Unparser # rubocop:disable Metrics/ModuleLength
     )
   end
 
+  # Unparse an AST node into a string with the locations of its tokens
+  #
+  # This parses the generated string again to find, for each AST node,
+  # the location of its expression and tokens in it, so it takes about
+  # twice as long as .unparse. Use .unparse_with_source_map if the range
+  # of each node is enough. See Locations for which nodes get a location.
+  #
+  # @param [Parser::AST::Node, nil] node
+  # @param [Array] comments
+  # @param [Encoding, nil] explicit_encoding
+  # @param [Set<Symbol>] static_local_variables
+  #
+  # @return [Array(String, Locations)]
+  #
+  # @raise InvalidNodeError
+  #   if the node passed is invalid
+  #
+  # @api public
+  #
+  # rubocop:disable-next Metrics/ParameterLists
+  def self.unparse_with_locations(
+    node,
+    comments:               EMPTY_ARRAY,
+    explicit_encoding:      nil,
+    static_local_variables: Set.new
+  )
+    unparse_ast_with_locations(
+      AST.new(
+        comments:               comments,
+        explicit_encoding:      explicit_encoding,
+        node:                   node,
+        static_local_variables: static_local_variables
+      )
+    )
+  end
+
   # Unparse an AST
   #
   # @param [AST] ast
@@ -191,6 +227,25 @@ module Unparser # rubocop:disable Metrics/ModuleLength
     buffer = emit_ast(ast, Buffer.new(track_nodes: true))
 
     [buffer.content, SourceMap.new(entries: buffer.entries)]
+  end
+
+  # Unparse an AST with the locations of its tokens
+  #
+  # This parses the generated string again, see .unparse_with_locations.
+  #
+  # @param [AST] ast
+  #
+  # @return [Array(String, Locations)]
+  #
+  # @raise InvalidNodeError
+  #   if the node passed is invalid
+  #
+  # @api public
+  #
+  def self.unparse_ast_with_locations(ast)
+    source = unparse_ast(ast)
+
+    [source, Locations.build(ast, source)]
   end
 
   # Emit AST into a buffer
@@ -332,6 +387,7 @@ require 'unparser/node_helpers'
 require 'unparser/ast'
 require 'unparser/ast/local_variable_scope'
 require 'unparser/source_map'
+require 'unparser/locations'
 require 'unparser/buffer'
 require 'unparser/generation'
 require 'unparser/color'
