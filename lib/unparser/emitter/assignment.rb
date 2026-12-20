@@ -27,8 +27,6 @@ module Unparser
 
         if BINARY_OPERATOR.include?(right.type)
           writer_with(Writer::Binary, node: right).emit_operator
-        elsif n_array?(right)
-          visit_command(right)
         else
           visit_assigned(right)
         end

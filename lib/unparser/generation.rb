@@ -23,10 +23,11 @@ module Unparser
 
   private
 
-    def delimited(nodes, delimiter = ', ', &block)
-      return if nodes.empty?
-
-      emit_join(nodes, block || method(:visit), -> { write(delimiter) })
+    def delimited(nodes, delimiter = ', ')
+      nodes.each_with_index do |node, index|
+        write(delimiter) unless index.zero?
+        block_given? ? yield(node) : visit(node)
+      end
     end
 
     def emit_join(nodes, emit_node, emit_delimiter)
