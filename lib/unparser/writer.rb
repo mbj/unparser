@@ -37,9 +37,8 @@ module Unparser
 
     # mutant:disable
     def round_trips?(source:)
-      parser          = Unparser.parser
       local_variables = local_variable_scope.local_variables_for_node(node)
-      local_variables.each { |local_variable| parser.declare_local_variable(local_variable) }
+      parser          = parser_declaring(local_variables)
 
       if local_variables.include?(:_1)
         block = parse_source(parser, "#{NUMBERED_BLOCK_OPEN}#{source}#{NUMBERED_BLOCK_CLOSE}")
@@ -49,6 +48,13 @@ module Unparser
       end
     rescue Parser::SyntaxError
       false
+    end
+
+    # mutant:disable
+    def parser_declaring(local_variables)
+      parser = Unparser.parser
+      local_variables.each { |local_variable| parser.declare_local_variable(local_variable) }
+      parser
     end
 
     # mutant:disable
