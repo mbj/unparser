@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe Unparser::Comments, '#take_eol_comments' do
   let(:ast) do
     Unparser.parse_ast(<<~RUBY)
-      def hi # EOL 1
+      def hi(a) # EOL 1
       =begin
       doc comment
       =end
@@ -20,7 +20,7 @@ RSpec.describe Unparser::Comments, '#take_eol_comments' do
   end
 
   it 'returns comments once their line has been consumed' do
-    object.consume(ast.node, :name)
+    object.consume(ast.node.children[1])
     expect(object.take_eol_comments).to eql([ast.comments[0]])
   end
 
