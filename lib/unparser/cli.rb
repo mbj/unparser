@@ -59,7 +59,7 @@ module Unparser
         #
         # @return [Validation]
         def literal_validation
-          Validation::Literal.from_string(path)
+          Validation::Literal.from_string(string)
         end
       end # String
     end # Target
