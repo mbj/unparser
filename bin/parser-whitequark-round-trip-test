@@ -3,15 +3,15 @@
 
 require 'unparser'
 
-# Hack to dynamically re-use the `parser` gems test suite on CI.
-# The main idea is create a fake minitet runner to capture the
-# signature of the examples encoded in the parsers test suite dynamically.
+# Hack to dynamically re-use the `parser` gem's test suite on CI.
+# The main idea is to create a fake minitest runner to capture the
+# signature of the examples encoded in the parser's test suite dynamically.
 #
-# This makes maintenance much more easier, especially on tracking new ruby
-# syntax addtions.
+# This makes maintenance much easier, especially on tracking new ruby
+# syntax additions.
 #
 # The API surface of the parser tests so far is low churn, while it may still
-# make sense to provide the parser tests as an more easy to re-use data upstream.
+# make sense to provide the parser tests as data that is easier to re-use upstream.
 
 $LOAD_PATH << Pathname.new(__dir__).parent.join('test')
 

@@ -94,7 +94,7 @@ module Unparser
 
     end
 
-    # Progarg emitter
+    # Procarg emitter
     class Procarg < self
       handle :procarg0
 

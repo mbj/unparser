@@ -140,7 +140,7 @@ module Unparser # rubocop:disable Metrics/ModuleLength
     end
   end
 
-  # Error raised when unparser encounders AST it cannot generate source for that would parse to the same AST.
+  # Error raised when unparser encounters AST it cannot generate source for that would parse to the same AST.
   class UnsupportedNodeError < RuntimeError
   end
 
