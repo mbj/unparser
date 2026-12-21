@@ -116,7 +116,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
 
   describe '.unparse_validate' do
     def apply
-      Unparser.unparse_validate(s(:true))
+      Unparser.unparse_validate(Unparser.parse('true'))
     end
 
     context 'when successful with comments' do
@@ -166,7 +166,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
     end
 
     context 'with a valid node' do
-      let(:node) { s(:true) }
+      let(:node) { described_class.parse('true') }
 
       it 'returns expected source' do
         expect(apply).to eql(right('true'))

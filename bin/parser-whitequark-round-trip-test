@@ -95,8 +95,9 @@ class Test
       static_local_variables: STATIC_LOCAL_VARIABLES
     )
 
-    generated_source = Unparser.unparse_ast_either(ast)
-      .fmap { |string| string.dup.force_encoding(parser_source.encoding).freeze }
+    generated_source = Unparser.unparse_ast_either(ast).fmap do |string|
+      string.dup.force_encoding(parser_source.encoding).freeze
+    end
 
     generated_node = generated_source.bind { |source| parse_either(source, identification) }
 

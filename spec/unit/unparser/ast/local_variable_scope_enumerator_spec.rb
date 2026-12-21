@@ -78,7 +78,7 @@ RSpec.describe Unparser::AST::LocalVariableScopeEnumerator do
       'a = 1; class << self; here; end'     => [],
       'a = 1; module Foo; b = 1; here; end' => %i[b],
       # Named captures
-      '/(?<a>.)(?<b_1>.)/ =~ foo; here'     => %i[a b_1],
+      '/(?<a>.)(?<b_c1>.)/ =~ foo; here'    => %i[a b_c1],
       '/(?<a>.) # :(
         (?<b>.)/x =~ foo; here'             => %i[a b],
       '/(?<a>\xff)/n =~ foo; here'          => %i[a],

@@ -34,8 +34,8 @@ module Unparser
     # @return [Either<Exception, Object>]
     def self.wrap_error(*exceptions)
       Right.new(yield)
-    rescue *exceptions => error
-      Left.new(error)
+    rescue *exceptions => e
+      Left.new(e)
     end
 
     # Test for left constructor

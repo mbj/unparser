@@ -218,9 +218,13 @@ RSpec.describe Unparser::Adamantium do
 
         def public_method; end
 
-        protected def protected_method; end
+      protected
 
-        private def private_method; end
+        def protected_method; end
+
+      private
+
+        def private_method; end
       end
     end
 

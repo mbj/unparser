@@ -87,9 +87,7 @@ module Unparser
       #
       # @return [String] inspect output
       def inspect
-        attrs = equalizer_keys
-          .map { |key| "@#{key}=#{public_send(key).inspect}" }
-          .join(', ')
+        attrs = equalizer_keys.map { |key| "@#{key}=#{public_send(key).inspect}" }.join(', ')
         Object.instance_method(:to_s).bind_call(self).sub(/>\z/, " #{attrs}>")
       end
 

@@ -329,7 +329,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
 
     expect(locate.call(:_1)).to eql([])
 
-    %i[a a_1 _10 _0].each do |name|
+    %i[a a_1 _10 _0].each do |name| # rubocop:disable Naming/VariableNumber
       expect(only(locate.call(name)).keyword.source).to eql('BEGIN')
     end
   end
