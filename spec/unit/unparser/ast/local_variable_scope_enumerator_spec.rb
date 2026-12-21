@@ -31,6 +31,18 @@ RSpec.describe Unparser::AST::LocalVariableScopeEnumerator do
       )
     end
 
+    it 'yields frozen copies of the variables, shared while they do not change' do
+      read = s(:lvar, :a)
+      node = s(:begin, s(:lvasgn, :a, s(:int, 1)), read)
+
+      (_, current, before), *, (_, last_current, last_before) = scopes(node)
+
+      expect([current, before, last_current, last_before].all?(&:frozen?)).to be(true)
+      expect(current).to equal(before)
+      expect(last_current).to equal(last_before)
+      expect(last_current).not_to equal(current)
+    end
+
     it 'starts with the variables on the stack' do
       node = s(:self)
 

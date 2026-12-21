@@ -16,12 +16,12 @@ module Unparser
       def initialize(*arguments)
         super
 
-        items = []
+        items = {}.compare_by_identity
 
         LocalVariableScopeEnumerator.each(
           node:  node,
           stack: static_local_variables.dup
-        ) { |*scope| items << scope }
+        ) { |node, current, before| items[node] = [current, before] unless items.key?(node) }
 
         @items = items
       end
@@ -58,11 +58,8 @@ module Unparser
 
       # mutant:disable
       def local_variables_for_node(needle)
-        @items.each do |node, current|
-          return current if node.equal?(needle)
-        end
-
-        Set.new
+        current, = @items.fetch(needle) { return Set.new }
+        current
       end
 
       # Test if local variables where first assigned in body and read by conditional
@@ -85,9 +82,8 @@ module Unparser
     private
 
       def match(needle)
-        @items.each do |node, current, before|
-          return yield(current, before) if node.equal?(needle)
-        end
+        current, before = @items.fetch(needle) { return false }
+        yield(current, before)
       end
 
     end # LocalVariableScope
@@ -135,12 +131,17 @@ module Unparser
         @stack.last
       end
 
+      # A frozen copy of the current scope, made again only after it changes
+      def snapshot
+        @snapshot ||= current.dup.freeze
+      end
+
       def visit(node, &block)
         return visit_block(node, &block) if INHERIT_NODES.include?(node.type)
 
-        before = current.dup
+        before = snapshot
         enter(node)
-        yield node, current.dup, before
+        yield node, snapshot, before
         node.children.each do |child|
           visit(child, &block) if child.instance_of?(Parser::AST::Node)
         end
@@ -152,10 +153,10 @@ module Unparser
         call, parameters, body = node.children
 
         visit(call, &)
-        before = current.dup
+        before = snapshot
         push_inherit
         define_block_parameters(node)
-        yield node, current.dup, before
+        yield node, snapshot, before
         visit(parameters, &) if node.type.equal?(:block)
         visit(body, &) if body
         pop
@@ -197,10 +198,12 @@ module Unparser
       end
 
       def define(name)
+        @snapshot = nil
         current << name
       end
 
       def push_reset
+        @snapshot = nil
         @stack << Set.new
       end
 
@@ -209,6 +212,7 @@ module Unparser
       end
 
       def pop
+        @snapshot = nil
         @stack.pop
       end
 
