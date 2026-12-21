@@ -18,23 +18,6 @@ module Unparser
 
     NO_INDENT = %i[ensure rescue].freeze
 
-    module LocalVariableRoot
-      # Return local variable root
-      #
-      # @return [Parser::AST::Node]
-      #
-      # mutant:disable
-      def local_variable_scope
-        AST::LocalVariableScope.new(node: node, static_local_variables: Set.new)
-      end
-
-      def self.included(descendant)
-        descendant.class_eval do
-          memoize :local_variable_scope
-        end
-      end
-    end # LocalVariableRoot
-
     def node_type
       node.type
     end
@@ -47,6 +30,10 @@ module Unparser
     #
     # @api private
     #
+    # It runs while the emitter classes load, before mutant can change it,
+    # so no test can kill a mutation of it.
+    #
+    # mutant:disable
     def self.handle(*types)
       types.each do |type|
         fail "Handler for type: #{type} already registered" if REGISTRY.key?(type)
