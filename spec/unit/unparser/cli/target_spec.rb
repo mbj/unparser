@@ -20,4 +20,28 @@ RSpec.describe string_class do
       expect(target.string).to eql('1 + 1')
     end
   end
+
+  describe '#validation' do
+    it 'validates the string' do
+      validation = described_class.new('(a)').validation
+
+      expect(validation).to be_instance_of(Unparser::Validation)
+      expect(validation.original_source).to eql(Unparser::Either::Right.new('(a)'))
+      expect(validation.success?).to be(true)
+    end
+  end
+
+  describe '#literal_validation' do
+    it 'validates the string literally' do
+      validation = described_class.new('a').literal_validation
+
+      expect(validation).to be_instance_of(Unparser::Validation::Literal)
+      expect(validation.original_source).to eql(Unparser::Either::Right.new('a'))
+      expect(validation.success?).to be(true)
+    end
+
+    it 'fails for a string written back otherwise' do
+      expect(described_class.new('(a)').literal_validation.success?).to be(false)
+    end
+  end
 end

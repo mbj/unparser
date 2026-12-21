@@ -52,6 +52,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Escape the words of an array in a pattern. `a => %w[a\ b]` unparsed as `a => %w[a b]`, and ``a => %W[a#{b}c]`` raised an error. Keep such an array inside of another pattern, where `[%w[a], b]` unparsed as `[["a"], b]` ([#533](https://github.com/mbj/unparser/issues/533))
 - Round trip more strings that span several lines and have a backslash, a literal `#{`, or a carriage return, which raised `UnsupportedNodeError` ([#495](https://github.com/mbj/unparser/issues/495))
 - Round trip long heredocs inside of an interpolation, as in `"#{<<~A}"`, which raised `UnsupportedNodeError` ([#520](https://github.com/mbj/unparser/issues/520))
+- `bin/unparser --literal` with a string given by `--evaluate`, which raised `NameError` ([#548](https://github.com/mbj/unparser/issues/548))
 
 ## [0.9.0] - 2026-03-19
 
