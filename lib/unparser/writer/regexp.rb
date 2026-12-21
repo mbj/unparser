@@ -24,7 +24,7 @@ module Unparser
           return writer_with(writer, node:, token_close:, token_open:)
         end
 
-        fail 'Could not find a round tripping solution for regexp'
+        fail UnsupportedNodeError, "Unparser cannot round trip this node: #{node.inspect}"
       end
 
       class Effective
@@ -91,10 +91,26 @@ module Unparser
         end
       end
 
-      # Escape last, as Prism reads an escape as something else than the character
+      # Escapes the slashes the parser gem dropped the backslash of
+      class SlashEscaped < Effective
+        # A slash after an odd number of backslashes stays as it is, and does not round trip
+        SLASH = %r{(?<!\\)((?:\\\\)*)/}
+
+        private_constant(*constants(false))
+
+      private
+
+        def write_regular(string)
+          super(string.gsub(SLASH, '\\1\\/'))
+        end
+      end
+
+      # Escape slashes only where neither delimiter works without, which keeps %r{a/b}
+      # Escape the end of the file last, as Prism reads an escape as something else than the character
       CANDIDATES = [
         [Effective, '/', '/'].freeze,
         [Effective, '%r{', '}'].freeze,
+        [SlashEscaped, '/', '/'].freeze,
         [Escaped, '/', '/'].freeze,
         [Escaped, '%r{', '}'].freeze
       ].freeze
