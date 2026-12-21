@@ -14,6 +14,14 @@ module Unparser
         send:  '.'
       }.freeze
 
+      # Whether each selector parses as a constant. Parsing one costs more
+      # than the rest of writing the call, and the answer depends on the
+      # selector alone. It holds at most CONSTANT_SELECTORS_LIMIT selectors,
+      # and starts again when full, as a selector can be a dynamic symbol
+      # that only this would keep.
+      CONSTANT_SELECTORS       = {} # rubocop:disable Style/MutableConstant
+      CONSTANT_SELECTORS_LIMIT = 10_000
+
       private_constant(*constants(false))
 
       children :receiver, :selector
@@ -90,14 +98,21 @@ module Unparser
       end
 
       def parses_as_constant?
-        test = Unparser
+        CONSTANT_SELECTORS.fetch(selector) do
+          constant = n_const?(parse_selector)
+
+          CONSTANT_SELECTORS.clear if CONSTANT_SELECTORS.size >= CONSTANT_SELECTORS_LIMIT
+          CONSTANT_SELECTORS[selector] = constant
+        end
+      end
+
+      def parse_selector
+        Unparser
           .parse_ast_either(selector.name)
           .fmap(&:node)
           .from_right do
             fail InvalidNodeError.new("Invalid selector for send node: #{selector.inspect}", node)
           end
-
-        n_const?(test)
       end
 
       def details
