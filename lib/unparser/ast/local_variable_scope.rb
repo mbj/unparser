@@ -93,6 +93,7 @@ module Unparser
       include Enumerable
 
       NAMED_CAPTURE = /\(\?<([[:word:]]+)>/
+      METHOD_NODES  = %i[def defs].to_set.freeze
 
       private_constant(*constants(false))
 
@@ -166,10 +167,19 @@ module Unparser
         case node.type
         when RESET_NODES
           push_reset
+          define_anonymous_parameters(node) if METHOD_NODES.include?(node.type)
         when ASSIGN_NODES
           value = node.children.first and define(value)
         when :match_with_lvasgn
           define_named_captures(node.children.first)
+        end
+      end
+
+      # Of def and defs, which both have their parameters second to last
+      def define_anonymous_parameters(node)
+        node.children.fetch(-2).children.each do |parameter|
+          name = ANONYMOUS_PARAMETERS[parameter.type]
+          define(name) if name && parameter.children.first.nil?
         end
       end
 
