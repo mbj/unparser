@@ -396,8 +396,9 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   #
   # @return [AST]
   def self.parse_ast(source, static_local_variables: Set.new)
-    explicit_encoding = Parser::Source::Buffer.recognize_encoding(source.dup.force_encoding(Encoding::BINARY))
-    node, comments = parser.parse_with_comments(buffer(source))
+    binary            = source.b
+    explicit_encoding = recognize_encoding(binary)
+    node, comments    = parser.parse_with_comments(buffer(source_as_read(source, binary, explicit_encoding)))
 
     AST.new(
       comments:               comments,
@@ -428,6 +429,46 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   def self.buffer(source, identification = '(string)')
     Parser::Source::Buffer.new(identification, source: source)
   end
+
+  # Ruby reads the encoding of source from a comment on its first line, or
+  # on its second after a shebang, with `coding` after any prefix, as in
+  # vim's `fileencoding=`. Parser reads it only after none or `en`. The
+  # name is read as parser reads it.
+  ENCODING_COMMENT = /
+    \A(?:\#!.*\n\#|\#(?!!)).*?coding\s*[:=]\s*
+    (?:(utf8-mac)|([A-Za-z0-9_-]+?)(?:-unix|-dos|-mac)|([A-Za-z0-9_-]+))
+  /ix
+  private_constant(:ENCODING_COMMENT)
+
+  # Encoding named in a comment of binary source
+  #
+  # @param [String] source
+  #
+  # @return [Encoding, nil]
+  #
+  # @api private
+  def self.recognize_encoding(source)
+    Parser::Source::Buffer.recognize_encoding(source) || recognize_comment_encoding(source)
+  end
+
+  def self.recognize_comment_encoding(source)
+    # Without the MatchData that a failed match allocates too
+    return unless ENCODING_COMMENT.match?(source)
+
+    Encoding.find(ENCODING_COMMENT.match(source).captures.compact.first)
+  rescue ArgumentError => e
+    raise Parser::UnknownEncodingInMagicComment, e
+  end
+  private_class_method :recognize_comment_encoding
+
+  # Source in the encoding of a comment that only Ruby reads, converted as
+  # parser converts source in the encoding of a comment it reads
+  def self.source_as_read(source, binary, encoding)
+    return source if encoding.nil? || Parser::Source::Buffer.recognize_encoding(binary)
+
+    encoding.equal?(Encoding::BINARY) ? binary : binary.force_encoding(encoding).encode(Encoding::UTF_8)
+  end
+  private_class_method :source_as_read
 end
 
 require 'unparser/node_helpers'

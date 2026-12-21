@@ -482,6 +482,9 @@ RSpec.describe Unparser, '.unparse_with_locations' do
         generated, locations = described_class.unparse_ast_with_locations(ast)
         next unless ast.node
 
+        # As the parser read it, which converts it from the encoding of a comment
+        parsed = ast.node.location.expression.source_buffer.source
+
         expect(generated.eql?(described_class.unparse_ast(ast))).to be(true), "output differs for #{path}"
 
         nodes(ast.node) do |node|
@@ -497,7 +500,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
           end
 
           only(locations.token_pairs(node)).each do |name, (original, generated_range)|
-            expect(original.source_buffer.source.eql?(source)).to be(true), "#{node.type} #{name} not in #{path}"
+            expect(original.source_buffer.source.eql?(parsed)).to be(true), "#{node.type} #{name} not in #{path}"
             expect(generated_range.source_buffer.source.eql?(generated)).to be(true),
                                                                             "#{node.type} #{name} outside output"
           end

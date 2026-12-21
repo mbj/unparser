@@ -145,11 +145,10 @@ module Unparser
     private_class_method :surroundings
 
     # The encoding the parser reads the source in: that of its magic
-    # comment, if it has one. The parser looks for the comment in the
-    # bytes of the source, as a line in another encoding could not be
-    # matched.
+    # comment, if it has one. The comment is looked for in the bytes of
+    # the source, as a line in another encoding could not be matched.
     def self.source_encoding(source)
-      Parser::Source::Buffer.recognize_encoding(source.b) || source.encoding
+      Unparser.recognize_encoding(source.b) || source.encoding
     end
     private_class_method :source_encoding
 
