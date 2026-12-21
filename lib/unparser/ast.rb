@@ -142,7 +142,7 @@ module Unparser
 
     end # Enumerator
 
-    # Controlled AST walker walking the AST in deeth first search with pre order
+    # Controlled AST walker walking the AST in depth first search with pre order
     class Walker
       include Equalizer.new(:block, :controller)
 
