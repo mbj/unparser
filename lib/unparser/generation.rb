@@ -85,8 +85,11 @@ module Unparser
       emit_comments(comments_left)
     end
 
-    def emit_comments_before(source_part = :expression)
-      comments_before = comments.take_before(node, source_part)
+    def emit_comments_before
+      emit_comments_on_lines_of_their_own(comments.take_before(node))
+    end
+
+    def emit_comments_on_lines_of_their_own(comments_before)
       return if comments_before.empty?
 
       emit_comments(comments_before)
@@ -103,7 +106,7 @@ module Unparser
 
     def k_end
       buffer.indent
-      emit_comments_before(:end)
+      emit_comments_on_lines_of_their_own(comments.take_before_end(node))
       buffer.unindent
       write('end')
     end

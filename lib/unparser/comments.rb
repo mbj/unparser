@@ -5,20 +5,6 @@ module Unparser
   # Holds the comments that remain to be emitted
   class Comments
 
-    # Proxy to singleton
-    #
-    # NOTICE:
-    #   Delegating to stateless helpers is a pattern I saw many times in our code.
-    #   Maybe we should make another helper module? include SingletonDelegator.new(:source_range) ?
-    #
-    # @return [undefined]
-    #
-    # @api private
-    #
-    def source_range(*)
-      self.class.source_range(*)
-    end
-
     # Initialize object
     #
     # @param [Array] comments
@@ -31,17 +17,16 @@ module Unparser
       @comments = comments.dup
     end
 
-    # Consume part or all of the node
+    # Consume the node
     #
     # @param [Parser::AST::Node] node
-    # @param [Symbol] source_part
     #
     # @return [undefined]
     #
     # @api private
     #
-    def consume(node, source_part = :expression)
-      range = source_range(node, source_part)
+    def consume(node)
+      range = expression(node)
       @last_range_consumed = range if range
     end
 
@@ -68,47 +53,48 @@ module Unparser
       take_while { true }
     end
 
-    # Take comments appear in the source before the specified part of the node
+    # Take the comments that appear in the source before the node
     #
     # @param [Parser::AST::Node] node
-    # @param [Symbol] source_part
     #
     # @return [Array]
     #
     # @api private
     #
-    def take_before(node, source_part)
-      range = source_range(node, source_part)
-      if range
-        take_while { |comment| comment.location.expression.end_pos <= range.begin_pos }
-      else
-        EMPTY_ARRAY
-      end
+    def take_before(node)
+      take_before_range(expression(node))
     end
 
-    # Return source location part
-    #
-    # FIXME: This method should not be needed. It does to much inline signalling.
+    # Take the comments that appear in the source before the end keyword of the node
     #
     # @param [Parser::AST::Node] node
-    # @param [Symbol] part
     #
-    # @return [Parser::Source::Range]
-    #   if present
-    #
-    # @return [nil]
-    #   otherwise
+    # @return [Array]
     #
     # @api private
     #
-    # :reek:ManualDispatch
-    #
-    def self.source_range(node, part)
-      location = node.location
-      location.public_send(part) if location.respond_to?(part)
+    def take_before_end(node)
+      take_before_range(end_keyword(node))
     end
 
   private
+
+    # A node built without the parser has no location
+    def expression(node)
+      node.location&.expression
+    end
+
+    # Only the source maps of nodes that can have an end keyword know of it
+    def end_keyword(node)
+      location = node.location
+      location.end if location.respond_to?(:end)
+    end
+
+    def take_before_range(range)
+      return EMPTY_ARRAY unless range
+
+      take_while { |comment| comment.location.expression.end_pos <= range.begin_pos }
+    end
 
     def take_while
       number_to_take = @comments.index { |comment| !yield(comment) } || @comments.size
