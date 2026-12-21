@@ -6,14 +6,10 @@ module Unparser
 
   private
 
-    def define_remaining_children(names)
-      range = names.length..-1
-      define_method(:remaining_children) do
-        children[range]
-      end
-      private :remaining_children
-    end
+    # These methods run while the emitter classes load, before mutant can
+    # change them, so no test can kill a mutation of one.
 
+    # mutant:disable
     def define_child(name, index)
       define_method(name) do
         children.at(index)
@@ -21,6 +17,7 @@ module Unparser
       private name
     end
 
+    # mutant:disable
     def define_group(name, range)
       define_method(name) do
         children[range]
@@ -29,9 +26,8 @@ module Unparser
       memoize(name)
     end
 
+    # mutant:disable
     def children(*names)
-      define_remaining_children(names)
-
       names.each_with_index do |name, index|
         define_child(name, index)
       end

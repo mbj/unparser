@@ -27,7 +27,6 @@ module Unparser
       @heredocs       = []
       @allow_heredocs = heredocs
       @indent         = 0
-      @no_nl          = true
       return unless track_nodes
 
       @entries       = []
@@ -219,7 +218,6 @@ module Unparser
     # @api private
     #
     def nl
-      @no_nl = false
       write(NL)
       flush_heredocs
       self
@@ -239,13 +237,6 @@ module Unparser
     #
     def heredoc_terminator(delimiter)
       append(delimiter)
-      write(NL)
-    end
-
-    # Write final newline
-    def final_newline
-      return if fresh_line? || @no_nl
-
       write(NL)
     end
 

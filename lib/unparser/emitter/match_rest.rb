@@ -13,11 +13,6 @@ module Unparser
         visit(match_var) if match_var
       end
 
-      def emit_array_pattern
-        write('*')
-        emit_match_var
-      end
-
       def emit_hash_pattern
         write('**')
         emit_match_var
