@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.describe Unparser::Writer::Send do
+RSpec.describe Unparser::Writer::Send, mutant_expression: 'Unparser*' do
   let(:selectors) { described_class.const_get(:CONSTANT_SELECTORS) }
 
   around do |example|

@@ -22,7 +22,6 @@ module Unparser
 
   private
 
-    # mutant:disable
     def emitter(node)
       buffer.record_nodes(
         Emitter.emitter(
@@ -51,7 +50,6 @@ module Unparser
       false
     end
 
-    # mutant:disable
     def parse_source(parser, source)
       buffer = Buffer.new
       buffer.write_encoding(explicit_encoding) if explicit_encoding
