@@ -396,7 +396,7 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   #
   # @return [AST]
   def self.parse_ast(source, static_local_variables: Set.new)
-    explicit_encoding = Parser::Source::Buffer.recognize_encoding(source.dup.force_encoding(Encoding::BINARY))
+    explicit_encoding = recognize_encoding(source.b)
     node, comments = parser.parse_with_comments(buffer(source))
 
     AST.new(
@@ -426,8 +426,49 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   #
   # @return [Parser::Source::Buffer]
   def self.buffer(source, identification = '(string)')
-    Parser::Source::Buffer.new(identification, source: source)
+    Parser::Source::Buffer.new(identification, source: source.start_with?('#') ? reencode(source) : source)
   end
+
+  # Ruby reads `coding` with any prefix, as in vim's `fileencoding=`, but
+  # parser only with none or `en`. The rest is as parser reads it.
+  ENCODING_COMMENT = /coding\s*[:=]\s*(?:(utf8-mac)|([A-Za-z0-9_-]+?)(?:-unix|-dos|-mac)|([A-Za-z0-9_-]+))/i
+
+  # Line Ruby reads the encoding from: the first, or the second after a shebang
+  ENCODING_LINE = /\A(?:#!.*\n)?(#.*)/n
+  private_constant(*%i[ENCODING_COMMENT ENCODING_LINE])
+
+  # Encoding named in a comment of binary source
+  #
+  # @param [String] source
+  #
+  # @return [Encoding, nil]
+  #
+  # @api private
+  def self.recognize_encoding(source)
+    Parser::Source::Buffer.recognize_encoding(source) || recognize_comment_encoding(source)
+  end
+
+  def self.recognize_comment_encoding(source)
+    line  = ENCODING_LINE.match(source) or return
+    match = ENCODING_COMMENT.match(line[1]) or return
+
+    Encoding.find(match.captures.compact.first)
+  rescue ArgumentError => e
+    raise Parser::UnknownEncodingInMagicComment, e.message
+  end
+  private_class_method :recognize_comment_encoding
+
+  # Source in the encoding of a comment that only Ruby reads, as parser
+  # reads source without one as it is
+  def self.reencode(source)
+    binary = source.b
+    return source if Parser::Source::Buffer.recognize_encoding(binary)
+
+    encoding = recognize_comment_encoding(binary) or return source
+
+    encoding.equal?(Encoding::BINARY) ? binary : binary.force_encoding(encoding).encode(Encoding::UTF_8)
+  end
+  private_class_method :reencode
 end
 
 require 'unparser/node_helpers'

@@ -478,6 +478,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
     (Dir.glob('test/corpus/**/*.rb') - excludes).each do |path|
       it "locates every node of #{path}" do
         source = File.read(path)
+        parsed = described_class.buffer(source).source
         ast = described_class.parse_ast(source)
         generated, locations = described_class.unparse_ast_with_locations(ast)
         next unless ast.node
@@ -497,7 +498,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
           end
 
           only(locations.token_pairs(node)).each do |name, (original, generated_range)|
-            expect(original.source_buffer.source.eql?(source)).to be(true), "#{node.type} #{name} not in #{path}"
+            expect(original.source_buffer.source.eql?(parsed)).to be(true), "#{node.type} #{name} not in #{path}"
             expect(generated_range.source_buffer.source.eql?(generated)).to be(true),
                                                                             "#{node.type} #{name} outside output"
           end

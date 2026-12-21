@@ -27,6 +27,92 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
         expect(apply.name).to eql('(foo)')
       end
     end
+
+    context 'with an encoding comment only Ruby reads' do
+      let(:source) { "# vim: set fileencoding=euc-jp\n\"\xA4\xA2\"".b }
+
+      it 'reads the source in that encoding' do
+        expect(apply.source).to eql("# vim: set fileencoding=euc-jp\n\"\u3042\"")
+      end
+    end
+
+    context 'with an encoding comment only Ruby reads, after a shebang' do
+      let(:source) { "#!ruby\n# vim: set fileencoding=euc-jp\n\"\xA4\xA2\"".b }
+
+      it 'reads the source in that encoding' do
+        expect(apply.source).to eql("#!ruby\n# vim: set fileencoding=euc-jp\n\"\u3042\"")
+      end
+    end
+
+    context 'with a binary encoding comment only Ruby reads' do
+      let(:source) { +"# vim: set fileencoding=binary\n\"\xA4\xA2\"" }
+
+      it 'reads the source as binary' do
+        expect(apply.source).to eql(source.b)
+        expect(apply.source.encoding).to be(Encoding::BINARY)
+      end
+    end
+
+    context 'with an encoding comment parser reads' do
+      let(:source) { "# encoding: euc-jp\n\"\xA4\xA2\"".b }
+
+      it 'leaves the source to parser' do
+        expect(apply.source).to eql("# encoding: euc-jp\n\"\u3042\"")
+      end
+    end
+
+    context 'with a comment that names no encoding' do
+      let(:source) { "# a\n\"\u3042\"" }
+
+      it 'keeps the source as it is' do
+        expect(apply.source).to eql(source)
+      end
+    end
+
+    context 'with source that starts with an encoding comment outside of a comment' do
+      let(:source) { "a # vim: set fileencoding=euc-jp\n\"\u3042\"" }
+
+      it 'keeps the source as it is' do
+        expect(apply.source).to eql(source)
+      end
+    end
+  end
+
+  describe '.recognize_encoding' do
+    def apply
+      described_class.recognize_encoding(source.b)
+    end
+
+    {
+      "# encoding: euc-jp\n"                 => Encoding::EUC_JP,
+      "# vim: set fileencoding=euc-jp :\n"   => Encoding::EUC_JP,
+      "# Coding: euc-jp\n"                   => Encoding::EUC_JP,
+      "#!ruby\n# vim: fileencoding=euc-jp\n" => Encoding::EUC_JP,
+      "# vim: fileencoding=euc-jp-unix\n"    => Encoding::EUC_JP,
+      "# vim: fileencoding=utf8-mac\n"       => Encoding::UTF8_MAC,
+      "# vim: fileencoding = binary\n"       => Encoding::BINARY,
+      "# a\n# vim: fileencoding=euc-jp\n"    => nil,
+      "a\n# vim: fileencoding=euc-jp\n"      => nil,
+      "a # vim: fileencoding=euc-jp\n"       => nil,
+      "#!ruby\na\n# coding: euc-jp\n"        => nil,
+      ''                                     => nil
+    }.each do |source, expected|
+      context "with #{source.inspect}" do
+        let(:source) { source }
+
+        it "returns #{expected.inspect}" do
+          expect(apply).to be(expected)
+        end
+      end
+    end
+
+    context 'with an encoding Ruby does not know' do
+      let(:source) { "# vim: set fileencoding=bogus\n" }
+
+      it 'raises like parser' do
+        expect { apply }.to raise_error(Parser::UnknownEncodingInMagicComment, 'unknown encoding name - bogus')
+      end
+    end
   end
 
   describe '.parser' do
