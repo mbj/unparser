@@ -63,8 +63,7 @@ module Unparser
       # The parser changes the encoding of a string that is not frozen
       content        = (header + source + footer).freeze
       index          = {}.compare_by_identity
-      parsed         = parse(ast, content)
-      parsed         = parsed.children.last if parsed && footer.eql?(BLOCK_CLOSE)
+      parsed         = parse(ast, content, footer)
       positions      = positions(parsed, content, characters(header, source)) if parsed
 
       if positions
@@ -250,7 +249,9 @@ module Unparser
     # The locations point into a buffer of the generated source, which
     # cannot hold a string that is not valid in its encoding, even where
     # a magic comment would let it parse
-    def self.parse(ast, source)
+    #
+    # Returns the node in the block around the source, if it has one.
+    def self.parse(ast, source, footer)
       return unless source.valid_encoding?
 
       parser = Unparser.parser
@@ -258,7 +259,8 @@ module Unparser
         parser.declare_local_variable(local_variable)
       end
 
-      parser.parse(Unparser.buffer(source))
+      parsed = parser.parse(Unparser.buffer(source))
+      footer.eql?(BLOCK_CLOSE) ? parsed.children.last : parsed
     rescue Parser::SyntaxError, Parser::UnknownEncodingInMagicComment, EncodingError
       nil
     end

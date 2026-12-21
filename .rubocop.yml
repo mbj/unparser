@@ -26,9 +26,6 @@ Metrics/MethodLength:
   CountComments: false
   Max: 17
 
-Metrics/AbcSize:
-  Max: 18
-
 # Avoid more than `Max` levels of nesting.
 Metrics/BlockNesting:
   Max: 3

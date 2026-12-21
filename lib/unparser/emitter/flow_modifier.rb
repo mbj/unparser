@@ -17,7 +17,7 @@ module Unparser
     private
 
       def dispatch
-        write(MAP.fetch(node.type))
+        write(MAP.fetch(node_type))
 
         if children.one? && n_if?(children.first)
           ws
