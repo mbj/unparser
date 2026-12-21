@@ -27,7 +27,7 @@ Gem::Specification.new do |gem|
   gem.required_ruby_version = '>= 3.3'
 
   gem.add_dependency('diff-lcs', '>= 1.6', '< 3')
-  gem.add_dependency('parser',   '>= 3.3.0')
+  gem.add_dependency('parser',   '>= 3.3.7.2')
   gem.add_dependency('prism',    '>= 1.5.1')
 
   gem.add_development_dependency('benchmark',           '~> 0.5.0')

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Require version 3.3.7.2 or later of the parser gem, which Prism's translation layer needs on Ruby 3.4 and later
 - Remove the emitter of `in_match` nodes. The parser gem only builds them for the one-line `expr in pattern` of Ruby 2.7, which Ruby 3.0 and later parse to a `match_pattern_p` node
 - Update the vendored Memoizable to 0.5.1. Memoizing a method allocates one object less each time, which is up to 7% fewer allocations for an unparse ([#493](https://github.com/mbj/unparser/pull/493))
 
