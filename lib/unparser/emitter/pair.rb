@@ -56,8 +56,7 @@ module Unparser
         children = value.children
 
         n_send?(value) \
-          && !key_value.end_with?('?') \
-          && !key_value.end_with?('!') \
+          && !key_value.end_with?('?', '!') \
           && children.fetch(0).nil? \
           && children.fetch(1).equal?(key_value) \
           && children.at(2).nil?

@@ -117,16 +117,28 @@ module Unparser
     # @api private
     #
     # mutant:disable
-    # rubocop:disable-next Metrics/MethodLength
     def add_options(builder)
       builder.banner = 'usage: unparse [options] FILE [FILE]'
       builder.separator('')
+      add_target_options(builder)
+      add_validation_options(builder)
+    end
+
+    # mutant:disable
+    def add_target_options(builder)
       builder.on('-e', '--evaluate SOURCE') do |source|
         @targets << Target::String.new(source)
       end
       builder.on('--start-with FILE') do |path|
         @start_with = targets(path).first
       end
+      builder.on('--ignore FILE') do |file|
+        @ignore.merge(targets(file))
+      end
+    end
+
+    # mutant:disable
+    def add_validation_options(builder)
       builder.on('-v', '--verbose') do
         @verbose = true
       end
@@ -135,9 +147,6 @@ module Unparser
       end
       builder.on('--ignore-original-syntax-error') do
         @ignore_original_syntax_error = true
-      end
-      builder.on('--ignore FILE') do |file|
-        @ignore.merge(targets(file))
       end
       builder.on('--fail-fast') do
         @fail_fast = true

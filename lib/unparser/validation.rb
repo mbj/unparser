@@ -52,7 +52,6 @@ module Unparser
     end
     memoize :report
 
-    # mutant:disable
     def original_node
       original_ast.fmap(&:node)
     end
@@ -137,7 +136,6 @@ module Unparser
 
   private
 
-    # mutant:disable
     def make_report(label, attribute_name)
       ["#{label}:"].concat(public_send(attribute_name).either(method(:report_exception), ->(value) { [value] }))
     end

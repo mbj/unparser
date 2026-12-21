@@ -20,47 +20,14 @@ module Unparser
       # Perform verification via unparser cli
       #
       # @return [Boolean]
-      #
-      # rubocop:disable Metrics/AbcSize
-      # rubocop:disable Metrics/MethodLength
       def verify
         puts("Verifying: #{name}")
         checkout
 
-        paths = Pathname.glob(Pathname.new(repo_path).join('**/*.rb'))
-
-        driver = Mutant::Parallel.async(
-          config: Mutant::Parallel::Config.new(
-            block:            method(:verify_path),
-            jobs:             Etc.nprocessors,
-            on_process_start: ->(*) {},
-            process_name:     'unparser-corpus-test',
-            sink:             Sink.new,
-            source:           Mutant::Parallel::Source::Array.new(jobs: paths),
-            thread_name:      'unparser-corpus-test',
-            timeout:          nil
-          ),
-          world:  Mutant::WORLD
-        )
-
-        loop do
-          status = driver.wait_timeout(1)
-
-          puts("Processed: #{status.payload.total}")
-
-          # rubocop:disable-next Lint/UnreachableLoop
-          status.payload.errors.each do |report|
-            puts report
-            fail
-          end
-
-          break if status.done?
-        end
+        wait(Mutant::Parallel.async(config: parallel_config, world: Mutant::WORLD))
 
         true
       end
-      # rubocop:enable Metrics/AbcSize
-      # rubocop:enable Metrics/MethodLength
 
       private
 
@@ -96,6 +63,39 @@ module Unparser
         end
       end
 
+      def parallel_config
+        Mutant::Parallel::Config.new(
+          block:            method(:verify_path),
+          jobs:             Etc.nprocessors,
+          on_process_start: ->(*) {},
+          process_name:     'unparser-corpus-test',
+          sink:             Sink.new,
+          source:           Mutant::Parallel::Source::Array.new(jobs: paths),
+          thread_name:      'unparser-corpus-test',
+          timeout:          nil
+        )
+      end
+
+      def paths
+        Pathname.glob(Pathname.new(repo_path).join('**/*.rb'))
+      end
+
+      def wait(driver)
+        loop do
+          status = driver.wait_timeout(1)
+
+          puts("Processed: #{status.payload.total}")
+
+          # rubocop:disable-next Lint/UnreachableLoop
+          status.payload.errors.each do |report|
+            puts report
+            fail
+          end
+
+          break if status.done?
+        end
+      end
+
       def verify_path(path)
         validation = Validation.from_path(path)
 
@@ -108,7 +108,16 @@ module Unparser
 
       def checkout
         TMP.mkdir unless TMP.directory?
+        fetch_or_clone
 
+        Dir.chdir(repo_path) do
+          system(%W[git checkout #{repo_ref}])
+          system(%w[git reset --hard])
+          system(%w[git clean -f -d -x])
+        end
+      end
+
+      def fetch_or_clone
         if repo_path.exist?
           Dir.chdir(repo_path) do
             system(%w[git fetch])
@@ -116,12 +125,6 @@ module Unparser
           end
         else
           system(%W[git clone #{repo_uri} #{repo_path}])
-        end
-
-        Dir.chdir(repo_path) do
-          system(%W[git checkout #{repo_ref}])
-          system(%w[git reset --hard])
-          system(%w[git clean -f -d -x])
         end
       end
 
