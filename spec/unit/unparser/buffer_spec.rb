@@ -181,14 +181,6 @@ RSpec.describe Unparser::Buffer do
       expect(object.content).to eql("foo\nbar")
     end
 
-    it 'keeps track to allow to write final' do
-      object.append('foo')
-      subject
-      object.append('bar')
-      object.final_newline
-      expect(object.content).to eql("foo\nbar\n")
-    end
-
     it 'flushes heredocs' do
       object.push_heredoc(s(:dstr), heredoc_body)
       subject
@@ -366,46 +358,6 @@ RSpec.describe Unparser::Buffer do
       end
 
       it { should be(false) }
-    end
-  end
-
-  describe '#final_newline' do
-    let(:object) { described_class.new }
-
-    subject { object.final_newline }
-
-    context 'when empty' do
-      it 'does nothing' do
-        subject
-        expect(object.content).to eql('')
-      end
-    end
-
-    context 'on one line without newline' do
-      it 'does not create a new line' do
-        object.write('foo')
-        subject
-        expect(object.content).to eql('foo')
-      end
-    end
-
-    context 'on one line with newline' do
-      it 'does not create a new line' do
-        object.write('foo')
-        object.nl
-        subject
-        expect(object.content).to eql("foo\n")
-      end
-    end
-
-    context 'more than one line, without terminating newline' do
-      it 'does terminate with newline' do
-        object.write('foo')
-        object.nl
-        object.write('bar')
-        subject
-        expect(object.content).to eql("foo\nbar\n")
-      end
     end
   end
 end

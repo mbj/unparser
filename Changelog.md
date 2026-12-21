@@ -15,10 +15,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Require version 3.3.7.2 or later of the parser gem, which Prism's translation layer needs on Ruby 3.4 and later
+- Remove the emitter of `in_match` nodes. The parser gem only builds them for the one-line `expr in pattern` of Ruby 2.7, which Ruby 3.0 and later parse to a `match_pattern_p` node
 - Update the vendored Memoizable to 0.5.1. Memoizing a method allocates one object less each time, which is up to 7% fewer allocations for an unparse ([#493](https://github.com/mbj/unparser/pull/493))
 
 ### Fixed
 
+- Parse with Prism on Ruby 3.4.0, as on every other release of Ruby 3.4. The version check took `3.4.0` to be the same as `3.4`, so that one release parsed with the parser gem
 - Unparsing of heredocs with a backslash or `\n` escape after an interpolation ([#472](https://github.com/mbj/unparser/pull/472))
 - Round trip strings, symbols, regexps, and backticks with several statements in an interpolation, such as `"#{a; b}"`, which raised an error ([#531](https://github.com/mbj/unparser/issues/531))
 - Keep the brackets of an array that is assigned inside of another expression. `foo(a = [1, 2])` unparsed as `foo(a = 1, 2)`. `a = [1, 2]` now keeps them too, where it unparsed as `a = 1, 2` ([#500](https://github.com/mbj/unparser/issues/500))

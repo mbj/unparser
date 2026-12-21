@@ -34,16 +34,8 @@ module Unparser
         assignment? && !selector_binary_operator? && !selector_unary_operator?
       end
 
-      def arguments?
-        arguments.any?
-      end
-
       def non_assignment_selector
-        if assignment?
-          string_selector[NON_ASSIGN_RANGE]
-        else
-          string_selector
-        end
+        string_selector[NON_ASSIGN_RANGE]
       end
 
       def assignment?
