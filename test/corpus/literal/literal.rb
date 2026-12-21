@@ -80,3 +80,14 @@ b"
 [a, **b, **c]
 [{ **a }, **b]
 [{ a: 1, **b }]
+
+def foo
+  if bar
+    :"a
+b#{c}
+"
+    `a
+#{b}
+`
+  end
+end

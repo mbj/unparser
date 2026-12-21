@@ -8,12 +8,15 @@ module Unparser
 
     private
 
+      # A line after a newline is part of the symbol, so it gets no indent
       def dispatch
         write(':"')
-        children.each do |child|
-          buffer.record_node(child) { emit_child(child) }
+        buffer.root_indent do
+          children.each do |child|
+            buffer.record_node(child) { emit_child(child) }
+          end
+          write('"')
         end
-        write('"')
       end
 
       def emit_child(child)

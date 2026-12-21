@@ -56,12 +56,15 @@ module Unparser
         end
       end
 
+      # A line after a newline is part of the command, so it gets no indent
       def emit_xstr
         write('`')
-        children.each do |child|
-          buffer.record_node(child) { emit_xstr_child(child) }
+        buffer.root_indent do
+          children.each do |child|
+            buffer.record_node(child) { emit_xstr_child(child) }
+          end
+          write('`')
         end
-        write('`')
       end
 
       def emit_xstr_child(child)

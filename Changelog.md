@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep the semicolon after a statement that ends in an endless range. `x = 1..;` before another statement `b` unparsed as `x = 1..b` ([#532](https://github.com/mbj/unparser/issues/532))
 - Round trip instance, class, and global variables, `$1`, and `$&` interpolated without braces in heredocs, regexps, and backticks, which raised a `NoMethodError` or a `TypeError` ([#503](https://github.com/mbj/unparser/issues/503))
 - Escape backslashes and `#{` in backticks. `` `a \#{b}` `` unparsed as `` `a #{b}` ``, which interpolates `b`, and `\\n` as `\n` ([#513](https://github.com/mbj/unparser/issues/513))
+- Don't indent the lines of a dynamic symbol or backticks that come after a newline in it. Inside of a method, they got the indentation of the code around them, which changed the symbol or the command ([#559](https://github.com/mbj/unparser/issues/559))
 - Keep the parentheses of `not(a in b)`, `foo(not(a && b))`, and the like, which unparsed as a different program ([#488](https://github.com/mbj/unparser/pull/488))
 - Keep the parentheses of `not(a == b)` and other binary operators. It unparsed as `!a == b`, which only negates `a` ([#499](https://github.com/mbj/unparser/issues/499))
 - Write `and` / `or` where the right operand needs it. `a and b || c` unparsed as `a && b || c`, which is another program. Never write them in an argument or a value, where `foo(a && return)` unparsed as `foo(a and return)` ([#521](https://github.com/mbj/unparser/issues/521))
