@@ -108,6 +108,45 @@ RSpec.describe Unparser::Diff do
       it_behaves_like 'an idempotent method'
     end
 
+    # Both use as much context as the longer side has lines
+    context 'when the old side is longer' do
+      let(:old) { %w[a a a b] }
+      let(:new) { %w[b a]     }
+
+      let(:expectation) do
+        <<~STR
+          @@ -1,4 +1,5 @@
+          -a
+          -a
+          -a
+           b
+          +a
+        STR
+      end
+
+      it { is_expected.to eql(expectation) }
+    end
+
+    context 'when the new side is longer' do
+      let(:old) { %w[a c]               }
+      let(:new) { %w[b b c a b c b]     }
+
+      let(:expectation) do
+        <<~STR
+          @@ -1,2 +1,3 @@
+          +b
+          +b
+          +c
+           a
+          +b
+           c
+          +b
+        STR
+      end
+
+      it { is_expected.to eql(expectation) }
+    end
+
     context 'when the diff has a long context at begin' do
       let(:old) { %w[foo bar baz boz a b c]       }
       let(:new) { %w[foo bar baz boz a b c other] }

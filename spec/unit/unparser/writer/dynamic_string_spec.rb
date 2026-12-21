@@ -123,4 +123,13 @@ RSpec.describe Unparser::Writer::DynamicString, mutant_expression: 'Unparser*' d
       expect { Unparser.unparse(node) }.to raise_error(Unparser::UnsupportedNodeError)
     end
   end
+
+  describe 'heredocs' do
+    it 'escapes a new line inside of a segment' do
+      source = %("a\\nb\#{x}\#{x}\#{x}\#{x}\#{x}\#{x}\#{x}\\n")
+
+      expect(Unparser.unparse(Unparser.parse(source)))
+        .to eql(%(<<-HEREDOC\na\\nb\#{x}\#{x}\#{x}\#{x}\#{x}\#{x}\#{x}\nHEREDOC\n))
+    end
+  end
 end

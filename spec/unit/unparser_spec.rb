@@ -642,6 +642,17 @@ foo"
       end
     end
 
+    # A line that ends in `..` reads as an endless range that goes on
+    describe 'lines that end like an endless range' do
+      assert_source "# wait..\nbar"
+      assert_source "a = 1..\n# eof"
+      assert_source "if (a..;)\n  b\nend"
+    end
+
+    describe 'empty begin' do
+      assert_source "begin\n\nend"
+    end
+
     describe 'op assign' do
       ['|=', '||=', '&=', '&&=', '+=', '-=', '*=', '/=', '**=', '%='].each do |op|
         assert_source "self.foo #{op} bar"

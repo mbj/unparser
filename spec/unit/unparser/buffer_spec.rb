@@ -193,6 +193,27 @@ RSpec.describe Unparser::Buffer do
     it_behaves_like 'a command method'
   end
 
+  describe '#root_indent' do
+    let(:object) { described_class.new.indent }
+
+    it 'writes the lines of the block without indentation' do
+      object.root_indent do
+        object.nl
+        object.append('foo')
+      end
+
+      expect(object.content).to eql("\nfoo")
+    end
+
+    it 'restores the indentation after the block' do
+      object.root_indent { object.append('foo') }
+      object.nl
+      object.append('bar')
+
+      expect(object.content).to eql("foo\n  bar")
+    end
+  end
+
   describe '#unindent' do
     subject { object.unindent }
 

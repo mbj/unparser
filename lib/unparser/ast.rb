@@ -71,7 +71,7 @@ module Unparser
     def self.local_variable_assignments(node)
       Enumerator.new(
         node,
-        method(:not_reset_scope?)
+        public_method(:not_reset_scope?)
       ).types(ASSIGN_NODES)
     end
 
@@ -87,7 +87,7 @@ module Unparser
     def self.local_variable_reads(node)
       Enumerator.new(
         node,
-        method(:not_close_scope?)
+        public_method(:not_close_scope?)
       ).type(:lvar).map(&FIRST_CHILD).to_set
     end
 

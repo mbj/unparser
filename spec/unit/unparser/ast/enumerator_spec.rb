@@ -28,4 +28,22 @@ RSpec.describe Unparser::AST::Enumerator do
       expect(result.map(&:type).uniq).to eql(%i[lvasgn])
     end
   end
+
+  describe '#types' do
+    it 'selects the nodes of any of the given types, in order' do
+      expect(enumerator.types(Set[:lvar, :lvasgn]).map(&:type)).to eql(%i[lvasgn lvar])
+    end
+
+    it 'returns empty when no nodes match' do
+      expect(enumerator.types(Set[:class])).to eql([])
+    end
+  end
+
+  describe '#each' do
+    let(:controller) { ->(node) { !node.type.equal?(:lvasgn) } }
+
+    it 'only enumerates the nodes the controller accepts' do
+      expect(enumerator.to_a.map(&:type)).to eql(%i[begin send lvar])
+    end
+  end
 end

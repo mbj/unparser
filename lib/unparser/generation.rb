@@ -123,9 +123,9 @@ module Unparser
       buffer.unindent
     end
 
-    def emit_optional_body(node, indent: true)
+    def emit_optional_body(node)
       if node
-        emit_body(node, indent: indent)
+        emit_body(node)
       else
         nl
       end
@@ -173,6 +173,11 @@ module Unparser
       end
     end
 
+    # A rescue modifier is written directly, which writes the same as
+    # visit_deep without building an emitter for it. Mutant cannot tell
+    # the two apart, but the Duel benchmarks count the allocations.
+    #
+    # mutant:disable
     def emit_body_member(node)
       if n_rescue?(node)
         emit_rescue_postcontrol(node)

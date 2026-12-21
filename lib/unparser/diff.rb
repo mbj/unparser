@@ -72,7 +72,7 @@ module Unparser
 
     def hunks
       diffs.map do |diff|
-        ::Diff::LCS::Hunk.new(old.map(&:dup), new, diff, max_length, 0)
+        ::Diff::LCS::Hunk.new(old, new, diff, max_length, 0)
       end
     end
 

@@ -41,4 +41,19 @@ RSpec.describe Unparser::Comments, '#take_before' do
       expect(object.take_before(ast.node, :end)).to eql([])
     end
   end
+
+  context 'when a doc comment ends where the node begins' do
+    let(:ast) do
+      Unparser.parse_ast(<<~RUBY)
+        =begin
+        doc
+        =end
+        foo
+      RUBY
+    end
+
+    it 'returns the doc comment' do
+      expect(object.take_before(ast.node, :expression)).to eql(ast.comments)
+    end
+  end
 end

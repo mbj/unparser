@@ -21,6 +21,13 @@ RSpec.describe Unparser::AST::LocalVariableScope do
     it 'is false for a node outside of the scope' do
       expect(scope.first_assignment?(outside)).to be(false)
     end
+
+    it 'is false for a parameter that names no variable' do
+      node  = Unparser.parse('foo { |*| }')
+      scope = described_class.new(node:, static_local_variables: Set.new)
+
+      expect(scope.first_assignment?(node.children[1].children.first)).to be(false)
+    end
   end
 
   describe '#local_variable_defined_for_node?' do
@@ -48,6 +55,37 @@ RSpec.describe Unparser::AST::LocalVariableScope do
 
     it 'returns no variables for a node outside of the scope' do
       expect(scope.local_variables_for_node(outside)).to eql(Set.new)
+    end
+  end
+
+  describe '#first_assignment_in?' do
+    # The body of a modifier conditional is written before its condition
+    def apply(source)
+      node            = Unparser.parse(source)
+      conditional     = node.type.equal?(:if) ? node : node.children.last
+      condition, body = conditional.children
+
+      described_class.new(node:, static_local_variables: Set.new).first_assignment_in?(body, condition)
+    end
+
+    it 'is true if the body first assigns a variable the condition reads' do
+      expect(apply('a = 1 if a')).to be(true)
+    end
+
+    it 'is false if the variable was assigned before' do
+      expect(apply('a = 0; a = 1 if a')).to be(false)
+    end
+
+    it 'is false if the condition does not read the variable' do
+      expect(apply('b = 0; a = 1 if b')).to be(false)
+    end
+
+    it 'is true if any of the variables the condition reads is first assigned in the body' do
+      expect(apply('a = 0; (a = 1; b = 1) if a && b')).to be(true)
+    end
+
+    it 'ignores variables the condition does not read' do
+      expect(apply('b = 0; (a = 1; b = 1) if a')).to be(true)
     end
   end
 end
