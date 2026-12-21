@@ -478,10 +478,12 @@ RSpec.describe Unparser, '.unparse_with_locations' do
     (Dir.glob('test/corpus/**/*.rb') - excludes).each do |path|
       it "locates every node of #{path}" do
         source = File.read(path)
-        parsed = described_class.buffer(source).source
         ast = described_class.parse_ast(source)
         generated, locations = described_class.unparse_ast_with_locations(ast)
         next unless ast.node
+
+        # As the parser read it, which converts it from the encoding of a comment
+        parsed = ast.node.location.expression.source_buffer.source
 
         expect(generated.eql?(described_class.unparse_ast(ast))).to be(true), "output differs for #{path}"
 

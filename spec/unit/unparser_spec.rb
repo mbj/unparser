@@ -27,54 +27,41 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
         expect(apply.name).to eql('(foo)')
       end
     end
+  end
 
-    context 'with an encoding comment only Ruby reads' do
-      let(:source) { "# vim: set fileencoding=euc-jp\n\"\xA4\xA2\"".b }
-
-      it 'reads the source in that encoding' do
-        expect(apply.source).to eql("# vim: set fileencoding=euc-jp\n\"\u3042\"")
-      end
+  describe '.parse_ast' do
+    def source_as_read(source)
+      described_class.parse_ast(source).node.location.expression.source_buffer.source
     end
 
-    context 'with an encoding comment only Ruby reads, after a shebang' do
-      let(:source) { "#!ruby\n# vim: set fileencoding=euc-jp\n\"\xA4\xA2\"".b }
-
-      it 'reads the source in that encoding' do
-        expect(apply.source).to eql("#!ruby\n# vim: set fileencoding=euc-jp\n\"\u3042\"")
-      end
+    it 'reads source in the encoding of a comment only Ruby reads' do
+      expect(source_as_read("# vim: set fileencoding=euc-jp\n\"\xA4\xA2\"".b))
+        .to eql("# vim: set fileencoding=euc-jp\n\"\u3042\"")
     end
 
-    context 'with a binary encoding comment only Ruby reads' do
-      let(:source) { +"# vim: set fileencoding=binary\n\"\xA4\xA2\"" }
-
-      it 'reads the source as binary' do
-        expect(apply.source).to eql(source.b)
-        expect(apply.source.encoding).to be(Encoding::BINARY)
-      end
+    it 'reads source in the encoding of such a comment after a shebang' do
+      expect(source_as_read("#!ruby\n# vim: set fileencoding=euc-jp\n\"\xA4\xA2\"".b))
+        .to eql("#!ruby\n# vim: set fileencoding=euc-jp\n\"\u3042\"")
     end
 
-    context 'with an encoding comment parser reads' do
-      let(:source) { "# encoding: euc-jp\n\"\xA4\xA2\"".b }
+    it 'reads source with such a binary comment as binary' do
+      source = "# vim: set fileencoding=binary\n\"\xA4\xA2\""
 
-      it 'leaves the source to parser' do
-        expect(apply.source).to eql("# encoding: euc-jp\n\"\u3042\"")
-      end
+      expect(source_as_read(source)).to eql(source.b)
     end
 
-    context 'with a comment that names no encoding' do
-      let(:source) { "# a\n\"\u3042\"" }
-
-      it 'keeps the source as it is' do
-        expect(apply.source).to eql(source)
-      end
+    it 'leaves source with a comment parser reads to parser' do
+      expect(source_as_read("# encoding: euc-jp\n\"\xA4\xA2\"".b)).to eql("# encoding: euc-jp\n\"\u3042\"")
     end
 
-    context 'with source that starts with an encoding comment outside of a comment' do
-      let(:source) { "a # vim: set fileencoding=euc-jp\n\"\u3042\"" }
+    it 'keeps source without such a comment as it is' do
+      source = "# a\n\"\u3042\""
 
-      it 'keeps the source as it is' do
-        expect(apply.source).to eql(source)
-      end
+      expect(source_as_read(source)).to eql(source)
+    end
+
+    it 'has the encoding of such a comment as its explicit encoding' do
+      expect(described_class.parse_ast("# vim: set fileencoding=euc-jp\n1").explicit_encoding).to be(Encoding::EUC_JP)
     end
   end
 

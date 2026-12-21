@@ -396,8 +396,9 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   #
   # @return [AST]
   def self.parse_ast(source, static_local_variables: Set.new)
-    explicit_encoding = recognize_encoding(source.b)
-    node, comments = parser.parse_with_comments(buffer(source))
+    binary            = source.b
+    explicit_encoding = recognize_encoding(binary)
+    node, comments    = parser.parse_with_comments(buffer(source_as_read(source, binary, explicit_encoding)))
 
     AST.new(
       comments:               comments,
@@ -425,23 +426,19 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   # @param [String] source
   #
   # @return [Parser::Source::Buffer]
-  #
-  # Only source that starts with a comment can name an encoding, so the
-  # check skips the work for any other, as most that the writers parse
-  # is. Without it the buffer is the same.
-  #
-  # mutant:disable
   def self.buffer(source, identification = '(string)')
-    Parser::Source::Buffer.new(identification, source: source.start_with?('#') ? reencode(source) : source)
+    Parser::Source::Buffer.new(identification, source: source)
   end
 
-  # Ruby reads `coding` with any prefix, as in vim's `fileencoding=`, but
-  # parser only with none or `en`. The rest is as parser reads it.
-  ENCODING_COMMENT = /coding\s*[:=]\s*(?:(utf8-mac)|([A-Za-z0-9_-]+?)(?:-unix|-dos|-mac)|([A-Za-z0-9_-]+))/i
-
-  # Line Ruby reads the encoding from: the first, or the second after a shebang
-  ENCODING_LINE = /\A(?:#!.*\n)?(#.*)/n
-  private_constant(*%i[ENCODING_COMMENT ENCODING_LINE])
+  # Ruby reads the encoding of source from a comment on its first line, or
+  # on its second after a shebang, with `coding` after any prefix, as in
+  # vim's `fileencoding=`. Parser reads it only after none or `en`. The
+  # name is read as parser reads it.
+  ENCODING_COMMENT = /
+    \A(?:\#!.*\n\#|\#(?!!)).*?coding\s*[:=]\s*
+    (?:(utf8-mac)|([A-Za-z0-9_-]+?)(?:-unix|-dos|-mac)|([A-Za-z0-9_-]+))
+  /ix
+  private_constant(:ENCODING_COMMENT)
 
   # Encoding named in a comment of binary source
   #
@@ -455,26 +452,23 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   end
 
   def self.recognize_comment_encoding(source)
-    line  = ENCODING_LINE.match(source) or return
-    match = ENCODING_COMMENT.match(line[1]) or return
+    # Without the MatchData that a failed match allocates too
+    return unless ENCODING_COMMENT.match?(source)
 
-    Encoding.find(match.captures.compact.first)
+    Encoding.find(ENCODING_COMMENT.match(source).captures.compact.first)
   rescue ArgumentError => e
     raise Parser::UnknownEncodingInMagicComment, e
   end
   private_class_method :recognize_comment_encoding
 
-  # Source in the encoding of a comment that only Ruby reads, as parser
-  # reads source without one as it is
-  def self.reencode(source)
-    binary = source.b
-    return source if Parser::Source::Buffer.recognize_encoding(binary)
-
-    encoding = recognize_comment_encoding(binary) or return source
+  # Source in the encoding of a comment that only Ruby reads, converted as
+  # parser converts source in the encoding of a comment it reads
+  def self.source_as_read(source, binary, encoding)
+    return source if encoding.nil? || Parser::Source::Buffer.recognize_encoding(binary)
 
     encoding.equal?(Encoding::BINARY) ? binary : binary.force_encoding(encoding).encode(Encoding::UTF_8)
   end
-  private_class_method :reencode
+  private_class_method :source_as_read
 end
 
 require 'unparser/node_helpers'
