@@ -10,7 +10,7 @@ module Unparser
 
       def dispatch
         write('*')
-        visit(match_var) if match_var
+        emit_match_var
       end
 
       def emit_hash_pattern
