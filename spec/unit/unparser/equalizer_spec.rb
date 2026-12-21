@@ -1,47 +1,38 @@
+# frozen_string_literal: true
+
 require 'pp'
 
-RSpec.describe Unparser::Equalizer, '.new' do
-  let(:object) { described_class }
-  let(:name)   { 'User'          }
-  let(:klass)  { ::Class.new     }
-
+RSpec.describe Unparser::Equalizer do
   context 'with no keys' do
-    subject { object.new }
+    subject(:equalizer) { described_class.new }
+
+    let(:klass)    { Class.new  }
+    let(:instance) { klass.new  }
 
     before do
-      allow(klass).to receive(:name).and_return(name)
-      klass.send(:include, subject)
+      allow(klass).to receive(:name).and_return('User')
+      klass.send(:include, equalizer)
     end
-
-    let(:instance) { klass.new }
 
     it { is_expected.to be_instance_of(Module) }
 
     describe '#eql?' do
-      context 'when the objects are similar' do
-        let(:other) { instance.dup }
-
-        it { expect(instance.eql?(other)).to be(true) }
+      it 'is true for a copy' do
+        expect(instance.eql?(instance.dup)).to be(true)
       end
 
-      context 'when the objects are different' do
-        let(:other) { double('other') }
-
-        it { expect(instance.eql?(other)).to be(false) }
+      it 'is false for another object' do
+        expect(instance.eql?(Object.new)).to be(false)
       end
     end
 
     describe '#==' do
-      context 'when the objects are similar' do
-        let(:other) { instance.dup }
-
-        it { expect(instance == other).to be(true) }
+      it 'is true for a copy' do
+        expect(instance == instance.dup).to be(true)
       end
 
-      context 'when the objects are different' do
-        let(:other) { double('other') }
-
-        it { expect(instance == other).to be(false) }
+      it 'is false for another object' do
+        expect(instance == Object.new).to be(false)
       end
     end
 
@@ -50,13 +41,13 @@ RSpec.describe Unparser::Equalizer, '.new' do
         expect(klass.instance_method(:hash).arity).to be(0)
       end
 
-      it { expect(instance.hash).to eql([klass].hash) }
+      it { expect(instance.hash).to eql([klass].hash) } # rubocop:disable Security/CompoundHash
     end
 
     describe '#inspect' do
       it 'returns a string representation' do
         expect(instance.inspect).to be_a(String)
-        expect(instance.inspect).to match(/#</)
+        expect(instance.inspect).to include('#<')
       end
     end
 
@@ -74,15 +65,12 @@ RSpec.describe Unparser::Equalizer, '.new' do
   end
 
   context 'with keys' do
-    subject { object.new(*keys) }
+    subject(:equalizer) { described_class.new(:firstname, :lastname) }
 
-    let(:keys)       { %i[firstname lastname].freeze  }
-    let(:firstname)  { 'John'                         }
-    let(:lastname)   { 'Doe'                          }
-    let(:instance)   { klass.new(firstname, lastname) }
+    let(:instance) { klass.new('John', 'Doe') }
 
     let(:klass) do
-      ::Class.new do
+      Class.new do
         attr_reader :firstname, :lastname
 
         def initialize(firstname, lastname)
@@ -94,14 +82,14 @@ RSpec.describe Unparser::Equalizer, '.new' do
     end
 
     before do
-      allow(klass).to receive_messages(name: nil, inspect: name)
-      klass.send(:include, subject)
+      allow(klass).to receive_messages(name: nil, inspect: 'User')
+      klass.send(:include, equalizer)
     end
 
     it { is_expected.to be_instance_of(Module) }
 
     it 'sets a temporary name on the module' do
-      expect(subject.to_s).to include('Equalizer(firstname, lastname)')
+      expect(equalizer.to_s).to include('Equalizer(firstname, lastname)')
     end
 
     it 'makes equalizer_keys private' do
@@ -110,77 +98,55 @@ RSpec.describe Unparser::Equalizer, '.new' do
     end
 
     it 'includes InspectMethods by default' do
-      expect(subject.ancestors).to include(Unparser::Equalizer::InspectMethods)
+      expect(equalizer.ancestors).to include(Unparser::Equalizer::InspectMethods)
     end
 
     describe '#eql?' do
-      context 'when the objects are of the same class with the same values' do
-        let(:other) { instance.dup }
-
-        it { expect(instance.eql?(other)).to be(true) }
+      it 'is true for an object of the same class with the same values' do
+        expect(instance.eql?(instance.dup)).to be(true)
       end
 
-      context 'when the objects are of the same class with different values' do
-        let(:other) { klass.new('Sue', 'Doe') }
-
-        it { expect(instance.eql?(other)).to be(false) }
+      it 'is false for an object of the same class with different values' do
+        expect(instance.eql?(klass.new('Sue', 'Doe'))).to be(false)
       end
 
-      context 'when the objects are different classes' do
-        let(:other) { double('other') }
-
-        it { expect(instance.eql?(other)).to be(false) }
+      it 'is false for an object of another class' do
+        expect(instance.eql?(Object.new)).to be(false)
       end
     end
 
     describe '#==' do
-      context 'when the objects of the same class with the same values' do
-        let(:other) { instance.dup }
-
-        it { expect(instance == other).to be(true) }
+      it 'is true for an object of the same class with the same values' do
+        expect(instance == instance.dup).to be(true)
       end
 
-      context 'when the objects are of the same class with different values' do
-        let(:other) { klass.new('Sue', 'Doe') }
-
-        it { expect(instance == other).to be(false) }
+      it 'is false for an object of the same class with different values' do
+        expect(instance == klass.new('Sue', 'Doe')).to be(false)
+        expect(instance == klass.new('Foo', 'Bar')).to be(false)
       end
 
-      context 'when the objects are different type' do
-        let(:other) { klass.new('Foo', 'Bar') }
-
-        it { expect(instance == other).to be(false) }
+      it 'is false for an object of another class' do
+        expect(instance == Object.new).to be(false)
       end
 
-      context 'when the objects are from different type' do
-        let(:other) { double('other') }
-
-        it { expect(instance == other).to be(false) }
+      it 'is true for an instance of a subclass with the same values' do
+        expect(instance == Class.new(klass).new('John', 'Doe')).to be(true)
       end
 
-      context 'when other is a subclass instance with the same values' do
-        let(:subclass) { Class.new(klass) }
-        let(:other)    { subclass.new(firstname, lastname) }
-
-        it { expect(instance == other).to be(true) }
-      end
-
-      context 'when comparing subclass to superclass' do
-        let(:subclass) { Class.new(klass) }
-        let(:sub_instance) { subclass.new(firstname, lastname) }
-
-        it { expect(sub_instance == instance).to be(false) }
+      it 'is false from an instance of a subclass to one of the superclass' do
+        expect(Class.new(klass).new('John', 'Doe') == instance).to be(false)
       end
     end
 
     describe '#hash' do
       it 'returns the expected hash' do
-        expect(instance.hash).to eql([klass, firstname, lastname].hash)
+        expect(instance.hash).to eql([klass, 'John', 'Doe'].hash)
       end
 
       it 'differs when class differs' do
         other_klass = Class.new do
           include Unparser::Equalizer.new(:firstname, :lastname)
+
           attr_reader :firstname, :lastname
 
           def initialize(firstname, lastname)
@@ -189,7 +155,7 @@ RSpec.describe Unparser::Equalizer, '.new' do
           end
         end
 
-        other = other_klass.new(firstname, lastname)
+        other = other_klass.new('John', 'Doe')
         expect(instance.hash).not_to eql(other.hash)
       end
     end
@@ -197,7 +163,7 @@ RSpec.describe Unparser::Equalizer, '.new' do
     describe '#inspect' do
       it 'returns the expected string' do
         expect(instance.inspect)
-          .to match(/@firstname="John", @lastname="Doe"/)
+          .to include('@firstname="John", @lastname="Doe"')
       end
 
       it 'excludes non-equalizer instance variables' do
@@ -223,9 +189,9 @@ RSpec.describe Unparser::Equalizer, '.new' do
       end
 
       it 'calls pp_object on the pretty printer' do
-        q = instance_double(PP)
-        expect(q).to receive(:pp_object).with(instance)
-        instance.pretty_print(q)
+        pretty_printer = instance_double(PP, pp_object: nil)
+        instance.pretty_print(pretty_printer)
+        expect(pretty_printer).to have_received(:pp_object).with(instance)
       end
     end
 
@@ -265,10 +231,10 @@ RSpec.describe Unparser::Equalizer, '.new' do
   end
 
   context 'with inspect: false' do
-    subject { object.new(:firstname, inspect: false) }
+    subject(:equalizer) { described_class.new(:firstname, inspect: false) }
 
     let(:klass) do
-      ::Class.new do
+      Class.new do
         attr_reader :firstname
 
         def initialize(firstname)
@@ -277,36 +243,32 @@ RSpec.describe Unparser::Equalizer, '.new' do
       end
     end
 
-    before { klass.send(:include, subject) }
+    before { klass.send(:include, equalizer) }
 
     it 'does not include InspectMethods' do
-      expect(subject.ancestors).not_to include(Unparser::Equalizer::InspectMethods)
+      expect(equalizer.ancestors).not_to include(Unparser::Equalizer::InspectMethods)
     end
 
     it 'does not define inspect from InspectMethods' do
-      expect(subject.instance_methods).not_to include(:inspect)
+      expect(equalizer.instance_methods).not_to include(:inspect)
     end
 
     it 'does not define pretty_print' do
-      expect(subject.instance_methods).not_to include(:pretty_print)
+      expect(equalizer.instance_methods).not_to include(:pretty_print)
     end
   end
 
-  context 'keys are frozen' do
-    it 'freezes the keys array' do
-      mod = object.new(:a, :b)
+  it 'freezes the keys' do
+    klass = Class.new do
+      attr_reader :first, :second
 
-      klass = Class.new do
-        attr_reader :a, :b
-
-        def initialize(a, b)
-          @a = a
-          @b = b
-        end
+      def initialize(first, second)
+        @first  = first
+        @second = second
       end
-      klass.send(:include, mod)
-      instance = klass.new(1, 2)
-      expect(instance.send(:equalizer_keys)).to be_frozen
     end
+    klass.send(:include, described_class.new(:first, :second))
+    instance = klass.new(1, 2)
+    expect(instance.send(:equalizer_keys)).to be_frozen
   end
 end

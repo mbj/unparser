@@ -1,8 +1,10 @@
+# frozen_string_literal: true
+
 RSpec.describe Unparser::Anima::Attribute do
   let(:object) { described_class.new(:foo) }
 
   describe '#get' do
-    subject { object.get(target) }
+    subject(:get) { object.get(target) }
 
     let(:target_class) do
       Class.new do
@@ -15,22 +17,22 @@ RSpec.describe Unparser::Anima::Attribute do
     end
 
     let(:target) { target_class.new(value) }
-    let(:value) { double('Value') }
+    let(:value) { Object.new }
 
-    it 'should return value' do
-      is_expected.to be(value)
+    it 'returns value' do
+      expect(get).to be(value)
     end
   end
 
   describe '#load' do
-    subject { object.load(target, attribute_hash) }
+    subject(:load) { object.load(target, attribute_hash) }
 
-    let(:target)         { Object.new      }
-    let(:value)          { double('Value') }
-    let(:attribute_hash) { { foo: value }  }
+    let(:target)         { Object.new     }
+    let(:value)          { Object.new     }
+    let(:attribute_hash) { { foo: value } }
 
-    it 'should set value as instance variable' do
-      subject
+    it 'sets value as instance variable' do
+      load
       expect(target.instance_variable_get(:@foo)).to be(value)
     end
 
@@ -46,16 +48,16 @@ RSpec.describe Unparser::Anima::Attribute do
   end
 
   describe '#set' do
-    subject { object.set(target, value) }
+    subject(:set) { object.set(target, value) }
 
     let(:target) { Object.new }
 
-    let(:value) { double('Value') }
+    let(:value) { Object.new }
 
     it_behaves_like 'a command method'
 
-    it 'should set value as instance variable' do
-      subject
+    it 'sets value as instance variable' do
+      set
       expect(target.instance_variable_get(:@foo)).to be(value)
     end
   end

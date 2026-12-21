@@ -1,9 +1,10 @@
+# frozen_string_literal: true
+
 RSpec.describe Unparser::Adamantium do
   describe '.included' do
-    subject { descendant.instance_exec(object) { |mod| include mod } }
+    subject(:include_adamantium) { descendant.instance_exec(described_class) { |mod| include mod } }
 
-    let(:object)     { described_class }
-    let(:superclass) { Module          }
+    let(:superclass) { Module }
 
     around do |example|
       # Restore included method after each example
@@ -40,7 +41,7 @@ RSpec.describe Unparser::Adamantium do
       it_behaves_like 'all descendant types'
 
       it 'extends a class descendant with Unparser::Adamantium::ClassMethods' do
-        subject
+        include_adamantium
         expect(descendant.singleton_class.included_modules)
           .to include(Unparser::Adamantium::ClassMethods)
       end
@@ -52,18 +53,17 @@ RSpec.describe Unparser::Adamantium do
       it_behaves_like 'all descendant types'
 
       it 'does not extends a module descendant with Unparser::Adamantium::ClassMethods' do
-        subject
+        include_adamantium
         expect(descendant.singleton_class.included_modules)
-          .to_not include(Unparser::Adamantium::ClassMethods)
+          .not_to include(Unparser::Adamantium::ClassMethods)
       end
     end
   end
 
   describe '#new' do
-    let(:argument) { 'argument' }
-
     subject { class_under_test.new(argument) }
 
+    let(:argument) { 'argument' }
     let(:class_under_test) do
       Class.new do
         include Unparser::Adamantium
@@ -78,7 +78,7 @@ RSpec.describe Unparser::Adamantium do
 
     it { is_expected.to be_frozen }
 
-    its(:argument) { should be(argument) }
+    its(:argument) { is_expected.to be(argument) }
   end
 
   describe '#dup' do
@@ -94,14 +94,13 @@ RSpec.describe Unparser::Adamantium do
   end
 
   describe '#freeze' do
-    subject { object.freeze }
+    subject(:freeze_object) { object.freeze }
 
     let(:class_under_test) do
       Class.new do
         include Unparser::Adamantium
 
-        def test
-        end
+        def test; end
       end
     end
 
@@ -111,7 +110,7 @@ RSpec.describe Unparser::Adamantium do
       it_behaves_like 'a command method'
 
       it 'freezes the object' do
-        expect { subject }.to change(object, :frozen?)
+        expect { freeze_object }.to change(object, :frozen?)
           .from(false)
           .to(true)
       end
@@ -123,7 +122,7 @@ RSpec.describe Unparser::Adamantium do
       it_behaves_like 'a command method'
 
       it 'does not change the frozen state of the object' do
-        expect { subject }.to_not change(object, :frozen?)
+        expect { freeze_object }.not_to change(object, :frozen?)
       end
     end
   end
@@ -135,11 +134,9 @@ RSpec.describe Unparser::Adamantium do
       Class.new do
         include Unparser::Adamantium
 
-        def some_method
-        end
+        def some_method; end
 
-        def some_memoized_method
-        end
+        def some_memoized_method; end
         memoize :some_memoized_method
       end
     end
@@ -158,14 +155,13 @@ RSpec.describe Unparser::Adamantium do
   end
 
   describe '#unmemoized_instance_method' do
-    subject { object.unmemoized_instance_method(method) }
+    subject(:unmemoized) { object.unmemoized_instance_method(method) }
 
     let(:object) do
       Class.new do
         include Unparser::Adamantium
 
-        def some_method
-        end
+        def some_method; end
 
         def some_memoized_method
           +'foo'
@@ -178,7 +174,7 @@ RSpec.describe Unparser::Adamantium do
       let(:method) { :some_method }
 
       it 'raises error' do
-        expect { subject }.to raise_error(
+        expect { unmemoized }.to raise_error(
           ArgumentError,
           '#some_method is not memoized'
         )
@@ -189,8 +185,6 @@ RSpec.describe Unparser::Adamantium do
       let(:method) { :some_memoized_method }
 
       it 'returns unmemoized method' do
-        unmemoized = subject
-
         expect(unmemoized.name).to eql(method)
 
         instance = object.new
@@ -201,37 +195,32 @@ RSpec.describe Unparser::Adamantium do
         second = bound.call
 
         expect(first).to eql('foo')
-        expect(first).to_not be(second)
+        expect(first).not_to be(second)
       end
     end
   end
 
   describe '#memoize' do
-    subject { object.memoize(method) }
+    subject(:memoize) { object.memoize(method) }
 
     let(:object) do
       Class.new do
         include Unparser::Adamantium
 
-        def argumented(x)
-        end
+        def argumented(value); end
 
         def some_state
           +''
         end
 
-        def some_other_state
-        end
+        def some_other_state; end
         memoize :some_other_state
 
-        def public_method
-        end
+        def public_method; end
 
-        protected def protected_method
-        end
+        protected def protected_method; end
 
-        private def private_method
-        end
+        private def private_method; end
       end
     end
 
@@ -239,48 +228,21 @@ RSpec.describe Unparser::Adamantium do
       it 'memoizes the instance method' do
         subject
         instance = object.new
-        expect(instance.send(method)).to be(instance.send(method))
-      end
-
-      let(:fake) do
-        Class.new do
-          attr_reader :messages
-
-          def initialize
-            @messages = []
-          end
-
-          def write(message)
-            @messages << message
-          end
-        end
+        value    = instance.send(method)
+        expect(instance.send(method)).to be(value)
       end
 
       it 'does not trigger warnings' do
-        begin
-          original = $stderr
-          $stderr = fake.new
-          subject
-          expect($stderr.messages).to eql([])
-        ensure
-          $stderr = original
-        end
+        expect { subject }.not_to output.to_stderr
       end
 
       it 'does not allow to call memoized method with blocks' do
         subject
 
-        expect do
-          object.new.send(method) { }
-        end.to raise_error do |error|
-          expect(error).to be_a(
-            Unparser::Adamantium::MethodBuilder::BlockNotAllowedError
-          )
-
-          expect(error.message).to eql(
-            "Cannot pass a block to #{object.inspect}##{method}, it is memoized"
-          )
-        end
+        expect { object.new.send(method) { nil } }.to raise_error(
+          Unparser::Adamantium::MethodBuilder::BlockNotAllowedError,
+          "Cannot pass a block to #{object.inspect}##{method}, it is memoized"
+        )
       end
     end
 
@@ -291,31 +253,31 @@ RSpec.describe Unparser::Adamantium do
       end
 
       context 'when the initializer calls the memoized method' do
-        it_behaves_like 'memoizes method'
-
         before do
           method = self.method
           object.send(:define_method, :initialize) { send(method) }
         end
 
+        it_behaves_like 'memoizes method'
+
         it 'allows the memoized method to be called within the initializer' do
           subject
-          expect { object.new }.to_not raise_error
+          expect { object.new }.not_to raise_error
         end
       end
     end
 
-    context 'on method with arguments' do
+    context 'with a method that takes arguments' do
       let(:method) { :argumented }
 
-      it 'should raise error' do
-        expect { subject }.to raise_error(
+      it 'raises error' do
+        expect { memoize }.to raise_error(
           ArgumentError, "Cannot memoize #{object}#argumented, its arity is 1"
         )
       end
     end
 
-    context 'memoized method that returns generated values' do
+    context 'with a method that returns a new value on each call' do
       let(:method) { :some_state }
 
       it_behaves_like 'a command method'
@@ -323,46 +285,48 @@ RSpec.describe Unparser::Adamantium do
       it_behaves_like 'wraps original method'
 
       it 'creates a method that returns a frozen value' do
-        subject
+        memoize
         expect(object.new.send(method)).to be_frozen
       end
 
       it 'creates a method that returns expected value' do
-        subject
+        memoize
 
         expect(object.new.some_state).to eql('')
       end
 
       it 'creates a method that returns same value for each call' do
-        subject
+        memoize
 
         instance = object.new
+        value    = instance.some_state
 
-        expect(instance.some_state).to be(instance.some_state)
+        expect(instance.some_state).to be(value)
       end
 
       it 'does not get confused with sibling memoized methods' do
-        subject
+        memoize
 
         instance = object.new
         instance.some_other_state
 
-        expect(instance.some_other_state).to_not be(instance.some_state)
+        value = instance.some_state
 
-        expect(instance.some_state).to be(instance.some_state)
+        expect(instance.some_other_state).not_to be(value)
+        expect(instance.some_state).to be(value)
       end
 
-      it 'does not allow repated memoization' do
-        subject
+      it 'does not allow repeated memoization' do
+        memoize
 
-        expect { subject.memoize(method) }.to raise_error(
+        expect { object.memoize(method) }.to raise_error(
           ArgumentError,
           "##{method} is already memoized"
         )
       end
     end
 
-    context 'public method' do
+    context 'with a public method' do
       let(:method) { :public_method }
 
       it_behaves_like 'a command method'
@@ -370,43 +334,43 @@ RSpec.describe Unparser::Adamantium do
       it_behaves_like 'wraps original method'
 
       it 'is still a public method' do
-        is_expected.to be_public_method_defined(method)
+        expect(memoize).to be_public_method_defined(method)
       end
 
       it 'creates a method that returns a frozen value' do
-        subject
+        memoize
         expect(object.new.send(method)).to be_frozen
       end
     end
 
-    context 'protected method' do
+    context 'with a protected method' do
       let(:method) { :protected_method }
 
       it_behaves_like 'a command method'
       it_behaves_like 'memoizes method'
 
       it 'is still a protected method' do
-        is_expected.to be_protected_method_defined(method)
+        expect(memoize).to be_protected_method_defined(method)
       end
 
       it 'creates a method that returns a frozen value' do
-        subject
+        memoize
         expect(object.new.send(method)).to be_frozen
       end
     end
 
-    context 'private method' do
+    context 'with a private method' do
       let(:method) { :private_method }
 
       it_behaves_like 'a command method'
       it_behaves_like 'memoizes method'
 
       it 'is still a private method' do
-        is_expected.to be_private_method_defined(method)
+        expect(memoize).to be_private_method_defined(method)
       end
 
       it 'creates a method that returns a frozen value' do
-        subject
+        memoize
         expect(object.new.send(method)).to be_frozen
       end
     end

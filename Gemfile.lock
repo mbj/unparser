@@ -118,6 +118,9 @@ GEM
       lint_roller (~> 1.1)
       rubocop (>= 1.89.0, < 2.0)
       rubocop-ast (>= 1.47.1, < 2.0)
+    rubocop-rspec (3.11.0)
+      lint_roller (~> 1.1)
+      rubocop (~> 1.92)
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
     sorbet-runtime (0.6.13796)
@@ -144,6 +147,7 @@ DEPENDENCIES
   rubocop (~> 1.7)
   rubocop-packaging (~> 0.5)
   rubocop-performance (~> 1.27)
+  rubocop-rspec (~> 3.11)
   stackprof
   unparser!
 
@@ -187,6 +191,7 @@ CHECKSUMS
   rubocop-ast (1.54.0) sha256=11f7cadec54e593e905b1bb78f2b28bdd4b8e13b34cb82fe49c876e3dd5008c1
   rubocop-packaging (0.6.0) sha256=fb92bd0fb48e6f8cdb1648d2249b0cd51c2497dcc87340132d22f01edbf558a7
   rubocop-performance (1.27.0) sha256=eeeb1374d062a368ee1c787b70eb0b0cc4b184cb1f8565f424760946146d61ce
+  rubocop-rspec (3.11.0) sha256=3be37ecf0330634f4e53e0491ed71424daf004e33120bb6c7c5e17d67267c091
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   sorbet-runtime (0.6.13796) sha256=47dce23b12e12c10b3ee907c85f5d88c9e1bd4652155f9d2f8e02b5b92e4eda9

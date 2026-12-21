@@ -50,40 +50,40 @@ RSpec.describe Unparser::AST::LocalVariableScopeEnumerator do
     end
 
     {
-      'a = 1; here'                          => %i[a],
-      'a, b = 1; here'                       => %i[a b],
-      'a, @b = 1; here'                      => %i[a],
-      '1 => {a:}; here'                      => %i[a],
+      'a = 1; here'                         => %i[a],
+      'a, b = 1; here'                      => %i[a b],
+      'a, @b = 1; here'                     => %i[a],
+      '1 => {a:}; here'                     => %i[a],
       # Blocks inherit variables and keep their own
-      'a = 1; foo { |b| here }'              => %i[a b],
-      'a = 1; foo { |b| c = 1 }; here'       => %i[a],
-      'foo { |a, b = 1, *c| here }'          => %i[a b c],
-      'foo { |a:, b: 1, **c, &d| here }'     => %i[a b c d],
-      'foo { |a; b| here }'                  => %i[a b],
-      '->(a, &b) { here }'                   => %i[a b],
+      'a = 1; foo { |b| here }'             => %i[a b],
+      'a = 1; foo { |b| c = 1 }; here'      => %i[a],
+      'foo { |a, b = 1, *c| here }'         => %i[a b c],
+      'foo { |a:, b: 1, **c, &d| here }'    => %i[a b c d],
+      'foo { |a; b| here }'                 => %i[a b],
+      '->(a, &b) { here }'                  => %i[a b],
       # The call of a block is outside of it
-      'foo(a = 1) { |b| c = 1 }; here'       => %i[a],
-      '(a = 1).foo { |b| here }'             => %i[a b],
-      'foo(here) { |a| b = 1 }'              => [],
-      'foo(a = 1) { _1 }; here'              => %i[a],
+      'foo(a = 1) { |b| c = 1 }; here'      => %i[a],
+      '(a = 1).foo { |b| here }'            => %i[a b],
+      'foo(here) { |a| b = 1 }'             => [],
+      'foo(a = 1) { _1 }; here'             => %i[a],
       # Blocks with parameters that are not declared
-      'a = 1; foo { _1; here }'              => %i[a _1],
-      'foo { _2; here }'                     => %i[_1 _2],
-      'foo { _1; a = 1 }; here'              => [],
+      'a = 1; foo { _1; here }'             => %i[a _1],
+      'foo { _2; here }'                    => %i[_1 _2],
+      'foo { _1; a = 1 }; here'             => [],
       # Other scopes do not inherit
-      'a = 1; def foo(b, &c); here; end'     => %i[b c],
-      'a = 1; def foo(b); end; here'         => %i[a],
-      'a = 1; def self.foo(b); here; end'    => %i[b],
-      'a = 1; class Foo; here; end'          => [],
-      'a = 1; class << self; here; end'      => [],
-      'a = 1; module Foo; b = 1; here; end'  => %i[b],
+      'a = 1; def foo(b, &c); here; end'    => %i[b c],
+      'a = 1; def foo(b); end; here'        => %i[a],
+      'a = 1; def self.foo(b); here; end'   => %i[b],
+      'a = 1; class Foo; here; end'         => [],
+      'a = 1; class << self; here; end'     => [],
+      'a = 1; module Foo; b = 1; here; end' => %i[b],
       # Named captures
-      '/(?<a>.)(?<b_1>.)/ =~ foo; here'      => %i[a b_1],
+      '/(?<a>.)(?<b_1>.)/ =~ foo; here'     => %i[a b_1],
       '/(?<a>.) # :(
-        (?<b>.)/x =~ foo; here'              => %i[a b],
-      '/(?<a>\xff)/n =~ foo; here'           => %i[a],
-      '/(?<a>.)(?<=b)/ =~ foo; here'         => %i[a],
-      'foo =~ /(?<a>.)/; here'               => []
+        (?<b>.)/x =~ foo; here'             => %i[a b],
+      '/(?<a>\xff)/n =~ foo; here'          => %i[a],
+      '/(?<a>.)(?<=b)/ =~ foo; here'        => %i[a],
+      'foo =~ /(?<a>.)/; here'              => []
     }.each do |source, expected|
       it "has #{expected} in #{source.inspect}" do
         expect(variables(source)).to eql(expected)

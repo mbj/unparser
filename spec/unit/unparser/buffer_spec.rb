@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 
 RSpec.describe Unparser::Buffer do
@@ -35,16 +37,16 @@ RSpec.describe Unparser::Buffer do
   end
 
   describe '#append' do
-    subject { object.append(string) }
+    subject(:append) { object.append(string) }
 
     let(:object) { described_class.new }
     let(:string) { 'foo' }
 
     specify do
-      expect { subject }.to change { object.content }.from('').to('foo')
+      expect { append }.to change(object, :content).from('').to('foo')
     end
 
-    it 'should prefix with indentation if line is empty' do
+    it 'prefixes with indentation if line is empty' do
       object.append('foo')
       object.nl
       object.indent
@@ -57,16 +59,16 @@ RSpec.describe Unparser::Buffer do
   end
 
   describe '#append_without_prefix' do
-    subject { object.append_without_prefix(string) }
+    subject(:append_without_prefix) { object.append_without_prefix(string) }
 
     let(:object) { described_class.new }
     let(:string) { 'foo' }
 
     specify do
-      expect { subject }.to change { object.content }.from('').to('foo')
+      expect { append_without_prefix }.to change(object, :content).from('').to('foo')
     end
 
-    it 'should not prefix with indentation' do
+    it 'does not prefix with indentation' do
       object.append_without_prefix('foo')
       object.nl
       object.indent
@@ -85,7 +87,7 @@ RSpec.describe Unparser::Buffer do
 
     shared_examples_for 'buffer content' do
       it 'contains expected content' do
-        is_expected.to eql(expected_content)
+        expect(subject).to eql(expected_content)
       end
 
       it { is_expected.to be_frozen }
@@ -118,19 +120,19 @@ RSpec.describe Unparser::Buffer do
   describe '#fresh_line?' do
     let(:object) { described_class.new }
 
-    it 'should return true while buffer is empty' do
-      expect(object.fresh_line?).to eql(true)
+    it 'returns true while buffer is empty' do
+      expect(object.fresh_line?).to be(true)
     end
 
-    it 'should return false after content has been appended' do
+    it 'returns false after content has been appended' do
       object.append('foo')
-      expect(object.fresh_line?).to eql(false)
+      expect(object.fresh_line?).to be(false)
     end
 
-    it 'should return true after a nl has been appended' do
+    it 'returns true after a nl has been appended' do
       object.append('foo')
       object.nl
-      expect(object.fresh_line?).to eql(true)
+      expect(object.fresh_line?).to be(true)
     end
   end
 
@@ -151,11 +153,11 @@ RSpec.describe Unparser::Buffer do
   end
 
   describe '#indent' do
-    let(:object) { described_class.new }
-
     subject { object.indent }
 
-    it 'should indent with two spaces' do
+    let(:object) { described_class.new }
+
+    it 'indents with two spaces' do
       object.append('foo')
       object.nl
       object.indent
@@ -170,20 +172,20 @@ RSpec.describe Unparser::Buffer do
   end
 
   describe '#nl' do
-    let(:object) { described_class.new }
+    subject(:newline) { object.nl }
 
-    subject { object.nl }
+    let(:object) { described_class.new }
 
     it 'writes a newline' do
       object.append('foo')
-      subject
+      newline
       object.append('bar')
       expect(object.content).to eql("foo\nbar")
     end
 
     it 'flushes heredocs' do
       object.push_heredoc(s(:dstr), heredoc_body)
-      subject
+      newline
       object.nl
       expect(object.content).to eql("\nHEREDOC\n")
     end
@@ -192,9 +194,9 @@ RSpec.describe Unparser::Buffer do
   end
 
   describe '#unindent' do
-    let(:object) { described_class.new }
-
     subject { object.unindent }
+
+    let(:object) { described_class.new }
 
     it 'unindents two chars' do
       object.append('foo')
@@ -282,12 +284,12 @@ RSpec.describe Unparser::Buffer do
   end
 
   describe '#write_encoding' do
+    subject(:write_encoding) { object.write_encoding(Encoding::ASCII) }
+
     let(:object) { described_class.new }
 
-    subject { object.write_encoding(Encoding::ASCII) }
-
-    it 'unindents two chars' do
-      subject
+    it 'writes a magic comment' do
+      write_encoding
       expect(object.content).to eql("# -*- encoding: US-ASCII -*-\n")
     end
 
@@ -295,69 +297,61 @@ RSpec.describe Unparser::Buffer do
   end
 
   describe '#nl_flush_heredocs' do
+    subject(:flush) { object.nl_flush_heredocs }
+
     let(:object) { described_class.new }
 
-    subject { object.nl_flush_heredocs }
-
-    context 'on unbuffered heredoc' do
-      context 'on fresh line' do
-        it 'does nothing' do
-          subject
-          expect(object.content).to eql('')
-        end
+    context 'without heredocs' do
+      it 'does nothing on a fresh line' do
+        flush
+        expect(object.content).to eql('')
       end
 
-      context 'outside fresh line' do
-        it 'does nothing' do
-          object.write('foo')
-          subject
-          expect(object.content).to eql('foo')
-        end
+      it 'does nothing outside of a fresh line' do
+        object.write('foo')
+        flush
+        expect(object.content).to eql('foo')
       end
     end
 
-    context 'on buffered heredocs' do
-      context 'on fresh line' do
-        it 'flushes heredoc' do
-          object.push_heredoc(s(:dstr), heredoc_body)
-          subject
-          expect(object.content).to eql('HEREDOC')
-        end
+    context 'with heredocs' do
+      it 'flushes them on a fresh line' do
+        object.push_heredoc(s(:dstr), heredoc_body)
+        flush
+        expect(object.content).to eql('HEREDOC')
       end
 
-      context 'outside fresh line' do
-        it 'flushes heredoc, with new line' do
-          object.write('foo')
-          object.push_heredoc(s(:dstr), heredoc_body)
-          subject
-          expect(object.content).to eql("foo\nHEREDOC")
-        end
+      it 'flushes them after a new line outside of a fresh line' do
+        object.write('foo')
+        object.push_heredoc(s(:dstr), heredoc_body)
+        flush
+        expect(object.content).to eql("foo\nHEREDOC")
       end
     end
   end
 
   describe '#heredoc_pending?' do
-    let(:object) { described_class.new }
-
     subject { object.heredoc_pending? }
 
+    let(:object) { described_class.new }
+
     context 'without heredocs' do
-      it { should be(false) }
+      it { is_expected.to be(false) }
     end
 
     context 'with buffered heredoc' do
       before { object.push_heredoc(s(:dstr), heredoc_body) }
 
-      it { should be(true) }
+      it { is_expected.to be(true) }
     end
 
-    context 'after heredocs were flushed' do
+    context 'when heredocs were flushed' do
       before do
         object.push_heredoc(s(:dstr), heredoc_body)
         object.nl
       end
 
-      it { should be(false) }
+      it { is_expected.to be(false) }
     end
   end
 end

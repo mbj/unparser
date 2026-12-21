@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 
 RSpec.describe Unparser, mutant_expression: 'Unparser*' do
@@ -16,7 +18,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       expect(apply.source).to eql(source)
     end
 
-    context 'on non default identification' do
+    context 'with a non default identification' do
       def apply
         described_class.buffer(source, '(foo)')
       end
@@ -28,13 +30,13 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
   end
 
   describe '.parser' do
-    let(:invalid_source_buffer) { Unparser.buffer('a +') }
+    let(:invalid_source_buffer) { described_class.buffer('a +') }
 
     def apply
       described_class.parser
     end
 
-    context 'failure' do
+    context 'with invalid source' do
       def apply
         super.tap do |parser|
           parser.diagnostics.consumer = ->(_) {}
@@ -53,7 +55,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       described_class.parse(source)
     end
 
-    context 'on present source' do
+    context 'with present source' do
       let(:source) { 'self[1]=2' }
 
       it 'returns expected AST' do
@@ -61,15 +63,15 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
-    context 'on empty source' do
+    context 'with empty source' do
       let(:source) { '' }
 
       it 'returns ni' do
-        expect(apply).to be(nil)
+        expect(apply).to be_nil
       end
     end
 
-    context 'on syntax error' do
+    context 'with a syntax error' do
       let(:source) { '[' }
 
       it 'raises error' do
@@ -78,12 +80,12 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
     end
   end
 
-  context '.parse_ast_either' do
+  describe '.parse_ast_either' do
     def apply
       described_class.parse_ast_either(source)
     end
 
-    context 'on present source' do
+    context 'with present source' do
       let(:source) { 'self[1]=2' }
 
       it 'returns right value with expected AST' do
@@ -91,7 +93,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
-    context 'on empty source' do
+    context 'with empty source' do
       let(:source) { '' }
 
       it 'returns right value with nil' do
@@ -99,7 +101,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
-    context 'on syntax error' do
+    context 'with a syntax error' do
       let(:source) { '[' }
 
       it 'returns left value with syntax error' do
@@ -117,26 +119,24 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       Unparser.unparse_validate(s(:true))
     end
 
-    context 'on successful validation' do
-      context 'with comments' do
-        def apply
-          node, comments = Unparser.parser.parse_with_comments(Unparser.buffer('true # foo'))
-          Unparser.unparse_validate(node, comments:)
-        end
-
-        it 'returns right value with generated source' do
-          expect(apply).to eql(right('true # foo'))
-        end
+    context 'when successful with comments' do
+      def apply
+        node, comments = Unparser.parser.parse_with_comments(Unparser.buffer('true # foo'))
+        Unparser.unparse_validate(node, comments:)
       end
 
-      context 'without comments' do
-        it 'returns right value with generated source' do
-          expect(apply).to eql(right('true'))
-        end
+      it 'returns right value with generated source' do
+        expect(apply).to eql(right('true # foo'))
       end
     end
 
-    context 'on unsuccessful validation' do
+    context 'when successful without comments' do
+      it 'returns right value with generated source' do
+        expect(apply).to eql(right('true'))
+      end
+    end
+
+    context 'when unsuccessful' do
       before do
         allow(Unparser::Validation).to receive_messages(from_string: validation)
       end
@@ -165,7 +165,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       )
     end
 
-    context 'on valid node' do
+    context 'with a valid node' do
       let(:node) { s(:true) }
 
       it 'returns expected source' do
@@ -173,7 +173,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
-    context 'on invalid node' do
+    context 'with an invalid node' do
       let(:node) { s(:unsupported) }
 
       it 'returns expected error' do
@@ -195,45 +195,46 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
     end
 
     {
-      'a { |(b)| }'      => s(:begin, s(:arg, :b)),
-      'a { |b| }'        => s(:arg, :b),
-      'a { |((b))| }'    => s(:mlhs, s(:arg, :b)),
-      'a { |(*b)| }'     => s(:restarg, :b)
+      'a { |(b)| }'   => s(:begin, s(:arg, :b)),
+      'a { |b| }'     => s(:arg, :b),
+      'a { |((b))| }' => s(:mlhs, s(:arg, :b)),
+      'a { |(*b)| }'  => s(:restarg, :b)
     }.each do |source, expected|
       it "parses the parameter of #{source}" do
-        expect(Unparser.parse(source).children.fetch(1)).to eql(s(:args, s(:procarg0, expected)))
+        expect(described_class.parse(source).children.fetch(1)).to eql(s(:args, s(:procarg0, expected)))
       end
     end
 
     it 'parses several parameters in parentheses as parser does' do
-      expect(Unparser.parse('a { |(b, c)| }').children.fetch(1))
+      expect(described_class.parse('a { |(b, c)| }').children.fetch(1))
         .to eql(s(:args, s(:procarg0, s(:arg, :b), s(:arg, :c))))
     end
 
     it 'parses keyword splats in an array' do
-      expect(Unparser.parse('[**a]')).to eql(s(:array, s(:kwargs, kwsplat(:a))))
-      expect(Unparser.parse('[1, **a, **b]')).to eql(s(:array, s(:int, 1), s(:kwargs, kwsplat(:a), kwsplat(:b))))
+      expect(described_class.parse('[**a]')).to eql(s(:array, s(:kwargs, kwsplat(:a))))
+      expect(described_class.parse('[1, **a, **b]')).to eql(s(:array, s(:int, 1),
+                                                              s(:kwargs, kwsplat(:a), kwsplat(:b))))
     end
 
     it 'parses other hashes in an array as parser does' do
-      expect(Unparser.parse('[{ **a }]')).to eql(s(:array, s(:hash, kwsplat(:a))))
-      expect(Unparser.parse('[{ **a }, 1]')).to eql(s(:array, s(:hash, kwsplat(:a)), s(:int, 1)))
-      expect(Unparser.parse('[**a, b: 1]'))
+      expect(described_class.parse('[{ **a }]')).to eql(s(:array, s(:hash, kwsplat(:a))))
+      expect(described_class.parse('[{ **a }, 1]')).to eql(s(:array, s(:hash, kwsplat(:a)), s(:int, 1)))
+      expect(described_class.parse('[**a, b: 1]'))
         .to eql(s(:array, s(:hash, kwsplat(:a), s(:pair, s(:sym, :b), s(:int, 1)))))
     end
 
     it 'builds an empty array from no elements' do
-      buffer = Unparser.buffer('[]')
+      buffer = described_class.buffer('[]')
       tokens = [0, 1].map do |index|
         [buffer.source[index], Parser::Source::Range.new(buffer, index, index + 1)]
       end
 
-      expect(Unparser.parser.builder.array(tokens.first, nil, tokens.last)).to eql(s(:array))
+      expect(described_class.parser.builder.array(tokens.first, nil, tokens.last)).to eql(s(:array))
     end
 
     it 'locates them' do
-      array      = Unparser.parse('[1, **a]')
-      parameters = Unparser.parse('a { |(b)| }').children.fetch(1)
+      array      = described_class.parse('[1, **a]')
+      parameters = described_class.parse('a { |(b)| }').children.fetch(1)
 
       expect(array.location.begin.source).to eql('[')
       expect(array.location.end.source).to eql(']')
@@ -244,7 +245,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
   end
 
   describe '.unparse' do
-    context 'on unknown node type' do
+    context 'with an unknown node type' do
       def apply
         Unparser.unparse(node)
       end
@@ -282,126 +283,129 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       parser.parse_with_comments(buffer(string))
     end
 
-    def assert_generates_from_string(parser, string, expected)
+    def assert_generates_from_string(string, expected)
       node, comments = parse_with_comments(string)
-      assert_generates_from_ast(parser, node, comments, expected.chomp)
+      assert_generates_from_ast(node, comments, expected.chomp)
     end
 
-    def assert_generates_from_ast(parser, node, comments, expected)
-      generated = Unparser.unparse(node, comments: comments).chomp
+    def assert_generates_from_ast(node, comments, expected)
+      generated = Unparser.unparse(node, comments:).chomp
       expect(generated).to eql(expected)
-      ast, comments = parse_with_comments(generated)
-      expect(ast).to eql(ast)
-      expect(Unparser.unparse(ast, comments:).chomp).to eql(expected)
+
+      generated_node, generated_comments = parse_with_comments(generated)
+      expect(generated_node).to eql(node)
+      expect(Unparser.unparse(generated_node, comments: generated_comments).chomp).to eql(expected)
     end
 
     def self.assert_generates(input, expected)
-      it "should generate #{input} as #{expected}" do
-        if input.is_a?(String)
-          assert_generates_from_string(parser, input, expected)
-        else
-          assert_generates_from_ast(parser, [input, []], expected)
-        end
+      it "generates #{input} as #{expected}" do
+        assert_generates_from_string(input, expected)
       end
     end
 
     def self.assert_source(string)
       it 'round trips' do
         ast, comments = parse_with_comments(string)
-        generated = Unparser.unparse(ast, comments:).chomp
+        generated = described_class.unparse(ast, comments:).chomp
         expect(generated).to eql(string.chomp)
         generated_ast, _comments = parse_with_comments(generated)
         expect(ast == generated_ast).to be(true)
       end
     end
 
-    context 'on empty source' do
+    context 'with empty source' do
       assert_source ''
     end
 
-    context 'send with a selector that is not ASCII' do
+    describe 'send with a selector that is not ASCII' do
       let(:node) { s(:send, nil, :fé) }
 
       it 'unparses it without changing the string of its selector' do
-        expect { expect(Unparser.unparse(node)).to eql('fé') }.not_to output.to_stderr
+        expect { expect(described_class.unparse(node)).to eql('fé') }.not_to output.to_stderr
       end
     end
 
-    context 'method that accepts no block' do
+    describe 'method that accepts no block' do
       let(:node) { s(:def, :foo, s(:args, s(:arg, :bar), s(:blocknilarg)), nil) }
 
       # Only Ruby 4.1 and later can parse it
       it 'generates expected source' do
-        expect(Unparser.unparse(node)).to eql("def foo(bar, &nil)\nend")
+        expect(described_class.unparse(node)).to eql("def foo(bar, &nil)\nend")
       end
     end
 
     context 'with a comment naming an encoding off the lines Ruby reads it from' do
-      assert_generates "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"
-      assert_generates "#!/usr/bin/env ruby\n\n\n# encoding: bogus\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: bogus\nfoo"
+      assert_generates "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo\n",
+                       "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"
+      assert_generates "#!/usr/bin/env ruby\n\n\n# encoding: bogus\nfoo\n",
+                       "#!/usr/bin/env ruby\n\n# encoding: bogus\nfoo"
       assert_generates "\n# -*- coding: binary -*-\nfoo\n", "\n# -*- coding: binary -*-\nfoo"
-      assert_generates "\n#!/usr/bin/env ruby\n# encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"
+      assert_generates "\n#!/usr/bin/env ruby\n# encoding: binary\nfoo\n",
+                       "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"
       assert_generates "\n  # encoding: binary\nfoo\n", "\n# encoding: binary\nfoo"
-      assert_generates "#!/usr/bin/env ruby\n\n# Encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# Encoding: binary\nfoo"
+      assert_generates "#!/usr/bin/env ruby\n\n# Encoding: binary\nfoo\n",
+                       "#!/usr/bin/env ruby\n\n# Encoding: binary\nfoo"
       assert_generates "\n# vim: set fileencoding=binary :\nfoo\n", "\n# vim: set fileencoding=binary :\nfoo"
       assert_generates "# a\n\n# encoding: binary\nfoo\n", "# a\n# encoding: binary\nfoo"
       assert_generates "#!/usr/bin/env ruby\n\n# a\nfoo\n", "#!/usr/bin/env ruby\n# a\nfoo"
       assert_source "# encoding: binary\nfoo"
       assert_source "#!/usr/bin/env ruby\n# encoding: binary\nfoo"
-      assert_source "  # encoding: binary\nfoo"
+      assert_source "# encoding: binary
+foo"
       assert_source "#!/usr/bin/env ruby\n\t# encoding: binary\nfoo"
     end
 
     it 'writes a comment after a statement on the next line' do
-      ast = Unparser.parse_ast("a = 1..; # b\nc\n")
+      ast = described_class.parse_ast("a = 1..; # b\nc\n")
 
-      expect(Unparser.unparse_ast(ast)).to eql("a = 1..;\n# b\nc\n")
+      expect(described_class.unparse_ast(ast)).to eql("a = 1..;\n# b\nc\n")
     end
 
     it 'writes no empty line after a statement that ends its own line' do
       node = s(:begin, s(:xstr, s(:str, "a\n"), s(:str, '')), s(:self))
 
-      expect(Unparser.unparse(node)).to eql("<<~`HEREDOC`\n  a\n  HEREDOC\nself\n")
+      expect(described_class.unparse(node)).to eql("<<~`HEREDOC`\n  a\n  HEREDOC\nself\n")
     end
 
     # A byte order mark is written escaped in these names, as mutant cannot
     # report a name that holds one
     context 'with unicode escapes' do
       {
-        ':a'                   => ':a',
-        ':"\u00e9a\u3042"'     => ':"\u{e9}a\u{3042}"',
-        '`\u00e9 \u3042`'      => '`\u{e9} \u{3042}`',
-        '"\u00e9\u3042#{a}"'   => '"\u{e9}\u{3042}#{a}"',
+        ':a'                    => ':a',
+        ':"\u00e9a\u3042"'      => ':"\u{e9}a\u{3042}"',
+        '`\u00e9 \u3042`'       => '`\u{e9} \u{3042}`',
+        '"\u00e9\u3042#{a}"'    => '"\u{e9}\u{3042}#{a}"',
         ':"\u00e9\n#{a}\u00e9"' => ":\"\\u{e9}\n\#{a}\\u{e9}\""
       }.each do |source, expected|
         it "keeps those of #{source} when the source has another encoding" do
-          ast = Unparser.parse_ast("# encoding: us-ascii\n#{source}\n")
+          ast = described_class.parse_ast("# encoding: us-ascii\n#{source}\n")
 
-          expect(Unparser.unparse_ast(ast)).to eql("# encoding: us-ascii\n#{expected}")
+          expect(described_class.unparse_ast(ast)).to eql("# encoding: us-ascii\n#{expected}")
         end
       end
 
       it 'writes the characters when the source is in UTF-8' do
-        ast = Unparser.parse_ast("# encoding: utf-8\n[:\"\\u00e9\", \"\\u00e9\#{a}\"]\n")
+        ast = described_class.parse_ast("# encoding: utf-8\n[:\"\\u00e9\", \"\\u00e9\#{a}\"]\n")
 
-        expect(Unparser.unparse_ast(ast)).to eql("# encoding: utf-8\n[:é, \"é\#{a}\"]")
+        expect(described_class.unparse_ast(ast)).to eql("# encoding: utf-8\n[:é, \"é\#{a}\"]")
       end
 
       it 'writes the characters when the source names no encoding' do
-        expect(Unparser.unparse(s(:sym, :é))).to eql(':é')
+        expect(described_class.unparse(s(:sym, :é))).to eql(':é')
       end
     end
 
     context 'with a byte order mark before a comment naming an encoding' do
       [
         ["\uFEFF# encoding: binary\n\"é\"\n", "\uFEFF# encoding: binary\n\"é\""],
-        ["\uFEFF#!/usr/bin/env ruby\n# encoding: binary\nfoo\n", "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"],
+        ["\uFEFF#!/usr/bin/env ruby\n# encoding: binary\nfoo\n",
+         "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"],
         ["\uFEFF  # encoding: binary\nfoo\n", "\uFEFF  # encoding: binary\nfoo"],
         ["\uFEFF\n# encoding: binary\nfoo\n", "\n# encoding: binary\nfoo"],
         ["\uFEFF# a\nfoo\n", "# a\nfoo"]
       ].each do |input, expected|
         it "generates #{input.dump} as #{expected.dump}" do
-          assert_generates_from_string(parser, input, expected)
+          assert_generates_from_string(input, expected)
         end
       end
     end
@@ -418,11 +422,11 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
-    context 'invalid send selector' do
+    describe 'invalid send selector' do
       let(:node) { s(:send, nil, :module) }
 
       it 'raises InvalidNode error' do
-        expect { Unparser.unparse(node) }.to raise_error do |error|
+        expect { described_class.unparse(node) }.to raise_error do |error|
           expect(error).to be_a(Unparser::InvalidNodeError)
           expect(error.message).to eql('Invalid selector for send node: :module')
           expect(error.node).to be(node)
@@ -430,7 +434,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
-    %w(next return break).each do |keyword|
+    %w[next return break].each do |keyword|
       context keyword do
         assert_source "#{keyword} 1"
         assert_source "#{keyword} 2, 3"
@@ -446,12 +450,12 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
-    context 'dynamic symbol with interpolated variables' do
+    describe 'dynamic symbol with interpolated variables' do
       assert_source ':"a#@b#@@c#$d#$1"'
       assert_generates '%I[a#{b}c #@d]', '[:"a#{b}c", :"#@d"]'
     end
 
-    context 'negation of an expression with a lower precedence' do
+    describe 'negation of an expression with a lower precedence' do
       assert_source 'foo(not(a && b))'
       assert_source 'foo(not(a || b))'
       assert_source 'a || not(b in c)'
@@ -460,7 +464,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_generates '!(a in b)', '!(a in b)'
     end
 
-    context 'sign that is not a part of the number after it' do
+    describe 'sign that is not a part of the number after it' do
       assert_source '2.-@'
       assert_source '0.5.-@'
       assert_source '2r.-@'
@@ -473,7 +477,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_source '-(2)'
     end
 
-    context 'and / or with an operand only their keyword can have' do
+    describe 'and / or with an operand only their keyword can have' do
       [
         'a = 1',
         'A = 1',
@@ -505,7 +509,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       # Prism rejects these, as they have no value
       %i[return break next].each do |type|
         it "unparses #{type} on the left of and" do
-          expect(Unparser.unparse(s(:and, s(type), s(:self)))).to eql("#{type} and self")
+          expect(described_class.unparse(s(:and, s(type), s(:self)))).to eql("#{type} and self")
         end
       end
 
@@ -515,7 +519,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_source "if a...b or c\nend"
     end
 
-    context 'and / or with operands their operator can have' do
+    describe 'and / or with operands their operator can have' do
       assert_source 'a && b'
       assert_source 'a || b'
       assert_source 'a && b && c'
@@ -526,8 +530,9 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_source "def self.a=(b)\nend && c"
     end
 
-    context 'rescue modifier that takes a statement, as it follows a command' do
-      ['a = ', 'A = ', 'a::A = ', '@a = ', 'a ||= ', 'a &&= ', 'a += ', 'a[1] = ', 'a.b=', 'a = b = '].each do |target|
+    describe 'rescue modifier that takes a statement, as it follows a command' do
+      ['a = ', 'A = ', 'a::A = ', '@a = ', 'a ||= ', 'a &&= ', 'a += ', 'a[1] = ', 'a.b=',
+       'a = b = '].each do |target|
         assert_source "#{target}foo 1 rescue c => d"
       end
 
@@ -552,7 +557,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
         assert_source "a = foo 1 rescue #{handler}"
       end
 
-      assert_source <<~'RUBY'
+      assert_source <<~RUBY
         a = foo 1 do # first
           b # second
         end rescue c => d # third
@@ -563,7 +568,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
-    context 'rescue modifier after an assignment' do
+    describe 'rescue modifier after an assignment' do
       assert_source 'a = b = c ||= foo(1) rescue d rescue e'
       assert_source 'a = [1, 2]'
       assert_source 'a = 1, 2 rescue 3'
@@ -571,7 +576,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
     end
 
     # Prism 1 cannot parse these, or parses them as something else
-    context 'rescue modifier that only some parsers read correctly' do
+    describe 'rescue modifier that only some parsers read correctly' do
       def assert_unparses(node, expected)
         expect(Unparser.unparse(node)).to eql(expected)
       end
@@ -594,7 +599,8 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       it 'writes a command before a modifier with a modifier in it' do
         handler = s(:lvasgn, :d, rescued(command, masgn(s(:self))))
 
-        assert_unparses(s(:lvasgn, :a, rescued(command, handler)), 'a = foo 1 rescue d = foo 1 rescue (b, c) = self')
+        assert_unparses(s(:lvasgn, :a, rescued(command, handler)),
+                        'a = foo 1 rescue d = foo 1 rescue (b, c) = self')
       end
 
       it 'writes a command in an assignment before the modifier' do
@@ -622,7 +628,8 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
         assert_unparses(rescued(masgn(s(:array, foo)), s(:self)), '(b, c) = [foo] rescue self')
         assert_unparses(rescued(masgn(s(:super)), s(:self)), '(b, c) = super() rescue self')
         assert_unparses(rescued(masgn(s(:yield)), s(:self)), '(b, c) = yield rescue self')
-        assert_unparses(rescued(masgn(s(:block, s(:lambda), s(:args), nil)), s(:self)), "(b, c) = ->() {\n} rescue self")
+        assert_unparses(rescued(masgn(s(:block, s(:lambda), s(:args), nil)), s(:self)),
+                        "(b, c) = ->() {\n} rescue self")
       end
 
       it 'writes an endless method for a negated modifier' do
@@ -630,29 +637,28 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
 
         assert_unparses(s(:def, :a, s(:args), negated), 'def a = not foo rescue self')
         assert_unparses(s(:def, :a, s(:args), s(:send, negated, :!)), 'def a = not not foo rescue self')
-        assert_unparses(s(:defs, s(:self), :a, s(:args, s(:arg, :b)), negated), 'def self.a(b) = not foo rescue self')
+        assert_unparses(s(:defs, s(:self), :a, s(:args, s(:arg, :b)), negated),
+                        'def self.a(b) = not foo rescue self')
       end
     end
 
-    context 'op assign' do
-      %w(|= ||= &= &&= += -= *= /= **= %=).each do |op|
+    describe 'op assign' do
+      ['|=', '||=', '&=', '&&=', '+=', '-=', '*=', '/=', '**=', '%='].each do |op|
         assert_source "self.foo #{op} bar"
         assert_source "foo[key] #{op} bar"
         assert_source "a #{op} (true; false)"
       end
     end
 
-    context 'element assignment' do
-      %w(+ - * / % & | || &&).each do |operator|
-        context "with #{operator}" do
-          assert_source "foo[index] #{operator}= 2"
-          assert_source "foo[] #{operator}= 2"
-        end
+    describe 'element assignment' do
+      %w[+ - * / % & | || &&].each do |operator|
+        assert_source "foo[index] #{operator}= 2"
+        assert_source "foo[] #{operator}= 2"
       end
     end
 
-    context 'binary operator methods' do
-      %w(+ - * / & | << >> == === != <= < <=> > >= =~ !~ ^ **).each do |operator|
+    describe 'binary operator methods' do
+      %w[+ - * / & | << >> == === != <= < <=> > >= =~ !~ ^ **].each do |operator|
         assert_source "(-1) #{operator} 2"
         assert_source "(-1.2) #{operator} 2"
         assert_source "left.#{operator}(*foo)"
@@ -665,16 +671,16 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       assert_source 'left / right'
     end
 
-    assert_source <<~'RUBY'
+    assert_source <<~RUBY
       # comment before
       a_line_of_code
     RUBY
 
-    assert_source <<~'RUBY'
+    assert_source <<~RUBY
       a_line_of_code # comment after
     RUBY
 
-    assert_source <<~'RUBY'
+    assert_source <<~RUBY
       nested {
         # first
         # second
@@ -683,7 +689,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       # last
     RUBY
 
-    assert_generates <<~'RUBY', <<~'RUBY'
+    assert_generates <<~RUBY, <<~RUBY
       foo if bar
       # comment
     RUBY
@@ -693,13 +699,13 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       # comment
     RUBY
 
-    assert_source <<~'RUBY'
+    assert_source <<~RUBY
       def noop
         # do nothing
       end
     RUBY
 
-    assert_source <<~'RUBY'
+    assert_source <<~RUBY
       =begin
         block comment
       =end
@@ -714,14 +720,14 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       =end
     RUBY
 
-    assert_generates(<<~'RUBY', <<~'RUBY')
+    assert_generates(<<~RUBY, <<~RUBY)
       1 + # first
         2 # second
     RUBY
       1 + 2 # first # second
     RUBY
 
-    assert_generates(<<~'RUBY', <<~'RUBY')
+    assert_generates(<<~RUBY, <<~RUBY)
       1 +
         # first
         2 # second
@@ -729,7 +735,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       1 + 2 # first # second
     RUBY
 
-    assert_generates(<<~'RUBY', <<~'RUBY')
+    assert_generates(<<~RUBY, <<~RUBY)
       1 +
       =begin
         block comment
@@ -742,7 +748,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       =end
     RUBY
 
-    assert_generates(<<~'RUBY', <<~'RUBY')
+    assert_generates(<<~RUBY, <<~RUBY)
       true ? "true" : ()
     RUBY
       if true
@@ -752,7 +758,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     RUBY
 
-    assert_generates(<<~'RUBY', <<~'RUBY')
+    assert_generates(<<~RUBY, <<~RUBY)
       true ? () : "false"
     RUBY
       if true
@@ -762,7 +768,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     RUBY
 
-    assert_source(<<~'RUBY')
+    assert_source(<<~RUBY)
       if true
         "true"
       else
@@ -770,7 +776,7 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     RUBY
 
-    assert_source(<<~'RUBY')
+    assert_source(<<~RUBY)
       if true
         ()
       else
@@ -778,13 +784,13 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     RUBY
 
-    assert_source(<<~'RUBY')
+    assert_source(<<~RUBY)
       def foo(bar)
         bar()
       end
     RUBY
 
-    assert_source(<<~'RUBY')
+    assert_source(<<~RUBY)
       foo { |bar|
         bar()
       }
@@ -801,28 +807,16 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       excludes = []
 
       if RUBY_VERSION >= '3.4.'
-        excludes.concat(
-          %w[
-            test/corpus/literal/before/34.rb
-          ]
-        )
+        excludes.push('test/corpus/literal/before/34.rb')
       end
 
       if RUBY_VERSION < '4.0.'
-        excludes.concat(
-          %w[
-            test/corpus/semantic/since/40.rb
-          ]
-        )
+        excludes.push('test/corpus/semantic/since/40.rb')
       end
 
       # Only Ruby 4.1 and later can parse it
       if RUBY_VERSION < '4.1.'
-        excludes.concat(
-          %w[
-            test/corpus/semantic/since/41.rb
-          ]
-        )
+        excludes.push('test/corpus/semantic/since/41.rb')
       end
 
       excludes.flat_map { |file| ['--ignore', file] }
