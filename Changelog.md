@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Require version 3.3.7.2 or later of the parser gem, which Prism's translation layer needs on Ruby 3.4 and later
 - Remove the emitter of `in_match` nodes. The parser gem only builds them for the one-line `expr in pattern` of Ruby 2.7, which Ruby 3.0 and later parse to a `match_pattern_p` node
 - Update the vendored Memoizable to 0.5.1. Memoizing a method allocates one object less each time, which is up to 7% fewer allocations for an unparse ([#493](https://github.com/mbj/unparser/pull/493))
+- Unparse faster with fewer allocations. Building the local variable scope once per unparse, not once for each `def`, `class`, and `module` around a node, takes about 20% off the time and 24% off the allocations ([#541](https://github.com/mbj/unparser/pull/541)). Keeping whether each selector parses as a constant takes off about 16% more ([#543](https://github.com/mbj/unparser/pull/543))
 
 ### Fixed
 
@@ -53,6 +54,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Round trip more strings that span several lines and have a backslash, a literal `#{`, or a carriage return, which raised `UnsupportedNodeError` ([#495](https://github.com/mbj/unparser/issues/495))
 - Round trip long heredocs inside of an interpolation, as in `"#{<<~A}"`, which raised `UnsupportedNodeError` ([#520](https://github.com/mbj/unparser/issues/520))
 - `bin/unparser --literal` with a string given by `--evaluate`, which raised `NameError` ([#548](https://github.com/mbj/unparser/issues/548))
+- Keep a comment that names an encoding off the first line, or the second after a shebang, where it was not on that line in the source. Ruby then read the output in that encoding, and with an encoding it doesn't know, the output did not parse ([#477](https://github.com/mbj/unparser/issues/477))
+- Don't write a string with a newline in it after a heredoc on the same line. In `foo(<<-A, <<-B)`, the second heredoc could unparse as such a string, and the body of the first then started inside of it ([#467](https://github.com/mbj/unparser/pull/467))
+- Don't change the string of a selector, which warned that the string returned by `Symbol#to_s` will be frozen, on Ruby 3.4 and later with deprecation warnings on. For a selector that isn't ASCII, the warning quoted it in bytes that `JSON` could not write ([#478](https://github.com/mbj/unparser/pull/478))
 
 ## [0.9.0] - 2026-03-19
 
