@@ -42,6 +42,7 @@ a(g = 1) { "#{g}" }
 # Issue #555: Anonymous parameters passed along in an interpolation
 "#{class A; end}"
 "#{it}"
+"#{a { _1 }}"
 def a(...)
   "#{b(...)}"
 end
