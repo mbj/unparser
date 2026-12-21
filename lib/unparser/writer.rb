@@ -76,11 +76,7 @@ module Unparser
 
     def parser_declaring(local_variables)
       parser = Unparser.parser
-
-      local_variables.each do |local_variable|
-        parser.declare_local_variable(local_variable) unless FORWARDED.include?(local_variable)
-      end
-
+      local_variables.each { |local_variable| parser.declare_local_variable(local_variable) }
       parser
     end
 
