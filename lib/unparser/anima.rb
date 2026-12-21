@@ -17,6 +17,8 @@ module Unparser
     # rubocop:disable-next Lint/MissingSuper
     def initialize(*names)
       @attributes = names.uniq.map(&Attribute.public_method(:new)).freeze
+
+      define_instance_methods(names.uniq)
     end
 
     # Return new anima with attributes added
@@ -86,7 +88,7 @@ module Unparser
       #
       # rubocop:disable-next Lint/MissingSuper
       def initialize(attributes)
-        self.class.anima.initialize_instance(self, attributes)
+        anima_initialize(attributes)
       end
 
       # Return a hash representation of an anima infected object
@@ -98,7 +100,7 @@ module Unparser
       #
       # @api public
       def to_h
-        self.class.anima.attributes_hash(self)
+        anima_to_h
       end
 
       # Return updated instance
@@ -124,6 +126,41 @@ module Unparser
     end # InstanceMethods
 
     private
+
+    # Define the methods that #initialize and #to_h call for the attributes
+    #
+    # They name each attribute, rather than go through them for each
+    # instance, as every emitter and writer is an anima object. Given
+    # other attributes than these, the initializer raises as
+    # #initialize_instance does, and the hash reads each attribute with
+    # its reader, as #attributes_hash does.
+    #
+    # They are private methods of this module, not #initialize and #to_h
+    # themselves, so an #initialize that a class defines still comes
+    # before them when a subclass includes another anima.
+    #
+    # @param [Array<Symbol>] names
+    #
+    # @return [undefined]
+    #
+    # mutant:disable
+    def define_instance_methods(names)
+      known = ["attributes.size.equal?(#{names.size})", *names.map { |name| "attributes.key?(:#{name})" }]
+
+      module_eval(<<~RUBY, __FILE__, __LINE__ + 1)
+        private def anima_initialize(attributes)
+          if #{known.join(' && ')} # if attributes.size.equal?(2) && attributes.key?(:foo) && attributes.key?(:bar)
+            #{names.map { |name| "@#{name} = attributes[:#{name}]" }.join("\n")} # @foo = attributes[:foo]; @bar = attributes[:bar]
+          else
+            self.class.anima.initialize_instance(self, attributes)
+          end
+        end
+
+        private def anima_to_h
+          { #{names.map { |name| "#{name}: #{name}" }.join(', ')} } # { foo: foo, bar: bar }
+        end
+      RUBY
+    end
 
     # Infect the instance with anima
     #

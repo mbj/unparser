@@ -94,6 +94,82 @@ RSpec.describe Unparser::Anima do
     end
   end
 
+  describe 'the initializer and #to_h it defines' do
+    let(:object) { described_class.new(:foo, :bar, :foo) }
+
+    let(:target) do
+      object = self.object
+      Class.new do
+        include object
+
+        def bar
+          [:read, @bar]
+        end
+      end
+    end
+
+    it 'sets each attribute' do
+      instance = target.new(foo: 1, bar: 2)
+
+      expect(instance.instance_variable_get(:@foo)).to be(1)
+      expect(instance.instance_variable_get(:@bar)).to be(2)
+    end
+
+    it 'raises for a missing attribute' do
+      expect { target.new(foo: 1) }.to raise_error(
+        Unparser::Anima::Error,
+        Unparser::Anima::Error.new(target, [:bar], []).message
+      )
+    end
+
+    it 'raises for an unknown attribute in place of a known one' do
+      expect { target.new(foo: 1, baz: 2) }.to raise_error(
+        Unparser::Anima::Error,
+        Unparser::Anima::Error.new(target, [:bar], [:baz]).message
+      )
+    end
+
+    it 'raises for an extra attribute' do
+      expect { target.new(foo: 1, bar: 2, baz: 3) }.to raise_error(
+        Unparser::Anima::Error,
+        Unparser::Anima::Error.new(target, [], [:baz]).message
+      )
+    end
+
+    it 'reads each attribute with its reader into #to_h' do
+      expect(target.new(foo: 1, bar: 2).to_h).to eql(foo: 1, bar: [:read, 2])
+    end
+
+    it 'keeps the initializer of a class when its subclass includes another anima' do
+      base = Class.new do
+        include Unparser::Anima.new(:foo)
+
+        attr_reader :initialized
+
+        def initialize(attributes)
+          super
+          @initialized = true
+        end
+      end
+
+      subclass = Class.new(base) do
+        include anima.add(:bar)
+      end
+
+      instance = subclass.new(foo: 1, bar: 2)
+
+      expect([instance.initialized, instance.to_h]).to eql([true, { foo: 1, bar: 2 }])
+    end
+
+    context 'without attributes' do
+      let(:object) { described_class.new }
+
+      it 'takes an empty hash' do
+        expect(target.new({}).to_h).to eql({})
+      end
+    end
+  end
+
   describe '#initialize_instance' do
     let(:object) { Unparser::Anima.new(:foo, :bar) }
     let(:target) { Object.new }
