@@ -204,20 +204,16 @@ module Unparser
       end
 
       def initialize(arguments)
-        @projects = []
+        @projects = option_parser.parse!(arguments).map { |name| project(name) }
+      end
 
-        options = OptionParser.new do |builder|
+      def option_parser
+        OptionParser.new do |builder|
           builder.on('--list', 'List registered projects') do
-            Project::ALL.each do |project|
-              puts(project.name)
-            end
+            Project::ALL.each { |project| puts(project.name) }
 
             Kernel.exit
           end
-        end
-
-        options.parse!(arguments).each do |name|
-          @projects << project(name)
         end
       end
 

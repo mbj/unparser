@@ -133,17 +133,19 @@ module Unparser
 
     def emit_body(node, indent: true)
       with_indent(indent: indent) do
-        if n_begin?(node)
-          if node.children.empty?
-            buffer.record_node(node) { write('()') }
-          elsif node.children.one?
-            visit_deep(node)
-          else
-            buffer.record_node(node) { emit_body_inner(node) }
-          end
+        if n_begin?(node) && !node.children.one?
+          buffer.record_node(node) { emit_begin_body(node) }
         else
           visit_deep(node)
         end
+      end
+    end
+
+    def emit_begin_body(node)
+      if node.children.empty?
+        write('()')
+      else
+        emit_body_inner(node)
       end
     end
 

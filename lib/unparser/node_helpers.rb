@@ -84,14 +84,10 @@ module Unparser
     # Test if the node is written as a statement, which is no valid argument
     def statement?(node)
       case node.type
-      when :masgn, :match_pattern, :match_pattern_p
-        true
-      when :return, :break, :next
-        node.children.any?
-      when :and, :or
-        keyword_operator?(node)
-      when :rescue
-        statement?(node.children.fetch(1).children.last)
+      when :masgn, :match_pattern, :match_pattern_p then true
+      when :return, :break, :next                  then node.children.any?
+      when :and, :or                               then keyword_operator?(node)
+      when :rescue                                 then statement?(node.children.fetch(1).children.last)
       else
         n_assignment?(node) && statement?(node.children.last)
       end

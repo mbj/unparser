@@ -102,18 +102,9 @@ module Unparser
       # mutant:disable
       def render_with_delimiter(token_close:, token_open:, writer:)
         buffer = Buffer.new
-
-        writer = writer.new(
-          buffer:,
-          comments:,
-          explicit_encoding:,
-          local_variable_scope:,
-          node:,
-          token_close:,
-          token_open:
-        )
-
-        writer.dispatch
+        writer.new(
+          buffer:, comments:, explicit_encoding:, local_variable_scope:, node:, token_close:, token_open:
+        ).dispatch
         buffer.nl_flush_heredocs
         buffer.content
       end

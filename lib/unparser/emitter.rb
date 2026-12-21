@@ -61,13 +61,7 @@ module Unparser
         fail UnknownNodeError, "Unknown node type: #{type.inspect}"
       end
 
-      klass.new(
-        buffer:,
-        comments:,
-        explicit_encoding:,
-        local_variable_scope:,
-        node:
-      )
+      klass.new(buffer:, comments:, explicit_encoding:, local_variable_scope:, node:)
     end
 
     # Dispatch node write as statement
