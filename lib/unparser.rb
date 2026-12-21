@@ -425,6 +425,12 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   # @param [String] source
   #
   # @return [Parser::Source::Buffer]
+  #
+  # Only source that starts with a comment can name an encoding, so the
+  # check skips the work for any other, as most that the writers parse
+  # is. Without it the buffer is the same.
+  #
+  # mutant:disable
   def self.buffer(source, identification = '(string)')
     Parser::Source::Buffer.new(identification, source: source.start_with?('#') ? reencode(source) : source)
   end
@@ -454,7 +460,7 @@ module Unparser # rubocop:disable Metrics/ModuleLength
 
     Encoding.find(match.captures.compact.first)
   rescue ArgumentError => e
-    raise Parser::UnknownEncodingInMagicComment, e.message
+    raise Parser::UnknownEncodingInMagicComment, e
   end
   private_class_method :recognize_comment_encoding
 

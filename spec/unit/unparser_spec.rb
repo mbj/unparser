@@ -95,6 +95,8 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       "a\n# vim: fileencoding=euc-jp\n"      => nil,
       "a # vim: fileencoding=euc-jp\n"       => nil,
       "#!ruby\na\n# coding: euc-jp\n"        => nil,
+      "#!ruby coding=euc-jp\n# a\n"          => nil,
+      "\xEF\xBB\xBF# coding: euc-jp\n"       => Encoding::UTF_8,
       ''                                     => nil
     }.each do |source, expected|
       context "with #{source.inspect}" do
