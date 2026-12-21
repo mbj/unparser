@@ -38,6 +38,6 @@ module Unparser
           nl
         end
       end
-    end # InPattern
-  end # Emitter
-end # Unparser
+    end
+  end
+end

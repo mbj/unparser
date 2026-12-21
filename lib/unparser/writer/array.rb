@@ -87,6 +87,6 @@ module Unparser
           Util.one(children_types.to_a)
         end
       end
-    end # Array
-  end # Writer
-end # Unparser
+    end
+  end
+end

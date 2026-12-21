@@ -16,6 +16,6 @@ module Unparser
         write(' => ')
         visit(right)
       end
-    end # MatchAs
-  end # Emitter
-end # Unparser
+    end
+  end
+end

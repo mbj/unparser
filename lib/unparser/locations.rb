@@ -289,5 +289,5 @@ module Unparser
       [node.type, children]
     end
     private_class_method :shape
-  end # Locations
-end # Unparser
+  end
+end

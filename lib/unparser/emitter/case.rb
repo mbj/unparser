@@ -38,7 +38,7 @@ module Unparser
         ws
         visit(condition)
       end
-    end # Case
+    end
 
     # Emitter for when nodes
     class When < self
@@ -58,6 +58,6 @@ module Unparser
         delimited(captures)
       end
 
-    end # When
-  end # Emitter
-end # Unparser
+    end
+  end
+end

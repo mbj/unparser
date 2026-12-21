@@ -59,7 +59,7 @@ module Unparser
         def positive_integer?
           n_int?(receiver) && selector.equal?(:+@)
         end
-      end # Unary
-    end # Send
-  end # Writer
-end # Unparser
+      end
+    end
+  end
+end

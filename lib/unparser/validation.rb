@@ -203,6 +203,6 @@ module Unparser
       def encode(string)
         string.encode('UTF-8', invalid: :replace, undef: :replace)
       end
-    end # Literal
-  end # Validation
-end # Unparser
+    end
+  end
+end

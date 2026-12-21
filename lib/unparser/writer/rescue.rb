@@ -49,6 +49,6 @@ module Unparser
       def emit_rescue_body(node)
         writer_with(Resbody, node:).emit_regular
       end
-    end # Rescue
-  end # Writer
-end # Unparser
+    end
+  end
+end

@@ -47,7 +47,7 @@ module Unparser
           write(name.to_s)
         end
 
-      end # Instance
+      end
 
       # Emitter for defines on singleton
       class Singleton < self
@@ -77,7 +77,7 @@ module Unparser
           end
         end
 
-      end # Singleton
-    end # Def
-  end # Emitter
-end # Unparser
+      end
+    end
+  end
+end

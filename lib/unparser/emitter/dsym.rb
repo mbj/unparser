@@ -37,6 +37,6 @@ module Unparser
           write(escape_unicode(string.inspect[1..-2]))
         end
       end
-    end # DSym
-  end # Emitter
-end # Unparser
+    end
+  end
+end

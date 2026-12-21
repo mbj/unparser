@@ -62,5 +62,5 @@ module Unparser
 
       parser.parse(Unparser.buffer(buffer.content))
     end
-  end # Writer
-end # Unparser
+  end
+end

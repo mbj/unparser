@@ -19,7 +19,7 @@ module Unparser
           write('&.')
         end
 
-      end # Regular
-    end # Send
-  end # Writer
-end # Unparser
+      end
+    end
+  end
+end

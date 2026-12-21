@@ -16,6 +16,6 @@ module Unparser
         write(' => ')
         visit_pattern(pattern)
       end
-    end # MatchPattern
-  end # Emitter
-end # Unparser
+    end
+  end
+end

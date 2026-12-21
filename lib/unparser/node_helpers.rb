@@ -212,5 +212,5 @@ module Unparser
         n?(type, node)
       end
     end
-  end # NodeHelpers
-end # Unparser
+  end
+end

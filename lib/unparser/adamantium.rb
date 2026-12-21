@@ -33,7 +33,7 @@ module Unparser
         @memoized_method_cache ||= Memory.new({})
       end
 
-    end # InstanceMethods
+    end
 
     # Storage for memoized methods
     class Memory
@@ -66,7 +66,7 @@ module Unparser
           end
         end
       end
-    end # Memory
+    end
 
     # Methods mixed in to adamantium classes
     module ClassMethods
@@ -80,7 +80,7 @@ module Unparser
         super.freeze
       end
 
-    end # ClassMethods
+    end
 
     # Methods mixed in to adamantium modules
     module ModuleMethods
@@ -138,7 +138,7 @@ module Unparser
         @memoized_methods ||= {}
       end
 
-    end # ModuleMethods
+    end
 
     def self.included(descendant)
       descendant.class_eval do
@@ -148,5 +148,5 @@ module Unparser
       end
     end
     private_class_method :included
-  end # Adamantium
-end # Unparser
+  end
+end

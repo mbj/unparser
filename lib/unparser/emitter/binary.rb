@@ -16,6 +16,6 @@ module Unparser
         writer_with(Writer::Binary, node:)
       end
       memoize :writer
-    end # Binary
-  end # Emitter
-end # Unparser
+    end
+  end
+end

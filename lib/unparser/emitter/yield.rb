@@ -25,7 +25,7 @@ module Unparser
         end
       end
 
-    end # Yield
+    end
 
-  end # Emitter
-end # Unparser
+  end
+end

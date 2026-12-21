@@ -46,5 +46,5 @@ module Unparser
     RED   = Color.new(31)
     GREEN = Color.new(32)
 
-  end # Color
-end # Unparser
+  end
+end

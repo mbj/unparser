@@ -15,6 +15,6 @@ module Unparser
           delimited(children, '; ') { |node| visit(node) }
         end
       end
-    end # Begin
-  end # Emitter
-end # Unparser
+    end
+  end
+end

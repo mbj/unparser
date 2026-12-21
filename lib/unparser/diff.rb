@@ -100,5 +100,5 @@ module Unparser
       end.format(line)
     end
 
-  end # Diff
-end # Unparser
+  end
+end

@@ -70,6 +70,6 @@ module Unparser
         visit(condition)
       end
 
-    end # Repetition
-  end # Emitter
-end # Unparser
+    end
+  end
+end

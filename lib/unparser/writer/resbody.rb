@@ -85,6 +85,6 @@ module Unparser
         delimited(indexes)
         write(']')
       end
-    end # Resbody
-  end # Writer
-end # Unparser
+    end
+  end
+end

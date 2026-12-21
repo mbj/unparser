@@ -21,7 +21,7 @@ module Unparser
         write(MAP.fetch(node_type), name.to_s)
       end
 
-    end # Blockarg
+    end
 
     # Optional argument emitter
     class Optarg < self
@@ -50,7 +50,7 @@ module Unparser
         visit_value(value)
       end
 
-    end # KeywordOptional
+    end
 
     # Keyword argument emitter
     class Kwarg < self
@@ -64,7 +64,7 @@ module Unparser
         write(name.to_s, ':')
       end
 
-    end # Restarg
+    end
 
     # Rest argument emitter
     class Restarg < self
@@ -78,7 +78,7 @@ module Unparser
         write('*', name.to_s)
       end
 
-    end # Restarg
+    end
 
     # Argument emitter
     class Argument < self
@@ -92,7 +92,7 @@ module Unparser
         write(name.to_s)
       end
 
-    end # Argument
+    end
 
     # Progarg emitter
     class Procarg < self
@@ -130,7 +130,7 @@ module Unparser
         visit(name) if name
       end
 
-    end # BlockPass
+    end
 
-  end # Emitter
-end # Unparser
+  end
+end

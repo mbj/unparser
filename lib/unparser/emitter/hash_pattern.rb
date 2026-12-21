@@ -69,6 +69,6 @@ module Unparser
       def write_symbol_body(symbol)
         write(symbol.inspect[1..])
       end
-    end # Pin
-  end # Emitter
-end # Unparser
+    end
+  end
+end

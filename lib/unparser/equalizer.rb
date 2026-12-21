@@ -126,5 +126,5 @@ module Unparser
       end
     end
     private_class_method :build_module
-  end # module Equalizer
-end # Unparser
+  end
+end

@@ -127,6 +127,6 @@ module Unparser
           visit(node)
         end
       end
-    end # Send
-  end # Writer
-end # Unparser
+    end
+  end
+end

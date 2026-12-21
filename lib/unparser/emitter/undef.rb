@@ -13,6 +13,6 @@ module Unparser
         delimited(children)
       end
 
-    end # Undef
-  end # Emitter
-end # Unparser
+    end
+  end
+end

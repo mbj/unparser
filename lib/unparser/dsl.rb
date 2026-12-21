@@ -33,5 +33,5 @@ module Unparser
       end
     end
 
-  end # DSL
-end # Unparser
+  end
+end

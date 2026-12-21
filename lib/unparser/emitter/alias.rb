@@ -18,6 +18,6 @@ module Unparser
         visit(source)
       end
 
-    end # Alias
-  end # Emitter
-end # Unparser
+    end
+  end
+end

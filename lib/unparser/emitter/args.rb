@@ -51,6 +51,6 @@ module Unparser
       end
       memoize :shadowargs
 
-    end # Arguments
-  end # Emitter
-end # Unparser
+    end
+  end
+end

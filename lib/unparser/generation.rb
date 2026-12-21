@@ -357,5 +357,5 @@ module Unparser
     def children
       node.children
     end
-  end # Generation
-end # Unparser
+  end
+end

@@ -154,7 +154,7 @@ module Unparser
         def escape_dynamic(string)
           string.gsub(/[\\#]|\n(?!\z)/, ESCAPES)
         end
-      end # Heredoc
+      end
 
       class Segmented
         include Writer, Adamantium
@@ -211,7 +211,7 @@ module Unparser
         def escape(string)
           string.gsub('"', '\\"')
         end
-      end # Segmented
+      end
 
       # Also escapes what reads back as something else. The newline at the
       # end stays as it is, as the parser starts another string after it.
@@ -233,7 +233,7 @@ module Unparser
         def escape(string)
           string.gsub(ESCAPED, ESCAPES)
         end
-      end # Escaped
-    end # DynamicString
-  end # Writer
-end # Unparser
+      end
+    end
+  end
+end

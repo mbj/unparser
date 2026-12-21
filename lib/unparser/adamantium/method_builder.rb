@@ -19,7 +19,7 @@ module Unparser
           super("Cannot memoize #{descendant}##{method}, its arity is #{arity}")
         end
 
-      end # InvalidArityError
+      end
 
       # Raised when a block is passed to a memoized method
       class BlockNotAllowedError < ArgumentError
@@ -34,7 +34,7 @@ module Unparser
           super("Cannot pass a block to #{descendant}##{method}, it is memoized")
         end
 
-      end # BlockNotAllowedError
+      end
 
       # Initialize an object to build a memoized method
       #
@@ -104,6 +104,6 @@ module Unparser
         end
       end
 
-    end # MethodBuilder
-  end # Adamantium
-end # Unparser
+    end
+  end
+end

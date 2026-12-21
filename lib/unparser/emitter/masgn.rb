@@ -21,6 +21,6 @@ module Unparser
         write(' = ')
         visit_value(source)
       end
-    end # MLHS
-  end # Emitter
-end # Unaprser
+    end
+  end
+end

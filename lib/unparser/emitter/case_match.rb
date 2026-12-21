@@ -38,6 +38,6 @@ module Unparser
         nl unless buffer.fresh_line?
       end
 
-    end # CaseMatch
-  end # Emitter
-end # Unparser
+    end
+  end
+end

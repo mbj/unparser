@@ -499,6 +499,6 @@ module Unparser
       def method_missing(name, ...)
         @buffer.record_node(@generator.node) { @generator.public_send(name, ...) }
       end
-    end # NodeRecorder
-  end # Buffer
-end # Unparser
+    end
+  end
+end

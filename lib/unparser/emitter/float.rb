@@ -24,6 +24,6 @@ module Unparser
         end
       end
 
-    end # Float
-  end # Emitter
-end # Unparser
+    end
+  end
+end

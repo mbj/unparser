@@ -26,6 +26,6 @@ module Unparser
         write('"')
       end
 
-    end # String
-  end # Emitter
-end # Unparser
+    end
+  end
+end

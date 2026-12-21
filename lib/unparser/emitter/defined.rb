@@ -15,6 +15,6 @@ module Unparser
         parentheses { visit(subject) }
       end
 
-    end # Defined
-  end # Emitter
-end # Unparser
+    end
+  end
+end

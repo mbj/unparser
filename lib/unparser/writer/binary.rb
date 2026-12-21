@@ -39,6 +39,6 @@ module Unparser
         write(' ', tokens.fetch(node.type), ' ')
         visit_value(right)
       end
-    end # Binary
-  end # Writer
-end # Unparser
+    end
+  end
+end

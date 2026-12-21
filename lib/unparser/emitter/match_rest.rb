@@ -23,6 +23,6 @@ module Unparser
       def emit_match_var
         visit(match_var) if match_var
       end
-    end # MatchRest
-  end # Emitter
-end # Unparser
+    end
+  end
+end

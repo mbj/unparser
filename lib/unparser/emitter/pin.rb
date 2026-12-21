@@ -14,6 +14,6 @@ module Unparser
         write('^')
         visit(target)
       end
-    end # Pin
-  end # Emitter
-end # Unparser
+    end
+  end
+end

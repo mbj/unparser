@@ -16,6 +16,6 @@ module Unparser
         write(', ') if node_type.equal?(:array_pattern_with_tail)
         write(']')
       end
-    end # Pin
-  end # Emitter
-end # Unparser
+    end
+  end
+end

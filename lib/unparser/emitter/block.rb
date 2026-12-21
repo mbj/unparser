@@ -105,6 +105,6 @@ module Unparser
         end
       end
 
-    end # Block
-  end # Emitter
-end # Unparser
+    end
+  end
+end
