@@ -51,18 +51,6 @@ module Unparser
       Parser::AST::Node.new(type, children)
     end
 
-    # Helper for building nodes
-    #
-    # @param [Symbol] type
-    #
-    # @return [Parser::AST::Node]
-    # @param [Array] children
-    #
-    # @api private
-    def n(type, children = [])
-      Parser::AST::Node.new(type, children)
-    end
-
     def n?(type, node)
       node.type.equal?(type)
     end

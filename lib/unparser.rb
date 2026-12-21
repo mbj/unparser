@@ -158,7 +158,6 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   #
   # @api public
   #
-  # mutant:disable
   # rubocop:disable-next Metrics/ParameterLists
   def self.unparse(
     node,
@@ -396,8 +395,6 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   # @param [String] source
   #
   # @return [AST]
-  #
-  # mutant:disable
   def self.parse_ast(source, static_local_variables: Set.new)
     explicit_encoding = Parser::Source::Buffer.recognize_encoding(source.dup.force_encoding(Encoding::BINARY))
     node, comments = parser.parse_with_comments(buffer(source))
@@ -415,7 +412,6 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   # @return [Parser::Base]
   #
   # @api private
-  # mutant:disable
   def self.parser
     PARSER_CLASS.new(Builder.new).tap do |parser|
       parser.diagnostics.tap do |diagnostics|
