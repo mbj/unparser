@@ -31,7 +31,6 @@ Usage
 -----
 
 ```ruby
-require 'parser/current'
 require 'unparser'
 
 ast = Unparser.parse('your(ruby(code))')
@@ -42,7 +41,6 @@ Unparser.unparse(ast) # => 'your(ruby(code))'
 To preserve the comments from the source:
 
 ```ruby
-require 'parser/current'
 require 'unparser'
 
 ast, comments = Unparser.parser.parse_with_comments(Unparser.buffer('your(ruby(code)) # with comments'))
@@ -52,7 +50,6 @@ Unparser.unparse(ast, comments: comments) # => 'your(ruby(code)) # with comments
 
 Passing in manually constructed AST:
 ```ruby
-require 'parser/current'
 require 'unparser'
 
 module YourHelper

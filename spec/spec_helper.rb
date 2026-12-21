@@ -4,8 +4,6 @@ require 'rspec/its'
 require 'unparser'
 require 'yaml'
 
-require 'parser/current'
-
 RSpec.shared_examples_for 'a command method' do
   it 'returns self' do
     is_expected.to equal(object)
