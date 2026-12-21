@@ -434,6 +434,17 @@ foo"
       end
     end
 
+    describe 'regexp without a round tripping delimiter' do
+      let(:node) { s(:regexp, s(:str, '\\/{'), s(:regopt)) }
+
+      it 'raises UnsupportedNodeError' do
+        expect { described_class.unparse(node) }.to raise_error(
+          Unparser::UnsupportedNodeError,
+          "Unparser cannot round trip this node: #{node.inspect}"
+        )
+      end
+    end
+
     %w[next return break].each do |keyword|
       context keyword do
         assert_source "#{keyword} 1"

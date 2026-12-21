@@ -7,3 +7,9 @@ end
 /\cZa/
 /[\s\0\C-d\C-z]#{a}\c@\cZ/
 /\cD\//
+
+# Issue #554: Slashes and an unbalanced brace
+/[\/{]/
+/a\/{#{b}\/c/
+%r! // [^\n]* | \{ [^}]* \}? !mx
+/\\\/{/
