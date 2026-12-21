@@ -64,7 +64,7 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   end # DistinctNodes
 
   # Unparser specific AST builder defaulting to modern AST format
-  if Gem::Version.new(RUBY_VERSION) <= '3.4'
+  if Gem::Version.new(RUBY_VERSION) < '3.4'
     require 'parser/current'
     class Builder < Parser::Builders::Default
       include DistinctNodes
@@ -95,7 +95,7 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   end
 
   PARSER_CLASS =
-    if Gem::Version.new(RUBY_VERSION) <= '3.4'
+    if Gem::Version.new(RUBY_VERSION) < '3.4'
       Class.new(Parser::CurrentRuby) do
         def declare_local_variable(local_variable)
           static_env.declare(local_variable)
