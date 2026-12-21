@@ -77,6 +77,16 @@ RSpec.describe Unparser::AST::LocalVariableScopeEnumerator do
       'a = 1; class Foo; here; end'         => [],
       'a = 1; class << self; here; end'     => [],
       'a = 1; module Foo; b = 1; here; end' => %i[b],
+      # Anonymous parameters of a method, by how they are passed along
+      'def foo(...); here; end'             => %i[...],
+      'def foo(a, *, **, &); here; end'     => %i[* ** & a],
+      'def self.foo(*); here; end'          => %i[*],
+      'def foo(*a, **b, &c); here; end'     => %i[a b c],
+      'def foo(*); bar { here }; end'       => %i[*],
+      'def foo(*); end; here'               => [],
+      'def foo(a, **nil); here; end'        => %i[a],
+      'foo { |*, **, &| here }'             => [],
+      '->(*) { here }'                      => [],
       # Named captures
       '/(?<a>.)(?<b_c1>.)/ =~ foo; here'    => %i[a b_c1],
       '/(?<a>.) # :(

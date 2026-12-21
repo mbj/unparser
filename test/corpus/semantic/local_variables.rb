@@ -38,3 +38,31 @@ a {
 
 a(g = 1) { "#{g}" }
 /#{g}/
+
+# Issue #555: Anonymous parameters passed along in an interpolation
+"#{class A; end}"
+"#{it}"
+def a(...)
+  "#{b(...)}"
+end
+def a(c, *, **, &)
+  "#{b(c, *, **, &)}#{d = 1}#{d}"
+end
+def self.a(*)
+  :"#{b(*)}"
+end
+def a(**)
+  /#{b(**)}/
+end
+def a(&)
+  `#{b(&)}`
+end
+def a(*)
+  c { "#{_1}#{b(*)}" }
+end
+def a(...)
+  <<~A
+    #{b(...)}
+    c
+  A
+end

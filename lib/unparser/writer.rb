@@ -8,6 +8,11 @@ module Unparser
     # that uses them. The newlines are for a heredoc in the source.
     NUMBERED_BLOCK_OPEN  = "proc {\n_9\n"
     NUMBERED_BLOCK_CLOSE = "\n}"
+    NUMBERED_PARAMETER   = /\A_[1-9]\z/
+
+    # Neither parser takes anonymous parameters as declared, only in a
+    # method that has them, where local variables have to be assigned
+    FORWARDED = AST::ANONYMOUS_PARAMETERS.values.to_set.freeze
 
     private_constant(*constants(false))
 
@@ -36,17 +41,34 @@ module Unparser
 
     # mutant:disable
     def round_trips?(source:)
-      local_variables = local_variable_scope.local_variables_for_node(node)
-      parser          = parser_declaring(local_variables)
+      forwarded, local_variables = scope_variables
+      wrappers = scope_wrappers(forwarded:, local_variables:)
 
-      if local_variables.include?(:_1)
-        block = parse_source(parser, "#{NUMBERED_BLOCK_OPEN}#{source}#{NUMBERED_BLOCK_CLOSE}")
-        node.eql?(block.children.last.children.last)
-      else
-        node.eql?(parse_source(parser, source))
-      end
+      wrapped = wrappers.reverse.reduce(source) { |inner, (open, close)| "#{open}#{inner}#{close}" }
+      parsed  = parse_source(parser_declaring(local_variables), wrapped)
+
+      # The source is last in the body of a method and of a block alike
+      node.eql?(wrappers.reduce(parsed) { |outer, _wrapper| outer.children.last.children.last })
     rescue Parser::SyntaxError
       false
+    end
+
+    def scope_variables
+      local_variable_scope.local_variables_for_node(node).partition { |name| FORWARDED.include?(name) }
+    end
+
+    # Outermost first
+    def scope_wrappers(forwarded:, local_variables:)
+      wrappers = []
+      wrappers << forwarding_method(forwarded:, local_variables:) if forwarded.any?
+      wrappers << [NUMBERED_BLOCK_OPEN, NUMBERED_BLOCK_CLOSE] if local_variables.include?(:_1)
+      wrappers
+    end
+
+    def forwarding_method(forwarded:, local_variables:)
+      assignments = local_variables.grep_v(NUMBERED_PARAMETER) { |name| "#{name} = " }.join
+
+      ["def _(#{forwarded.join(', ')})\n#{assignments}nil\n", "\nend"]
     end
 
     def parser_declaring(local_variables)

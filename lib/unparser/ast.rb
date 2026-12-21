@@ -26,6 +26,15 @@ module Unparser
         shadowarg
       ].to_set.freeze
 
+    # Parameters of a method that its body can pass along without a name,
+    # tracked in the local variable scope under the name of how they are passed
+    ANONYMOUS_PARAMETERS = {
+      blockarg:    :&,
+      forward_arg: :'...',
+      kwrestarg:   :**,
+      restarg:     :*
+    }.freeze
+
     # mutant:disable
     def self.from_node(node:)
       new(
