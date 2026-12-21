@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Round trip code that reads a local variable bound by pattern matching. `h => {a:}; "#{a}"` raised `UnsupportedNodeError`, and `(x in a) if a` unparsed as a different program
 - Round trip strings that interpolate a block parameter such as `&a`, a block-local variable, a numbered parameter, `it`, or a named capture, which raised `UnsupportedNodeError` ([#502](https://github.com/mbj/unparser/issues/502))
 - Round trip strings and regexps that interpolate a local variable assigned in the call of a block, such as `(a = b).each { }; "#{a}"`, which raised `UnsupportedNodeError` ([#519](https://github.com/mbj/unparser/issues/519))
+- Round trip strings, symbols, regexps, and backticks that pass anonymous arguments along, such as `def a(...) = "#{b(...)}"`, which raised `UnsupportedNodeError` ([#555](https://github.com/mbj/unparser/issues/555))
 - Keep instance, class, global, and `$1` style variables interpolated in a dynamic symbol. `:"a#@b"` unparsed as `:"a"` ([#487](https://github.com/mbj/unparser/pull/487))
 - Keep the semicolon after a statement that ends in an endless range. `x = 1..;` before another statement `b` unparsed as `x = 1..b` ([#532](https://github.com/mbj/unparser/issues/532))
 - Round trip instance, class, and global variables, `$1`, and `$&` interpolated without braces in heredocs, regexps, and backticks, which raised a `NoMethodError` or a `TypeError` ([#503](https://github.com/mbj/unparser/issues/503))
