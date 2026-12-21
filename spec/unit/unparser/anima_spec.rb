@@ -1,11 +1,13 @@
+# frozen_string_literal: true
+
 RSpec.describe Unparser::Anima do
   let(:object) { described_class.new(:foo) }
 
   describe '#attributes_hash' do
-    let(:value)    { double('Value')    }
-    let(:instance) { double(foo: value) }
-
     subject { object.attributes_hash(instance) }
+
+    let(:value)    { Object.new                  }
+    let(:instance) { Struct.new(:foo).new(value) }
 
     it { is_expected.to eql(foo: value) }
   end
@@ -45,7 +47,7 @@ RSpec.describe Unparser::Anima do
       it { is_expected.to eql(described_class.new(:foo, :bar, :baz)) }
     end
 
-    context 'with duplicate attribute ' do
+    context 'with duplicate attribute' do
       subject { object.add(:foo) }
 
       it { is_expected.to eql(object) }
@@ -67,30 +69,24 @@ RSpec.describe Unparser::Anima do
       end
     end
 
-    let(:value)      { double('Value')                }
-    let(:instance)   { target.new(foo: value)         }
-    let(:instance_b) { target.new(foo: value)         }
-    let(:instance_c) { target.new(foo: double('Bar')) }
+    let(:value)    { Object.new             }
+    let(:instance) { target.new(foo: value) }
 
-    context 'on instance' do
-      subject { instance }
-
-      it { is_expected.to eql(instance_b) }
-      it { is_expected.not_to eql(instance_c) }
-
-      it 'returns expected value' do 
-        expect(instance.foo).to be(value)
-      end
+    it 'defines equality by the attributes' do
+      expect(instance).to eql(target.new(foo: value))
+      expect(instance).not_to eql(target.new(foo: Object.new))
     end
 
-    context 'on singleton' do
-      subject { target }
+    it 'defines the attribute readers' do
+      expect(instance.foo).to be(value)
+    end
 
-      it 'should define attribute hash reader' do
-        expect(instance.to_h).to eql(foo: value)
-      end
+    it 'defines attribute hash reader' do
+      expect(instance.to_h).to eql(foo: value)
+    end
 
-      specify { expect(subject.anima).to be(object) }
+    it 'defines the anima reader of the class' do
+      expect(target.anima).to be(object)
     end
   end
 
@@ -171,25 +167,24 @@ RSpec.describe Unparser::Anima do
   end
 
   describe '#initialize_instance' do
-    let(:object) { Unparser::Anima.new(:foo, :bar) }
+    subject(:apply) { object.initialize_instance(target, attribute_hash) }
+
+    let(:object) { described_class.new(:foo, :bar) }
     let(:target) { Object.new }
 
-    let(:foo) { double('Foo') }
-    let(:bar) { double('Bar') }
-
-    subject { object.initialize_instance(target, attribute_hash) }
+    let(:foo) { Object.new }
+    let(:bar) { Object.new }
 
     context 'when all keys are present in attribute hash' do
       let(:attribute_hash) { { foo: foo, bar: bar } }
 
-      it 'should initialize target instance variables' do
-        subject
+      it 'initializes target instance variables' do
+        apply
 
         expect(
           target
             .instance_variables
-            .map(&:to_sym)
-            .to_set
+            .to_set(&:to_sym)
         ).to eql(%i[@foo @bar].to_set)
         expect(target.instance_variable_get(:@foo)).to be(foo)
         expect(target.instance_variable_get(:@bar)).to be(bar)
@@ -199,32 +194,28 @@ RSpec.describe Unparser::Anima do
     end
 
     context 'when an extra key is present in attribute hash' do
-      let(:attribute_hash) { { foo: foo, bar: bar, baz: double('Baz') } }
+      let(:attribute_hash) { { foo: foo, bar: bar, baz: Object.new } }
 
-      it 'should raise error' do
-        expect { subject }.to raise_error(
+      it 'raises error' do
+        expect { apply }.to raise_error(
           Unparser::Anima::Error,
           Unparser::Anima::Error.new(target.class, [], [:baz]).message
         )
       end
 
-      context 'and the extra key is falsy' do
-        let(:attribute_hash) { { foo: foo, bar: bar, nil => double('Baz') } }
-
-        it 'should raise error' do
-          expect { subject }.to raise_error(
-            Unparser::Anima::Error,
-            Unparser::Anima::Error.new(target.class, [], [nil]).message
-          )
-        end
+      it 'raises error for an extra key that is falsy' do
+        expect { object.initialize_instance(target, { foo: foo, bar: bar, nil => Object.new }) }.to raise_error(
+          Unparser::Anima::Error,
+          Unparser::Anima::Error.new(target.class, [], [nil]).message
+        )
       end
     end
 
     context 'when a key is missing in attribute hash' do
       let(:attribute_hash) { { bar: bar } }
 
-      it 'should raise error' do
-        expect { subject }.to raise_error(
+      it 'raises error' do
+        expect { apply }.to raise_error(
           Unparser::Anima::Error.new(target.class, [:foo], []).message
         )
       end
@@ -232,25 +223,26 @@ RSpec.describe Unparser::Anima do
   end
 
   describe 'using super in initialize' do
-    subject { klass.new }
+    subject(:instance) { klass.new }
 
     let(:klass) do
       Class.new do
         include Unparser::Anima.new(:foo)
+
         def initialize(attributes = { foo: :bar })
           super
         end
       end
     end
 
-    specify { expect(subject.foo).to eql(:bar) }
+    specify { expect(instance.foo).to be(:bar) }
   end
 
   describe '#to_h on an anima infected instance' do
     subject { instance.to_h }
 
     let(:instance) { klass.new(params) }
-    let(:params)   { Hash[foo: :bar] }
+    let(:params)   { { foo: :bar } }
     let(:klass) do
       Class.new do
         include Unparser::Anima.new(:foo)

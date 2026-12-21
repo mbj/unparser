@@ -1,73 +1,20 @@
 plugins:
   - rubocop-performance
+  - rubocop-rspec
 
 AllCops:
   Include:
     - 'lib/unparser.rb'
     - 'lib/unparser/**/*.rb'
-    - '**/*.rake'
     - 'Gemfile'
-    - 'Gemfile.triage'
     - '.duel.rb'
     - 'duel/*.rb'
+    - 'spec/**/*.rb'
   TargetRubyVersion: 3.3
-  Exclude:
-    - tmp/**/*
-    - vendor/**/*
   NewCops: enable
-  SuggestExtensions: false
 
-# Avoid parameter lists longer than five parameters.
-Metrics/ParameterLists:
-  Max: 3
-  CountKeywordArgs: true
-
-# Avoid more than `Max` levels of nesting.
-Metrics/BlockNesting:
-  Max: 3
-
-# Align with the style guide.
-Style/CollectionMethods:
-  PreferredMethods:
-    collect:  'map'
-    inject:   'reduce'
-    find:     'detect'
-    find_all: 'select'
-
-# Use `fail` as `raise` implies re-raising
-Style/SignalException:
-  EnforcedStyle: semantic
-
-# Limit line length
-Layout/LineLength:
-  Max: 113  # TODO: lower to 79 once the rubocop branch in shared/Gemfile is removed
-
-Metrics/ClassLength:
-  Max: 208
-
-# Prefer modifiers and explicit if statements over returning early for small methods
-Style/GuardClause:
-  Enabled: false
-
-Metrics/BlockLength:
-  Exclude:
-  # Ignore RSpec DSL
-  - spec/**/*
-
-# Flags freezes for singletons that could still be mutated like Regexps
-Style/RedundantFreeze:
-  Enabled: false
-
-# Disabled because of indenting with private keyword in class bodies.
-Layout/IndentationWidth:
-  Enabled: false
-
-# Disable documentation checking until a class needs to be documented once
-Style/Documentation:
-  Enabled: false
-
-# Do not favor modifier if/unless usage when you have a single-line body
-Style/IfUnlessModifier:
+# I like my style more
+Layout/AccessModifierIndentation:
   Enabled: false
 
 # I like to have an empty line before closing the currently opened body
@@ -80,40 +27,82 @@ Layout/EmptyLinesAroundClassBody:
 Layout/EmptyLinesAroundModuleBody:
   Enabled: false
 
-# I like my style more
-Layout/AccessModifierIndentation:
-  Enabled: false
-
-Style/CommentedKeyword:
-  Enabled: false
-
-Style/MixinGrouping:
-  Enabled: false
-
-Lint/BooleanSymbol:
-  Enabled: false
-
-Style/AccessModifierDeclarations:
-  Enabled: false
-
 Layout/HashAlignment:
   EnforcedColonStyle: table
   EnforcedHashRocketStyle: table
 
-Naming/RescuedExceptionsVariableName:
+# Disabled because of indenting with private keyword in class bodies.
+Layout/IndentationWidth:
   Enabled: false
 
-Layout/MultilineMethodCallIndentation:
-  Enabled: false
+# Limit line length
+Layout/LineLength:
+  Max: 113  # TODO: lower to 79 once the rubocop branch in shared/Gemfile is removed
+
+# Specs write Ruby source with interpolation in single quoted strings
+Lint/InterpolationCheck:
+  Exclude:
+    - 'spec/**/*'
 
 # Useful for code structure
 Lint/UselessConstantScoping:
   Enabled: false
 
+Metrics/ClassLength:
+  Max: 208
+
+# Avoid parameter lists longer than three parameters.
+Metrics/ParameterLists:
+  Max: 3
+
 # Lots of false positives, trying to do static analysis on a dynlang is not going to work
 Naming/PredicateMethod:
+  Enabled: false
+
+# The round trip helpers of spec/unit/unparser_spec.rb define examples
+RSpec:
+  Language:
+    Examples:
+      Regular:
+        - assert_generates
+        - assert_source
+
+# Specs that write out whole sources need long examples
+RSpec/ExampleLength:
+  Enabled: false
+
+# Round trip specs check several things about one result
+RSpec/MultipleExpectations:
+  Enabled: false
+
+# I like my style more
+Style/CommentedKeyword:
+  Enabled: false
+
+# Disable documentation checking until a class needs to be documented once
+Style/Documentation:
+  Enabled: false
+
+# Prefer modifiers and explicit if statements over returning early for small methods
+Style/GuardClause:
+  Enabled: false
+
+# Do not favor modifier if/unless usage when you have a single-line body
+Style/IfUnlessModifier:
+  Enabled: false
+
+# I like my style more
+Style/MixinGrouping:
   Enabled: false
 
 Style/OneClassPerFile:
   Exclude:
   - bin/**/*
+
+# Flags freezes for singletons that could still be mutated like Regexps
+Style/RedundantFreeze:
+  Enabled: false
+
+# Use `fail` as `raise` implies re-raising
+Style/SignalException:
+  EnforcedStyle: semantic

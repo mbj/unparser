@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'spec_helper'
 
 RSpec.describe Unparser::Color do
@@ -15,7 +17,7 @@ RSpec.describe Unparser::Color do
       object.format(input)
     end
 
-    context 'RED' do
+    context 'with RED' do
       let(:object) { described_class::RED }
 
       it 'returns formatted string' do
@@ -23,7 +25,7 @@ RSpec.describe Unparser::Color do
       end
     end
 
-    context 'GREEN' do
+    context 'with GREEN' do
       let(:object) { described_class::GREEN }
 
       it 'returns formatted string' do
@@ -31,7 +33,7 @@ RSpec.describe Unparser::Color do
       end
     end
 
-    context 'NONE' do
+    context 'with NONE' do
       let(:object) { described_class::NONE }
 
       it 'returns original input' do

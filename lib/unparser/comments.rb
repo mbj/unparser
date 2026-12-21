@@ -29,7 +29,6 @@ module Unparser
     #
     def initialize(comments)
       @comments = comments.dup
-      @last_range_consumed = nil
     end
 
     # Consume part or all of the node
@@ -117,7 +116,7 @@ module Unparser
     end
 
     def take_up_to_line(line)
-      take_while { |comment| comment.location.expression.line <= line }
+      take_while { |comment| comment.location.line <= line }
     end
 
     def unshift_documents(comments)

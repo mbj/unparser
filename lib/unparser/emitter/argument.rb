@@ -113,9 +113,7 @@ module Unparser
       end
 
       def needs_parens?
-        children.length > 1 || children.any? do |node|
-          PARENS.include?(node.type)
-        end
+        !children.one? || PARENS.include?(children.first.type)
       end
     end
 

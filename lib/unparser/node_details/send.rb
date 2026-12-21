@@ -31,7 +31,7 @@ module Unparser
       end
 
       def assignment_operator?
-        assignment? && !selector_binary_operator? && !selector_unary_operator?
+        assignment? && !selector_binary_operator?
       end
 
       def non_assignment_selector

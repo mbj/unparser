@@ -162,6 +162,8 @@ module Unparser
       n_irange?(node) || n_erange?(node)
     end
 
+  private
+
     %i[
       and
       arg
@@ -206,11 +208,9 @@ module Unparser
       sym
       xstr
     ].to_set.each do |type|
-      name = "n_#{type}?"
-      define_method(name) do |node|
+      define_method("n_#{type}?") do |node|
         n?(type, node)
       end
-      private(name)
     end
   end # NodeHelpers
 end # Unparser

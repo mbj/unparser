@@ -1,19 +1,11 @@
+# frozen_string_literal: true
+
 RSpec.describe Unparser::Adamantium::Memory do
   describe '#fetch' do
-    let(:events)  { []                         }
-    let(:monitor) { instance_double(Monitor)   }
-    let(:name)    { :some_name                 }
-    let(:object)  { described_class.new(proxy) }
+    let(:events)         { [] }
     let(:value_was_read) { -> {} }
 
-    let(:block) do
-      lambda do
-        events << :block_call
-        @counter += 1
-      end
-    end
-
-    let(:proxy) do
+    let(:object) do
       proxy  = instance_double(Hash)
       values = values()
 
@@ -30,15 +22,19 @@ RSpec.describe Unparser::Adamantium::Memory do
         values[name] = value
       end
 
-      proxy
+      described_class.new(proxy)
     end
 
-
     def apply
-      object.fetch(name, &block)
+      object.fetch(:some_name) do
+        events << :block_call
+        @counter += 1
+      end
     end
 
     before do
+      monitor = instance_double(Monitor)
+
       allow(Monitor).to receive_messages(new: monitor)
 
       allow(monitor).to receive(:synchronize) do |&block|
@@ -68,10 +64,10 @@ RSpec.describe Unparser::Adamantium::Memory do
     end
 
     context 'when value is present in memory' do
-      let(:values)          { { name => 1 } }
-      let(:expected_events) { %i[fetch] }
+      let(:values)          { { some_name: 1 } }
+      let(:expected_events) { %i[fetch]        }
 
-      include_examples 'expected events'
+      it_behaves_like 'expected events'
     end
 
     context 'when value is not present in memory initially' do
@@ -88,43 +84,45 @@ RSpec.describe Unparser::Adamantium::Memory do
         ]
       end
 
-      include_examples 'expected events'
+      it_behaves_like 'expected events'
+    end
 
-      context 'but is present inside the lock' do
-        let(:value_was_read) { ->() { values[name] = 1 } }
+    context 'when value is not present in memory initially but is inside the lock' do
+      let(:values)         { {} }
+      let(:value_was_read) { -> { values[:some_name] = 1 } }
 
-        let(:expected_events) do
-          %i[
-            fetch
-            synchronize_start
-            fetch
-            synchronize_end
-          ]
-        end
-
-        include_examples 'expected events'
+      let(:expected_events) do
+        %i[
+          fetch
+          synchronize_start
+          fetch
+          synchronize_end
+        ]
       end
 
-      context 'and is re-read after initial generation' do
-        def apply
-          super()
-          super()
-        end
+      it_behaves_like 'expected events'
+    end
 
-        let(:expected_events) do
-          %i[
-            fetch
-            synchronize_start
-            fetch
-            block_call
-            set
-            synchronize_end
-            fetch
-          ]
-        end
-
-        include_examples 'expected events'
+    context 'when value is re-read after initial generation' do
+      let(:values) { {} }
+      let(:expected_events) do
+        %i[
+          fetch
+          synchronize_start
+          fetch
+          block_call
+          set
+          synchronize_end
+          fetch
+        ]
       end
+
+      def apply
+        super
+        super
+      end
+
+      it_behaves_like 'expected events'
     end
   end
 end

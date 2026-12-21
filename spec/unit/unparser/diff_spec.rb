@@ -15,9 +15,9 @@ RSpec.describe Unparser::Diff do
   end
 
   describe '#colorized_diff' do
-    let(:object) { described_class.new(old, new) }
-
     subject { object.colorized_diff }
+
+    let(:object) { described_class.new(old, new) }
 
     context 'when there is a diff at begin of hunk' do
       let(:old) { %w[foo bar] }
@@ -41,16 +41,16 @@ RSpec.describe Unparser::Diff do
       let(:old) { '' }
       let(:new) { '' }
 
-      it { is_expected.to be(nil) }
+      it { is_expected.to be_nil }
 
       it_behaves_like 'an idempotent method'
     end
   end
 
   describe '#diff' do
-    let(:object) { described_class.new(old, new) }
-
     subject { object.diff }
+
+    let(:object) { described_class.new(old, new) }
 
     context 'when there is a diff at begin and end' do
       let(:old) { %w[foo bar foo] }
@@ -106,6 +106,45 @@ RSpec.describe Unparser::Diff do
       it { is_expected.to eql(expectation) }
 
       it_behaves_like 'an idempotent method'
+    end
+
+    # Both use as much context as the longer side has lines
+    context 'when the old side is longer' do
+      let(:old) { %w[a a a b] }
+      let(:new) { %w[b a]     }
+
+      let(:expectation) do
+        <<~STR
+          @@ -1,4 +1,5 @@
+          -a
+          -a
+          -a
+           b
+          +a
+        STR
+      end
+
+      it { is_expected.to eql(expectation) }
+    end
+
+    context 'when the new side is longer' do
+      let(:old) { %w[a c]               }
+      let(:new) { %w[b b c a b c b]     }
+
+      let(:expectation) do
+        <<~STR
+          @@ -1,2 +1,3 @@
+          +b
+          +b
+          +c
+           a
+          +b
+           c
+          +b
+        STR
+      end
+
+      it { is_expected.to eql(expectation) }
     end
 
     context 'when the diff has a long context at begin' do
@@ -181,7 +220,7 @@ RSpec.describe Unparser::Diff do
       let(:old) { '' }
       let(:new) { '' }
 
-      it { is_expected.to be(nil) }
+      it { is_expected.to be_nil }
 
       it_behaves_like 'an idempotent method'
     end

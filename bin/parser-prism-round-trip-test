@@ -42,9 +42,9 @@ b\nar
       FileUtils.rm_rf("#{PARSER_PATH}/test/prism/fixtures-tmp")
       Dir.mkdir("#{PARSER_PATH}/test/prism/fixtures-tmp")
 
-      Dir.glob("#{PARSER_PATH}/test/prism/fixtures/**/*.txt")
-       .then { |paths| select_fixtures(paths) }
-       .each { |path| write_fixture(path) }
+      paths = Dir.glob("#{PARSER_PATH}/test/prism/fixtures/**/*.txt")
+
+      select_fixtures(paths).each { |path| write_fixture(path) }
     end
 
     def write_fixture(path)

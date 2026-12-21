@@ -1,12 +1,14 @@
-require 'mutant'
+# frozen_string_literal: true
+
 require 'pathname'
 require 'rspec/its'
 require 'unparser'
-require 'yaml'
+
+require_relative 'support/either'
 
 RSpec.shared_examples_for 'a command method' do
   it 'returns self' do
-    is_expected.to equal(object)
+    expect(subject).to equal(object)
   end
 end
 
@@ -14,11 +16,12 @@ RSpec.shared_examples_for 'an idempotent method' do
   it 'is idempotent' do
     first = subject
     fail 'RSpec not configured for threadsafety' unless RSpec.configuration.threadsafe?
+
     mutex    = __memoized.instance_variable_get(:@mutex)
     memoized = __memoized.instance_variable_get(:@memoized)
 
     mutex.synchronize { memoized.delete(:subject) }
-    is_expected.to equal(first)
+    expect(subject).to equal(first)
   end
 end
 

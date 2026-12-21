@@ -40,4 +40,5 @@ Gem::Specification.new do |gem|
   gem.add_development_dependency('rubocop',             '~> 1.7')
   gem.add_development_dependency('rubocop-packaging',   '~> 0.5')
   gem.add_development_dependency('rubocop-performance', '~> 1.27')
+  gem.add_development_dependency('rubocop-rspec',       '~> 3.11')
 end

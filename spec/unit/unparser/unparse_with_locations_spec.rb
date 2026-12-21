@@ -40,7 +40,8 @@ RSpec.describe Unparser, '.unparse_with_locations' do
 
   it 'keeps the locations of a node without an expression used at more than one place' do
     args = s(:args)
-    generated, locations = described_class.unparse_with_locations(s(:begin, s(:def, :f, args, nil), s(:def, :g, args, nil)))
+    generated, locations = described_class.unparse_with_locations(s(:begin, s(:def, :f, args, nil),
+                                                                    s(:def, :g, args, nil)))
 
     expect(generated).to eql("def f\nend\n\ndef g\nend\n")
     expect(locations.for_node(args).map(&:expression)).to eql([nil, nil])
@@ -57,8 +58,9 @@ RSpec.describe Unparser, '.unparse_with_locations' do
   end
 
   it 'parses the source again in its explicit encoding' do
-    ast = Unparser.parse_ast(%(# encoding: binary\nfoo("\\xFF", 1)\n))
-    generated, locations = described_class.unparse_with_locations(ast.node, explicit_encoding: ast.explicit_encoding)
+    ast = described_class.parse_ast(%(# encoding: binary\nfoo("\\xFF", 1)\n))
+    generated, locations = described_class.unparse_with_locations(ast.node,
+                                                                  explicit_encoding: ast.explicit_encoding)
     location = only(locations.for_node(ast.node))
 
     expect(generated).to eql('foo("\\xFF", 1)')
@@ -69,7 +71,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
   end
 
   it 'counts positions in the generated source when the parser reads it as bytes' do
-    ast = Unparser.parse_ast("# \u00E9\u00E9\nfoo(bar)\n")
+    ast = described_class.parse_ast("# \u00E9\u00E9\nfoo(bar)\n")
     generated, locations = described_class.unparse_with_locations(
       ast.node,
       comments:          ast.comments,
@@ -84,7 +86,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
   end
 
   it 'counts positions in the generated source when the parser reads it in another encoding' do
-    ast = Unparser.parse_ast("# encoding: iso-8859-1\n# \xE9\xE9\nfoo(bar)\n".b)
+    ast = described_class.parse_ast("# encoding: iso-8859-1\n# \xE9\xE9\nfoo(bar)\n".b)
     generated, locations = described_class.unparse_with_locations(
       ast.node,
       comments:          ast.comments,
@@ -104,7 +106,8 @@ RSpec.describe Unparser, '.unparse_with_locations' do
   end
 
   it 'counts positions in the generated source with each \r\n read as \n, as the parser does' do
-    node = s(:begin, s(:xstr, s(:str, "a\r\n"), s(:str, "b\r\n"), s(:str, "c\r\n"), s(:str, "d")), s(:send, nil, :"fé"), s(:send, nil, :foo))
+    node = s(:begin, s(:xstr, s(:str, "a\r\n"), s(:str, "b\r\n"), s(:str, "c\r\n"), s(:str, 'd')),
+             s(:send, nil, :fé), s(:send, nil, :foo))
     generated, locations = described_class.unparse_with_locations(node)
     location = only(locations.for_node(node.children.last))
 
@@ -116,7 +119,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
   end
 
   it 'counts positions in the generated source when only its comments give it an encoding' do
-    ast = Unparser.parse_ast("# encoding: iso-8859-1\n# \xE9\xE9\nfoo(bar)\n".b)
+    ast = described_class.parse_ast("# encoding: iso-8859-1\n# \xE9\xE9\nfoo(bar)\n".b)
     generated, locations = described_class.unparse_with_locations(ast.node, comments: ast.comments)
 
     expect(generated).to eql("# encoding: iso-8859-1\n# \u00E9\u00E9\nfoo(bar)")
@@ -124,7 +127,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
   end
 
   it 'has no locations in an explicit encoding the parsed source does not convert back to' do
-    ast = Unparser.parse_ast("# \u00E9\nfoo(bar)\n")
+    ast = described_class.parse_ast("# \u00E9\nfoo(bar)\n")
     generated, locations = described_class.unparse_with_locations(
       ast.node,
       comments:          ast.comments,
@@ -139,7 +142,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
     buffer = Parser::Source::Buffer.new('(string)')
     buffer.raw_source = '# encoding: bogus'
     comment = Parser::Source::Comment.new(Parser::Source::Range.new(buffer, 0, 17))
-    node    = Unparser.parse("#{' ' * 17}\nfoo")
+    node    = described_class.parse("#{' ' * 17}\nfoo")
     generated, locations = described_class.unparse_with_locations(node, comments: [comment])
 
     expect(generated).to eql("# encoding: bogus\nfoo")
@@ -147,7 +150,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
   end
 
   it 'counts positions after a byte order mark, which gives the encoding instead of a comment' do
-    ast = Unparser.parse_ast("\uFEFF# encoding: binary\nfoo(\"\u00E9\", bar)\n")
+    ast = described_class.parse_ast("\uFEFF# encoding: binary\nfoo(\"\u00E9\", bar)\n")
     generated, locations = described_class.unparse_ast_with_locations(ast)
 
     expect(generated).to eql("\uFEFF# encoding: binary\nfoo(\"\u00E9\", bar)")
@@ -176,12 +179,14 @@ RSpec.describe Unparser, '.unparse_with_locations' do
   end
 
   it 'locates a node used at more than one place at each of them' do
-    node = Unparser.parse('foo')
+    node = described_class.parse('foo')
     generated, locations = described_class.unparse_with_locations(s(:begin, node, node))
 
     expect(generated).to eql("foo\nfoo\n")
     expect(locations.for_node(node).map { |location| location.expression.to_range }).to eql([0...3, 4...7])
-    expect(locations.token_pairs(node).map { |pairs| pairs.fetch(:selector).last.to_range }).to eql([0...3, 4...7])
+    expect(locations.token_pairs(node).map do |pairs|
+ pairs.fetch(:selector).last.to_range
+    end).to eql([0...3, 4...7])
   end
 
   it 'maps the tokens of a call' do
@@ -227,7 +232,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
   end
 
   it 'forwards comments' do
-    ast = Unparser.parse_ast("foo # comment\n")
+    ast = described_class.parse_ast("foo # comment\n")
     generated, locations = described_class.unparse_with_locations(ast.node, comments: ast.comments)
 
     expect(generated).to eql('foo # comment')
@@ -238,8 +243,8 @@ RSpec.describe Unparser, '.unparse_with_locations' do
     node = s(:str, 'a')
     generated, = described_class.unparse_with_locations(node, explicit_encoding: Encoding::BINARY)
 
-    expect(generated).to eql(Unparser.unparse(node, explicit_encoding: Encoding::BINARY))
-    expect(generated).not_to eql(Unparser.unparse(node))
+    expect(generated).to eql(described_class.unparse(node, explicit_encoding: Encoding::BINARY))
+    expect(generated).not_to eql(described_class.unparse(node))
   end
 
   it 'locates a static local variable' do
@@ -283,7 +288,7 @@ RSpec.describe Unparser, '.unparse_with_locations' do
   end
 
   it 'locates a numbered parameter next to a heredoc' do
-    node = Unparser.parse("proc { foo(_1, <<~A) }\n  a\n  b\nA\n").children.last
+    node = described_class.parse("proc { foo(_1, <<~A) }\n  a\n  b\nA\n").children.last
     _generated, locations = described_class.unparse_with_locations(node, static_local_variables: Set[:_1])
 
     expect(only(locations.for_node(node.children.fetch(2))).expression.source).to eql('_1')
@@ -324,13 +329,13 @@ RSpec.describe Unparser, '.unparse_with_locations' do
 
     expect(locate.call(:_1)).to eql([])
 
-    %i[a a_1 _10 _0].each do |name|
+    %i[a a_1 _10 _0].each do |name| # rubocop:disable Naming/VariableNumber
       expect(only(locate.call(name)).keyword.source).to eql('BEGIN')
     end
   end
 
   it 'locates the nodes after a byte order mark with a numbered parameter as a static local variable' do
-    ast = Unparser.parse_ast("\uFEFF# encoding: utf-8\nfoo(bar)\n", static_local_variables: Set[:_1])
+    ast = described_class.parse_ast("\uFEFF# encoding: utf-8\nfoo(bar)\n", static_local_variables: Set[:_1])
     generated, locations = described_class.unparse_ast_with_locations(ast)
 
     expect(generated).to eql("\uFEFF# encoding: utf-8\nfoo(bar)")
@@ -354,16 +359,16 @@ RSpec.describe Unparser, '.unparse_with_locations' do
     ].each do |node|
       generated, locations = described_class.unparse_with_locations(node)
 
-      expect(generated).to eql(Unparser.unparse(node))
+      expect(generated).to eql(described_class.unparse(node))
       expect(locations.index).to eql({})
     end
   end
 
-  it 'has no locations for source that is not valid in its encoding, even where its explicit encoding parses it' do
+  it 'has no locations for source invalid in its encoding, even where its explicit encoding parses it' do
     node = s(:xstr, s(:str, (+"\xFF").force_encoding(Encoding::UTF_8)))
     generated, locations = described_class.unparse_with_locations(node, explicit_encoding: Encoding::BINARY)
 
-    expect(generated).to eql(Unparser.unparse(node, explicit_encoding: Encoding::BINARY))
+    expect(generated).to eql(described_class.unparse(node, explicit_encoding: Encoding::BINARY))
     expect(locations.index).to eql({})
   end
 
@@ -448,12 +453,12 @@ RSpec.describe Unparser, '.unparse_with_locations' do
       _generated, locations = described_class.unparse_with_locations(node)
 
       only(locations.for_node(node))
-      expect(locations.token_pairs(node)).to be(Unparser.const_get(:EMPTY_ARRAY))
+      expect(locations.token_pairs(node)).to be(described_class.const_get(:EMPTY_ARRAY))
     end
 
     it 'has no pairs for a node without a generated location' do
-      node = Unparser.parse('a')
-      _generated, locations = described_class.unparse_with_locations(Unparser.parse('b'))
+      node = described_class.parse('a')
+      _generated, locations = described_class.unparse_with_locations(described_class.parse('b'))
 
       expect(locations.token_pairs(node)).to eql([])
     end
@@ -473,26 +478,28 @@ RSpec.describe Unparser, '.unparse_with_locations' do
     (Dir.glob('test/corpus/**/*.rb') - excludes).each do |path|
       it "locates every node of #{path}" do
         source = File.read(path)
-        ast = Unparser.parse_ast(source)
+        ast = described_class.parse_ast(source)
         generated, locations = described_class.unparse_ast_with_locations(ast)
         next unless ast.node
 
-        expect(generated.eql?(Unparser.unparse_ast(ast))).to be(true), "output differs for #{path}"
+        expect(generated.eql?(described_class.unparse_ast(ast))).to be(true), "output differs for #{path}"
 
         nodes(ast.node) do |node|
           location, *rest = locations.for_node(node)
 
-          expect(location).not_to be(nil), "no location for #{node.type} in #{path}"
+          expect(location).not_to be_nil, "no location for #{node.type} in #{path}"
           expect(rest).to be_empty, "#{node.type} located more than once in #{path}"
 
           # A token the node does not have is nil
           location.to_hash.values.compact.each do |range|
-            expect(range.source_buffer.source.eql?(generated)).to be(true), "#{node.type} outside output in #{path}"
+            expect(range.source_buffer.source.eql?(generated)).to be(true),
+                                                                  "#{node.type} outside output in #{path}"
           end
 
           only(locations.token_pairs(node)).each do |name, (original, generated_range)|
             expect(original.source_buffer.source.eql?(source)).to be(true), "#{node.type} #{name} not in #{path}"
-            expect(generated_range.source_buffer.source.eql?(generated)).to be(true), "#{node.type} #{name} outside output"
+            expect(generated_range.source_buffer.source.eql?(generated)).to be(true),
+                                                                            "#{node.type} #{name} outside output"
           end
         end
       end

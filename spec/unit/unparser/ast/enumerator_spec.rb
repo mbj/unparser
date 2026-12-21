@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
 RSpec.describe Unparser::AST::Enumerator do
-  let(:controller) { ->(node) { true } }
+  subject(:enumerator) { described_class.new(root, controller) }
+
+  let(:controller) { ->(_node) { true } }
 
   let(:root) do
     s(:begin,
@@ -10,22 +12,38 @@ RSpec.describe Unparser::AST::Enumerator do
       s(:lvar, :foo))
   end
 
-  subject { described_class.new(root, controller) }
-
   describe '#type' do
     it 'selects only nodes of the given type' do
-      result = subject.type(:lvar)
+      result = enumerator.type(:lvar)
       expect(result.map(&:type)).to eql(%i[lvar])
     end
 
     it 'returns empty when no nodes match' do
-      result = subject.type(:class)
+      result = enumerator.type(:class)
       expect(result).to be_empty
     end
 
     it 'does not return nodes of a different type' do
-      result = subject.type(:lvasgn)
+      result = enumerator.type(:lvasgn)
       expect(result.map(&:type).uniq).to eql(%i[lvasgn])
+    end
+  end
+
+  describe '#types' do
+    it 'selects the nodes of any of the given types, in order' do
+      expect(enumerator.types(Set[:lvar, :lvasgn]).map(&:type)).to eql(%i[lvasgn lvar])
+    end
+
+    it 'returns empty when no nodes match' do
+      expect(enumerator.types(Set[:class])).to eql([])
+    end
+  end
+
+  describe '#each' do
+    let(:controller) { ->(node) { !node.type.equal?(:lvasgn) } }
+
+    it 'only enumerates the nodes the controller accepts' do
+      expect(enumerator.to_a.map(&:type)).to eql(%i[begin send lvar])
     end
   end
 end
