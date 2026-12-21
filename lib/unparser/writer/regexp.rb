@@ -89,7 +89,7 @@ module Unparser
         def write_regular(string)
           super(string.gsub(ESCAPED, ESCAPES))
         end
-      end # Escaped
+      end
 
       # Escape last, as Prism reads an escape as something else than the character
       CANDIDATES = [
@@ -108,6 +108,6 @@ module Unparser
         buffer.nl_flush_heredocs
         buffer.content
       end
-    end # Regexp
-  end # Emitter
-end # Unparser
+    end
+  end
+end

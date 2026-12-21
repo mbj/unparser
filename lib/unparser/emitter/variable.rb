@@ -15,7 +15,7 @@ module Unparser
         write(name.to_s)
       end
 
-    end # Access
+    end
 
     # Emitter for constant access
     class Const < self
@@ -52,7 +52,7 @@ module Unparser
         write(name.to_s)
       end
 
-    end # NthRef
+    end
 
-  end # Emitter
-end # Unparser
+  end
+end

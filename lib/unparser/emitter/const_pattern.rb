@@ -19,6 +19,6 @@ module Unparser
           visit(pattern)
         end
       end
-    end # ConstPattern
-  end # Emitter
-end # Unparser
+    end
+  end
+end

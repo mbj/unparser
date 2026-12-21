@@ -46,7 +46,7 @@ module Unparser
           emit_operator
           emit_selector
         end
-      end # Regular
-    end # Send
-  end # Writer
-end # Unparser
+      end
+    end
+  end
+end

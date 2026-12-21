@@ -17,7 +17,7 @@ module Unparser
           name = value.name
           write(escape_unicode?(name) ? ":#{escape_unicode(name.inspect)}" : value.inspect)
         end
-      end # Symbol
+      end
 
       # Emitter for complex literals
       class Complex < self
@@ -49,7 +49,7 @@ module Unparser
           s(MAP.fetch(imaginary.class), imaginary)
         end
 
-      end # Rational
+      end
 
       # Emitter for rational literals
       class Rational < self
@@ -72,7 +72,7 @@ module Unparser
           write(value.to_s, RATIONAL_FORMAT)
         end
 
-      end # Rational
+      end
 
       # Emiter for numeric literals
       class Numeric < self
@@ -85,7 +85,7 @@ module Unparser
           write(value.inspect)
         end
 
-      end # Numeric
-    end # Primitive
-  end # Emitter
-end # Unparser
+      end
+    end
+  end
+end

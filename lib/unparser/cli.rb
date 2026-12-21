@@ -61,8 +61,8 @@ module Unparser
         def literal_validation
           Validation::Literal.from_string(string)
         end
-      end # String
-    end # Target
+      end
+    end
 
     private_constant(*constants(false))
 
@@ -212,5 +212,5 @@ module Unparser
         Dir.glob(file_name)
       end.map { |file| Target::Path.new(Pathname.new(file)) }
     end
-  end # CLI
-end # Unparser
+  end
+end

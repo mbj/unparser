@@ -16,7 +16,7 @@ module Unparser
 
       self
     end
-  end # RequireBLock
+  end
 
   class Either
     include Adamantium, Equalizer.new(:value), RequireBlock
@@ -100,7 +100,7 @@ module Unparser
       def either(left, _right)
         left.call(value)
       end
-    end # Left
+    end
 
     class Right < self
       # Evaluate functor block
@@ -150,6 +150,6 @@ module Unparser
       def either(_left, right)
         right.call(value)
       end
-    end # Right
-  end # Either
-end # Unparser
+    end
+  end
+end

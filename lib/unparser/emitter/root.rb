@@ -15,6 +15,6 @@ module Unparser
 
         end_line if END_NL.include?(node.type) && !buffer.fresh_line?
       end
-    end # Root
-  end # Emitter
-end # Unparser
+    end
+  end
+end

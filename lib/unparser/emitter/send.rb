@@ -24,6 +24,6 @@ module Unparser
         writer_with(Writer::Send, node:)
       end
       memoize :writer
-    end # Send
-  end # Emitter
-end # Unparser
+    end
+  end
+end

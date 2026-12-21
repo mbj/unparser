@@ -18,6 +18,6 @@ module Unparser
         write('::')
       end
 
-    end # CBase
-  end # Emitter
-end # Unparser
+    end
+  end
+end

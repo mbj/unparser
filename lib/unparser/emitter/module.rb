@@ -18,6 +18,6 @@ module Unparser
         k_end
       end
 
-    end # Module
-  end # Emitter
-end # Unparser
+    end
+  end
+end

@@ -116,6 +116,6 @@ module Unparser
         end
       end
 
-    end # AbstractMethodDeclarations
-  end # AbstractType
-end # Unparser
+    end
+  end
+end

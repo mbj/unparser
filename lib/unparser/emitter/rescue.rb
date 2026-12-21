@@ -21,6 +21,6 @@ module Unparser
           emit_rescue_postcontrol(node)
         end
       end
-    end # Rescue
-  end # Emitter
-end # Unparser
+    end
+  end
+end

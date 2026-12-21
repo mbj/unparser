@@ -111,5 +111,5 @@ module Unparser
       other_comments
     end
 
-  end # Comments
-end # Unparser
+  end
+end

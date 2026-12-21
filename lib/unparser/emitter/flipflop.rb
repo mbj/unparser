@@ -25,6 +25,6 @@ module Unparser
           write(';')
         end
       end
-    end # FlipFLop
-  end # Emitter
-end # Unparser
+    end
+  end
+end

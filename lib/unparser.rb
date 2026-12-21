@@ -61,7 +61,7 @@ module Unparser # rubocop:disable Metrics/ModuleLength
         node.location.begin.nil? &&
         node.children.all? { |child| KWSPLATS.include?(child.type) }
     end
-  end # DistinctNodes
+  end
 
   # Unparser specific AST builder defaulting to modern AST format
   if Gem::Version.new(RUBY_VERSION) < '3.4'
@@ -138,11 +138,11 @@ module Unparser # rubocop:disable Metrics/ModuleLength
       @node = node
       freeze
     end
-  end # InvalidNodeError
+  end
 
   # Error raised when unparser encounders AST it cannot generate source for that would parse to the same AST.
   class UnsupportedNodeError < RuntimeError
-  end # UnsupportedNodeError
+  end
 
   # Unparse an AST (and, optionally, comments) into a string
   #
@@ -428,7 +428,7 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   def self.buffer(source, identification = '(string)')
     Parser::Source::Buffer.new(identification, source: source)
   end
-end # Unparser
+end
 
 require 'unparser/node_helpers'
 require 'unparser/ast'

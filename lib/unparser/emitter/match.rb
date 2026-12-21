@@ -19,7 +19,7 @@ module Unparser
           visit(lvasgn)
         end
 
-      end # Lvasgn
+      end
 
       # Emitter for match current line
       class CurrentLine < self
@@ -33,8 +33,8 @@ module Unparser
           visit(regexp)
         end
 
-      end # CurrentLine
+      end
 
-    end # Match
-  end # Emitter
-end # Unparser
+    end
+  end
+end

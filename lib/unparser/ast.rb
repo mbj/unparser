@@ -140,7 +140,7 @@ module Unparser
         select { |node| node.type.equal?(type) }
       end
 
-    end # Enumerator
+    end
 
     # Controlled AST walker walking the AST in deeth first search with pre order
     class Walker
@@ -182,6 +182,6 @@ module Unparser
         end
       end
 
-    end # Walker
-  end # AST
-end # Unparser
+    end
+  end
+end

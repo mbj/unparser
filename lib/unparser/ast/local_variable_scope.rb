@@ -86,7 +86,7 @@ module Unparser
         yield(current, before)
       end
 
-    end # LocalVariableScope
+    end
 
     # Local variable scope enumerator
     class LocalVariableScopeEnumerator
@@ -216,6 +216,6 @@ module Unparser
         @stack.pop
       end
 
-    end # LocalVariableScopeEnumerator
-  end # AST
-end # Unparser
+    end
+  end
+end

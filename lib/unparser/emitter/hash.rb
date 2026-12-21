@@ -23,6 +23,6 @@ module Unparser
       def emit_hash_body
         delimited(children)
       end
-    end # Hash
-  end # Emitter
-end # Unparser
+    end
+  end
+end

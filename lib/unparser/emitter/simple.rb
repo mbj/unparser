@@ -23,6 +23,6 @@ module Unparser
       def dispatch
         write(MAP.fetch(node_type))
       end
-    end # Simple
-  end # Emitter
-end # Unparser
+    end
+  end
+end

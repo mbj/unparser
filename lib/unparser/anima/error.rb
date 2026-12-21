@@ -18,6 +18,6 @@ module Unparser
       def initialize(klass, missing, unknown)
         super(format(FORMAT, klass, missing, unknown))
       end
-    end # Error
-  end # Anima
-end # Unparser
+    end
+  end
+end

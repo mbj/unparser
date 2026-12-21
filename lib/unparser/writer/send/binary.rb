@@ -28,7 +28,7 @@ module Unparser
           end
         end
 
-      end # Binary
-    end # Send
-  end # Writer
-end # Unparser
+      end
+    end
+  end
+end

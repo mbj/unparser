@@ -67,5 +67,5 @@ module Unparser
       keywords << value.to_sym
     end.to_set.freeze
 
-  end # Constants
-end # Unparser
+  end
+end

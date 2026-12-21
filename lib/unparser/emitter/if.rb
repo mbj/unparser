@@ -75,6 +75,6 @@ module Unparser
         emit_body(else_branch)
       end
 
-    end # If
-  end # Emitter
-end # Unparser
+    end
+  end
+end

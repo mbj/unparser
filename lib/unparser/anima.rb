@@ -123,7 +123,7 @@ module Unparser
       def with(attributes)
         self.class.new(to_h.update(attributes))
       end
-    end # InstanceMethods
+    end
 
     private
 
@@ -230,5 +230,5 @@ module Unparser
     def new(attributes)
       self.class.new(*attributes)
     end
-  end # Anima
-end # Unparser
+  end
+end

@@ -26,7 +26,7 @@ module Unparser
         visit(superclass)
       end
 
-    end # Class
+    end
 
     # Emitter for sclass nodes
     class SClass < self
@@ -43,6 +43,6 @@ module Unparser
         k_end
       end
 
-    end # SClass
-  end # Emitter
-end # Unparser
+    end
+  end
+end

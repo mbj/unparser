@@ -192,7 +192,7 @@ module Minitest
   # Stub parent class
   # rubocop:disable-next Lint/EmptyClass
   class Test; end # Test
-end # Minitest
+end
 
 class Extractor
   class Capture

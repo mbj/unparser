@@ -41,7 +41,7 @@ module Unparser
           write(name.to_s)
         end
 
-      end # Variable
+      end
 
       # Constant assignment emitter
       class Constant < self
@@ -60,7 +60,7 @@ module Unparser
           write(name.to_s)
         end
 
-      end # Constant
-    end # Assignment
-  end # Emitter
-end # Unparser
+      end
+    end
+  end
+end

@@ -59,6 +59,6 @@ module Unparser
         part.instance_of?(Parser::AST::Node) ? n_begin?(part) : WORD.match?(part)
       end
 
-    end # Range
-  end # Emitter
-end # Unparser
+    end
+  end
+end

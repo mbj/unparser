@@ -23,7 +23,7 @@ module Unparser
         end
       end
 
-    end # Super
+    end
 
-  end # Emitter
-end # Unparser
+  end
+end

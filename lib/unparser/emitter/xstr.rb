@@ -83,6 +83,6 @@ module Unparser
       def escape_xstr(input)
         input.b.gsub(ESCAPED, ESCAPES).force_encoding(input.encoding)
       end
-    end # XStr
-  end # Emitter
-end # Unparser
+    end
+  end
+end

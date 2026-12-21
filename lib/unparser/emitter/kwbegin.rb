@@ -26,6 +26,6 @@ module Unparser
         emit_join(children, method(:emit_body_member), method(:nl))
       end
 
-    end # KWBegin
-  end # Emitter
-end # Unparser
+    end
+  end
+end

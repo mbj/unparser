@@ -53,6 +53,6 @@ module Unparser
       end
       memoize :string_selector
 
-    end # Send
-  end # NodeDetails
-end # Unparser
+    end
+  end
+end

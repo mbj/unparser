@@ -24,5 +24,5 @@ module Unparser
     def children
       node.children
     end
-  end # NodeDetails
-end # Unparser
+  end
+end

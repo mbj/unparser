@@ -31,6 +31,6 @@ module Unparser
         ws
         delimited(children)
       end
-    end # Return
-  end # Emitter
-end # Unparser
+    end
+  end
+end

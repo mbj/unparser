@@ -41,7 +41,7 @@ module Unparser
         def emit_attribute
           write(details.non_assignment_selector)
         end
-      end # AttributeAssignment
-    end # Send
-  end # Writer
-end # Unparser
+      end
+    end
+  end
+end

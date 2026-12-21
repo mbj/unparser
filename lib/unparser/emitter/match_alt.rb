@@ -18,6 +18,6 @@ module Unparser
         ws
         visit_pattern(right)
       end
-    end # MatchAlt
-  end # Emitter
-end # Unparser
+    end
+  end
+end

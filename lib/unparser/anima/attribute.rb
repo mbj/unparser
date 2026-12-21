@@ -54,6 +54,6 @@ module Unparser
 
         self
       end
-    end # Attribute
-  end # Anima
-end # Unparser
+    end
+  end
+end

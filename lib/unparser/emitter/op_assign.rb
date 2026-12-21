@@ -31,7 +31,7 @@ module Unparser
         write(' ', MAP.fetch(node.type), ' ')
       end
 
-    end # BinaryAssign
+    end
 
     # Emitter for op assign
     class OpAssign < self
@@ -60,6 +60,6 @@ module Unparser
         write(' ', operator.to_s, '= ')
       end
 
-    end # OpAssign
-  end # Emitte
-end # Unparser
+    end
+  end
+end

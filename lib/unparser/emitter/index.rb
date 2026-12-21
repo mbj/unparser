@@ -28,7 +28,7 @@ module Unparser
             delimited(indices)
           end
         end
-      end # Reference
+      end
 
       # Emitter for assign to index nodes
       class Assign < self
@@ -68,7 +68,7 @@ module Unparser
             delimited(indices)
           end
         end
-      end # Assign
-    end # Index
-  end # Emitter
-end # Unparser
+      end
+    end
+  end
+end

@@ -12,6 +12,6 @@ module Unparser
         write('->')
       end
 
-    end # Lambda
-  end # Emitter
-end # Unparser
+    end
+  end
+end

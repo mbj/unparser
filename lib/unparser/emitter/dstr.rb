@@ -18,6 +18,6 @@ module Unparser
       end
       memoize :dstr_writer
 
-    end # DStr
-  end # Emitter
-end # Unparser
+    end
+  end
+end

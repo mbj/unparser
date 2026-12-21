@@ -22,6 +22,6 @@ module Unparser
         visit(condition)
       end
 
-    end # UnlessGuard
-  end # Emitter
-end # Unparser
+    end
+  end
+end

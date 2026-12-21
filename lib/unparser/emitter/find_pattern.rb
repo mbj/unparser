@@ -13,6 +13,6 @@ module Unparser
         delimited(children) { |child| visit_pattern(child) }
         write(']')
       end
-    end # FindPattern
-  end # Emitter
-end # Unparser
+    end
+  end
+end

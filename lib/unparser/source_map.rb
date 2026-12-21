@@ -21,7 +21,7 @@ module Unparser
     # Mapping from one AST node to a range in the generated source
     class Entry
       include Adamantium, Anima.new(:node, :generated_range)
-    end # Entry
+    end
 
     # Return the entries for a node
     #
@@ -49,5 +49,5 @@ module Unparser
       index.each_value(&:freeze)
     end
     memoize :index
-  end # SourceMap
-end # Unparser
+  end
+end

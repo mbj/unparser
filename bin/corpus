@@ -243,8 +243,8 @@ module Unparser
         Kernel.exit
       end
 
-    end # CLI
-  end # Corpus
-end # Unparser
+    end
+  end
+end
 
 Unparser::Corpus::CLI.run(ARGV)

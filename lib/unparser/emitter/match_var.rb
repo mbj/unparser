@@ -14,6 +14,6 @@ module Unparser
       def dispatch
         write(name.to_s)
       end
-    end # MatchVar
-  end # Emitter
-end # Unparser
+    end
+  end
+end

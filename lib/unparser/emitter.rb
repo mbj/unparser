@@ -71,5 +71,5 @@ module Unparser
     # @api private
     #
     abstract_method :dispatch
-  end # Emitter
-end # Unparser
+  end
+end

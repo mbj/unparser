@@ -18,6 +18,6 @@ module Unparser
       end
       memoize :writer
 
-    end # Regexp
-  end # Emitter
-end # Unparser
+    end
+  end
+end

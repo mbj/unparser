@@ -40,4 +40,4 @@ module Unparser
       memoize :subject_emitter
     end
   end
-end # Unparser
+end

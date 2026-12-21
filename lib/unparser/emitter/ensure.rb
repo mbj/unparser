@@ -11,6 +11,6 @@ module Unparser
       def dispatch
         emit_ensure(node)
       end
-    end # Ensure
-  end # Emitter
-end # Unparser
+    end
+  end
+end
