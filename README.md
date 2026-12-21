@@ -193,53 +193,11 @@ If you need to generate Ruby Syntax outside of this band feel free to contact me
 Testing:
 --------
 
-Unparser currently successfully round trips almost all ruby code around. Using Ruby >= 2.6.
-If there is a non round trippable example that is NOT subjected to known [Limitations](#limitations).
-please report a bug.
+Unparser round trips almost all Ruby code on the Ruby versions it supports.
+If you find code that does not round trip, please report a bug.
 
-On CI unparser is currently tested against rubyspec with minor [excludes](https://github.com/mbj/unparser/blob/main/spec/integrations.yml).
-
-Limitations:
-------------
-
-Source parsed with magic encoding headers other than UTF-8 and that have literal strings.
-where parts can be represented in UTF-8 will fail to get reproduced.
-
-A fix is possible as with latest updates the parser gem carries the information.
-
-Example:
-
-Original-Source:
-```ruby
-# -*- encoding: binary -*-
-
-"\x98\x76\xAB\xCD\x45\x32\xEF\x01\x01\x23\x45\x67\x89\xAB\xCD\xEF"
-```
-
-Original-AST:
-```
-(str "\x98v\xAB\xCDE2\xEF\x01\x01#Eg\x89\xAB\xCD\xEF")
-```
-
-Generated-Source:
-
-```ruby
-"\x98v\xAB\xCDE2\xEF\x01\x01#Eg\x89\xAB\xCD\xEF"
-```
-
-Generated-AST:
-
-```
-(str "\x98v\xAB\xCDE2\xEF\u0001\u0001#Eg\x89\xAB\xCD\xEF")
-```
-
-Diff:
-
-```
-@@ -1,2 +1,2 @@
--(str "\x98v\xAB\xCDE2\xEF\x01\x01#Eg\x89\xAB\xCD\xEF")
-+(str "\x98v\xAB\xCDE2\xEF\u0001\u0001#Eg\x89\xAB\xCD\xEF")
-```
+On CI unparser round trips the source of mutant, deep-cover, Active Merchant and ruby/spec,
+as listed in [spec/integrations.yml](https://github.com/mbj/unparser/blob/main/spec/integrations.yml).
 
 Installation
 ------------
