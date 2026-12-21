@@ -22,10 +22,6 @@ Metrics/ParameterLists:
   Max: 3
   CountKeywordArgs: true
 
-Metrics/MethodLength:
-  CountComments: false
-  Max: 17
-
 # Avoid more than `Max` levels of nesting.
 Metrics/BlockNesting:
   Max: 3

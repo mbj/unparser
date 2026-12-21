@@ -44,13 +44,14 @@ b\nar
 
       Dir.glob("#{PARSER_PATH}/test/prism/fixtures/**/*.txt")
        .then { |paths| select_fixtures(paths) }
-       .each do |path|
-          examples = reject_no_round_trip_examples(File.read(path).split(/(?<=\n\n)/))
-          output_path = path.gsub('prism/fixtures', 'prism/fixtures-tmp')
-          dirname = File.dirname(output_path)
-          FileUtils.mkdir_p(dirname) unless File.directory?(dirname)
-          File.write(output_path, examples.join("\n\n"))
-      end
+       .each { |path| write_fixture(path) }
+    end
+
+    def write_fixture(path)
+      examples = reject_no_round_trip_examples(File.read(path).split(/(?<=\n\n)/))
+      output_path = path.gsub('prism/fixtures', 'prism/fixtures-tmp')
+      FileUtils.mkdir_p(File.dirname(output_path))
+      File.write(output_path, examples.join("\n\n"))
     end
 
     def target_glob

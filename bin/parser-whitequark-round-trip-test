@@ -84,7 +84,7 @@ class Test
     Unparser::Either::Right.new(value)
   end
 
-  # rubocop:disable-next Metrics/AbcSize
+  # rubocop:disable-next Metrics/AbcSize, Metrics/MethodLength
   def validation
     identification = name.to_s
 

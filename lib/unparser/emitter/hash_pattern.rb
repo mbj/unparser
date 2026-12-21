@@ -49,18 +49,21 @@ module Unparser
         key, value = node.children
 
         buffer.record_node(key) do
-          if n_sym?(key)
-            write_symbol_body(key.children.first)
-          else
-            visit_synthetic(s(:dstr, *key))
-          end
-
+          emit_key(key)
           write(':')
         end
 
         ws
 
         visit_pattern(value)
+      end
+
+      def emit_key(key)
+        if n_sym?(key)
+          write_symbol_body(key.children.first)
+        else
+          visit_synthetic(s(:dstr, *key))
+        end
       end
 
       def write_symbol_body(symbol)

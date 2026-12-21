@@ -99,11 +99,12 @@ module Unparser
       @verbose                      = false
       @ignore_original_syntax_error = false
 
-      opts = OptionParser.new do |builder|
-        add_options(builder)
-      end
+      parse(arguments)
+    end
 
-      opts.parse!(arguments).each do |name|
+    # mutant:disable
+    def parse(arguments)
+      OptionParser.new { |builder| add_options(builder) }.parse!(arguments).each do |name|
         @targets.concat(targets(name))
       end
     end
@@ -126,31 +127,17 @@ module Unparser
 
     # mutant:disable
     def add_target_options(builder)
-      builder.on('-e', '--evaluate SOURCE') do |source|
-        @targets << Target::String.new(source)
-      end
-      builder.on('--start-with FILE') do |path|
-        @start_with = targets(path).first
-      end
-      builder.on('--ignore FILE') do |file|
-        @ignore.merge(targets(file))
-      end
+      builder.on('-e', '--evaluate SOURCE') { |source| @targets << Target::String.new(source) }
+      builder.on('--start-with FILE') { |path| @start_with = targets(path).first }
+      builder.on('--ignore FILE') { |file| @ignore.merge(targets(file)) }
     end
 
     # mutant:disable
     def add_validation_options(builder)
-      builder.on('-v', '--verbose') do
-        @verbose = true
-      end
-      builder.on('-l', '--literal') do
-        @validation = :literal_validation
-      end
-      builder.on('--ignore-original-syntax-error') do
-        @ignore_original_syntax_error = true
-      end
-      builder.on('--fail-fast') do
-        @fail_fast = true
-      end
+      builder.on('-v', '--verbose') { @verbose = true }
+      builder.on('-l', '--literal') { @validation = :literal_validation }
+      builder.on('--ignore-original-syntax-error') { @ignore_original_syntax_error = true }
+      builder.on('--fail-fast') { @fail_fast = true }
     end
 
     # Return exit status
@@ -175,16 +162,31 @@ module Unparser
     def process_target(target)
       validation = target.public_send(@validation)
       if validation.success?
-        puts validation.report if @verbose
-        puts "Success: #{validation.identification}"
+        report_success(validation)
       elsif ignore_original_syntax_error?(validation)
-        exception = validation.original_node.from_left
-        puts "#{exception.class}: #{validation.identification} #{exception}"
+        report_original_syntax_error(validation)
       else
-        puts validation.report
-        puts "Error: #{validation.identification}"
-        @success = false
+        report_failure(validation)
       end
+    end
+
+    # mutant:disable
+    def report_success(validation)
+      puts validation.report if @verbose
+      puts "Success: #{validation.identification}"
+    end
+
+    # mutant:disable
+    def report_original_syntax_error(validation)
+      exception = validation.original_node.from_left
+      puts "#{exception.class}: #{validation.identification} #{exception}"
+    end
+
+    # mutant:disable
+    def report_failure(validation)
+      puts validation.report
+      puts "Error: #{validation.identification}"
+      @success = false
     end
 
     # mutant:disable
@@ -196,18 +198,8 @@ module Unparser
 
     # mutant:disable
     def effective_targets
-      if @start_with
-        reject = true
-        @targets.reject do |targets|
-          if reject && targets.eql?(@start_with)
-            reject = false
-          end
-
-          reject
-        end
-      else
-        @targets
-      end.reject { |target| @ignore.include?(target) }
+      targets = @start_with ? @targets.drop_while { |target| !target.eql?(@start_with) } : @targets
+      targets.reject { |target| @ignore.include?(target) }
     end
 
     # mutant:disable

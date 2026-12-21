@@ -145,6 +145,12 @@ module Unparser
     #
     # mutant:disable
     def define_instance_methods(names)
+      define_initialize(names)
+      define_to_h(names)
+    end
+
+    # mutant:disable
+    def define_initialize(names)
       known = ["attributes.size.equal?(#{names.size})", *names.map { |name| "attributes.key?(:#{name})" }]
 
       module_eval(<<~RUBY, __FILE__, __LINE__ + 1)
@@ -155,7 +161,12 @@ module Unparser
             self.class.anima.initialize_instance(self, attributes)
           end
         end
+      RUBY
+    end
 
+    # mutant:disable
+    def define_to_h(names)
+      module_eval(<<~RUBY, __FILE__, __LINE__ + 1)
         private def anima_to_h
           { #{names.map { |name| "#{name}: #{name}" }.join(', ')} } # { foo: foo, bar: bar }
         end
@@ -173,18 +184,13 @@ module Unparser
       descendant.instance_exec(self, attribute_names) do |anima, names|
         # Define anima method
 
-        class << self
-          undef_method(:anima) if method_defined?(:anima)
-        end
-
+        singleton_class.undef_method(:anima) if singleton_class.method_defined?(:anima)
         define_singleton_method(:anima) { anima }
 
         # Define instance methods
         include InstanceMethods
 
-        names.each do |name|
-          undef_method(name) if method_defined?(name)
-        end
+        names.each { |name| undef_method(name) if method_defined?(name) }
 
         # Define attribute readers
         attr_reader(*names)

@@ -18,11 +18,18 @@ module Unparser
 
         visit_pattern(target)
 
+        emit_guard
+        emit_branch
+      end
+
+      def emit_guard
         if unless_guard
           ws
           visit(unless_guard)
         end
+      end
 
+      def emit_branch
         if branch
           ws
           write('then')

@@ -187,15 +187,12 @@ module Unparser
 
         def emit_segment_component(children, child, index)
           case child.type
-          when :begin
-            write_interpolation(child.children)
+          when :begin then write_interpolation(child.children)
+          when :str   then visit_str(children, child, index)
+          when :dstr  then emit_segment_body(child.children)
           when FLAT_INTERPOLATION
             write('#')
             visit(child)
-          when :str
-            visit_str(children, child, index)
-          when :dstr
-            emit_segment_body(child.children)
           end
         end
 

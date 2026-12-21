@@ -17,10 +17,6 @@ module Unparser
       def dispatch
         if colon?
           emit_colon
-          unless implicit_value_lvar? || implicit_value_send?
-            write(' ')
-            visit_value(value)
-          end
         else
           visit(key)
           write(' => ')
@@ -37,6 +33,8 @@ module Unparser
           buffer.record_node(value) { emit_label }
         else
           emit_label
+          write(' ')
+          visit_value(value)
         end
       end
 

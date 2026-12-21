@@ -310,22 +310,22 @@ module Unparser # rubocop:disable Metrics/ModuleLength
   def self.emit_ast(ast, buffer)
     return buffer if ast.node.nil?
 
-    local_variable_scope = AST::LocalVariableScope.new(
-      node:                   ast.node,
-      static_local_variables: ast.static_local_variables
-    )
-
     Emitter::Root.new(
       buffer:               buffer,
       comments:             Comments.new(ast.comments),
       explicit_encoding:    ast.explicit_encoding,
-      local_variable_scope: local_variable_scope,
+      local_variable_scope: local_variable_scope(ast),
       node:                 ast.node
     ).write_to_buffer
 
     buffer
   end
   private_class_method :emit_ast
+
+  def self.local_variable_scope(ast)
+    AST::LocalVariableScope.new(node: ast.node, static_local_variables: ast.static_local_variables)
+  end
+  private_class_method :local_variable_scope
 
   # Unparse AST either
   #

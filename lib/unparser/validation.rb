@@ -63,19 +63,11 @@ module Unparser
     # @return [Validator]
     # mutant:disable
     def self.from_string(original_source)
-      original_ast = parse_ast_either(original_source)
-
-      generated_source = original_ast
-        .lmap { |value| const_unit(value) }
-        .bind { |ast| unparse_ast_either(ast) }
-
-      generated_node = generated_source
-        .lmap { |value| const_unit(value) }
-        .bind { |source| parse_ast_either(source) }
-        .fmap(&:node)
+      original_ast     = parse_ast_either(original_source)
+      generated_source = original_ast.lmap { |value| const_unit(value) }.bind { |ast| unparse_ast_either(ast) }
 
       new(
-        generated_node:   generated_node,
+        generated_node:   generated_node_from(generated_source),
         generated_source: generated_source,
         identification:   '(string)',
         original_ast:     original_ast,
@@ -93,17 +85,12 @@ module Unparser
     def self.from_ast(ast:)
       generated_source = Unparser.unparse_ast_either(ast)
 
-      generated_node = generated_source
-        .lmap { |value| const_unit(value) }
-        .bind { |source| parse_ast_either(source) }
-        .fmap(&:node)
-
       new(
         identification:   '(string)',
         original_source:  generated_source,
         original_ast:     Either::Right.new(ast),
         generated_source: generated_source,
-        generated_node:   generated_node
+        generated_node:   generated_node_from(generated_source)
       )
     end
 
@@ -117,6 +104,15 @@ module Unparser
     def self.from_path(path)
       from_string(path.read.freeze).with(identification: path.to_s)
     end
+
+    # mutant:disable
+    def self.generated_node_from(generated_source)
+      generated_source
+        .lmap { |value| const_unit(value) }
+        .bind { |source| parse_ast_either(source) }
+        .fmap(&:node)
+    end
+    private_class_method :generated_node_from
 
     # mutant:disable
     def self.unparse_ast_either(ast)
