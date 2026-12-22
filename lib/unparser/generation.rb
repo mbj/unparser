@@ -239,11 +239,15 @@ module Unparser
     end
 
     def emitter(node)
-      buffer.record_nodes(Emitter.emitter(**to_h, node: node))
+      buffer.record_nodes(
+        Emitter.emitter(buffer:, comments:, explicit_encoding:, local_variable_scope:, node:)
+      )
     end
 
     def writer_with(klass, node:, **attributes)
-      buffer.record_nodes(klass.new(to_h.merge(node: node, **attributes)))
+      buffer.record_nodes(
+        klass.new(buffer:, comments:, explicit_encoding:, local_variable_scope:, node:, **attributes)
+      )
     end
 
     def visit(node)
