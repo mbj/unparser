@@ -33,20 +33,29 @@ Usage
 ```ruby
 require 'unparser'
 
-ast = Unparser.parse('your(ruby(code))')
+ast = Unparser.parse_ast('your(ruby(code)) # with comments')
 
-Unparser.unparse(ast) # => 'your(ruby(code))'
+Unparser.unparse_ast(ast) # => "your(ruby(code)) # with comments"
 ```
 
-To preserve the comments from the source:
+`Unparser.parse_ast` returns an `Unparser::AST`, which holds the node together with the
+comments and the encoding that a magic comment in the source names. `Unparser.unparse_ast`
+writes all of them.
+
+To work with the node alone, without the comments:
 
 ```ruby
 require 'unparser'
 
-ast, comments = Unparser.parser.parse_with_comments(Unparser.buffer('your(ruby(code)) # with comments'))
+node = Unparser.parse('your(ruby(code)) # with comments')
 
-Unparser.unparse(ast, comments: comments) # => 'your(ruby(code)) # with comments'
+Unparser.unparse(node) # => "your(ruby(code))"
 ```
+
+A node does not know the encoding of its source. If the source has a magic comment like
+`# encoding: binary`, use `parse_ast` and `unparse_ast`, or pass the encoding as
+`explicit_encoding`. Without it, a string like `"\xCD"` is written to source that does not
+parse.
 
 Passing in manually constructed AST:
 ```ruby
@@ -83,9 +92,11 @@ Equivalent vs identical:
 ```ruby
 require 'unparser'
 
-node = Unparser.parse(<<~'RUBY')
+code = <<~'RUBY'
   %w[foo bar]
 RUBY
+
+node = Unparser.parse(code)
 
 generated = Unparser.unparse(node) # ["foo", "bar"], NOT %w[foo bar] !
 
