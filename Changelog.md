@@ -60,6 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep a comment that names an encoding off the first line, or the second after a shebang, where it was not on that line in the source. Ruby then read the output in that encoding, and with an encoding it doesn't know, the output did not parse ([#477](https://github.com/mbj/unparser/issues/477))
 - Don't write a string with a newline in it after a heredoc on the same line. In `foo(<<-A, <<-B)`, the second heredoc could unparse as such a string, and the body of the first then started inside of it ([#467](https://github.com/mbj/unparser/pull/467))
 - Don't change the string of a selector, which warned that the string returned by `Symbol#to_s` will be frozen, on Ruby 3.4 and later with deprecation warnings on. For a selector that isn't ASCII, the warning quoted it in bytes that `JSON` could not write ([#478](https://github.com/mbj/unparser/pull/478))
+- Round trip regexps that an escaped newline continues after the body of a heredoc, which raised `UnsupportedNodeError` on Ruby 3.4 and later. The parts of such a regexp now parse to one `str` node ([#567](https://github.com/mbj/unparser/issues/567))
 
 ## [0.9.0] - 2026-03-19
 

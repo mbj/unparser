@@ -61,7 +61,6 @@ b\nar
     def excludes
       %w[
         character_literal
-        spanning_heredoc
         heredocs_with_fake_newlines
         heredocs_nested
       ].flat_map { |file| Dir.glob("#{PARSER_PATH}/test/prism/fixtures-tmp/**/#{file}.txt") }

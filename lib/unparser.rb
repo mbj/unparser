@@ -91,6 +91,41 @@ module Unparser # rubocop:disable Metrics/ModuleLength
 
         self.emit_file_line_as_literals = false
       end
+
+      # Join the parts of a regexp that an escaped newline continues after
+      # the body of a heredoc. Prism splits it there, which it does nowhere
+      # else, so without the heredoc no source parses to the same parts.
+      #
+      # @return [Parser::AST::Node]
+      #
+      # @api private
+      #
+      # rubocop:disable-next Metrics/ParameterLists
+      def regexp_compose(begin_token, parts, end_token, options)
+        joined = parts
+                 .reject { |part| part.type.equal?(:str) && part.children.first.empty? }
+                 .chunk_while { |left, right| continued?(left, right) }
+                 .map { |continued| join_strings(continued) }
+
+        super(begin_token, joined, end_token, options)
+      end
+
+    private
+
+      def continued?(left, right)
+        left.type.equal?(:str) && right.type.equal?(:str) && !left.children.first.end_with?("\n")
+      end
+
+      def join_strings(strings)
+        first, *, last = strings
+        return first unless last
+
+        first.updated(
+          nil,
+          [strings.map(&:children).join],
+          location: Parser::Source::Map::Collection.new(nil, nil, join_exprs(first, last))
+        )
+      end
     end
   end
 
