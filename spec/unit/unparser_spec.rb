@@ -264,6 +264,51 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
     end
   end
 
+  # The parser gem reads a line of the heredoc as part of the regexp
+  if Gem::Version.new(RUBY_VERSION) >= '3.4'
+    describe 'regexps continued after the body of a heredoc' do
+      def parse_regexp(source)
+        described_class.parse(source).children.last
+      end
+
+      x = Parser::AST::Node.new(:begin, [Parser::AST::Node.new(:send, [nil, :x])])
+
+      {
+        "foo(<<~A, /b\\\na\nA\nb/)"       => [%w[bb], '/bb/'],
+        "foo(<<~A, /\\\na\nA\nb/)"        => [%w[b], '/b/'],
+        "foo(<<~A, /b\na\nA\nc\\\nd/)"    => [%W[b\n cd], "/b\ncd/"],
+        "foo(<<~A, /b\\\na\nA\nc\nd/)"    => [%W[bc\n d], "/bc\nd/"],
+        "foo(<<~A, /b\#{x}\\\na\nA\n/)"   => [['b', x], '/b#{x}/'],
+        "foo(<<~A, /b\\\na\nA\nc\#{x}d/)" => [['bc', x, 'd'], '/bc#{x}d/'],
+        "foo(<<~A, /b\#{x}c\\\na\nA\nd/)" => [['b', x, 'cd'], '/b#{x}cd/']
+      }.each do |source, (parts, generated)|
+        it "joins the parts of #{source.inspect}" do
+          children = parts.map { |part| part.instance_of?(String) ? s(:str, part) : part }
+          node     = described_class.parse(source)
+
+          expect(node.children.last).to eql(s(:regexp, *children, s(:regopt)))
+          expect(described_class.unparse(node)).to eql(%(foo("a\\n", #{generated})))
+        end
+      end
+
+      it 'locates the joined parts' do
+        location = parse_regexp("foo(<<~A, /b\\\na\nA\nc/)").children.first.location
+
+        expect(location.expression.source).to eql("b\\\na\nA\nc")
+        expect(location.begin).to be_nil
+        expect(location.end).to be_nil
+      end
+
+      it 'keeps the location of other parts' do
+        regexp = parse_regexp("foo(/b\nc/)")
+
+        expect(regexp.children.first(2).map { |part| part.location.expression.source }).to eql(%W[b\n c])
+        expect(regexp.location.expression.source).to eql("/b\nc/")
+        expect(regexp.location.end.source).to eql('/')
+      end
+    end
+  end
+
   describe 'nodes that parser does not build' do
     def kwsplat(name)
       s(:kwsplat, s(:send, nil, name))
