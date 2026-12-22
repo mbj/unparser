@@ -111,6 +111,15 @@ RSpec.describe Unparser::Anima do
       expect(instance.instance_variable_get(:@bar)).to be(2)
     end
 
+    it 'does not compare arrays of keys when given exactly the attributes' do
+      attributes = { foo: 1, bar: 2 }
+      allow(attributes).to receive(:keys).and_call_original
+
+      target.new(attributes)
+
+      expect(attributes).not_to have_received(:keys)
+    end
+
     it 'raises for a missing attribute' do
       expect { target.new(foo: 1) }.to raise_error(
         Unparser::Anima::Error,
@@ -155,6 +164,21 @@ RSpec.describe Unparser::Anima do
       instance = subclass.new(foo: 1, bar: 2)
 
       expect([instance.initialized, instance.to_h]).to eql([true, { foo: 1, bar: 2 }])
+    end
+
+    it 'defines only private methods on the anima' do
+      expect(object.private_instance_methods).to contain_exactly(:anima_initialize, :anima_to_h)
+      expect(object.public_instance_methods).to be_empty
+    end
+
+    context 'with attributes named like keywords and constants' do
+      let(:object) { described_class.new(:if, :self, :Foo) }
+
+      it 'sets and reads each attribute' do
+        attributes = { if: 1, self: 2, Foo: 3 }
+
+        expect(target.new(attributes).to_h).to eql(attributes)
+      end
     end
 
     context 'without attributes' do

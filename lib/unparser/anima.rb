@@ -18,7 +18,8 @@ module Unparser
     def initialize(*names)
       @attributes = names.uniq.map(&Attribute.public_method(:new)).freeze
 
-      define_instance_methods(names.uniq)
+      define_initialize
+      define_to_h
     end
 
     # Return new anima with attributes added
@@ -127,50 +128,44 @@ module Unparser
 
     private
 
-    # Define the methods that #initialize and #to_h call for the attributes
+    # Define the method that #initialize calls
     #
-    # They name each attribute, rather than go through them for each
-    # instance, as every emitter and writer is an anima object. Given
-    # other attributes than these, the initializer raises as
-    # #initialize_instance does, and the hash reads each attribute with
-    # its reader, as #attributes_hash does.
+    # It closes over the names, rather than look them up for each instance,
+    # as every emitter and writer is an anima object. Given other attributes
+    # than these, it raises as #initialize_instance does.
     #
-    # They are private methods of this module, not #initialize and #to_h
-    # themselves, so an #initialize that a class defines still comes
-    # before them when a subclass includes another anima.
-    #
-    # @param [Array<Symbol>] names
+    # This and the method #to_h calls are private methods of this module, not
+    # #initialize and #to_h themselves, so an #initialize that a class defines
+    # still comes before them when a subclass includes another anima.
     #
     # @return [undefined]
+    def define_initialize
+      anima = self
+      names = attributes.map { |attribute| [attribute.name, attribute.instance_variable_name] }
+
+      private(define_method(:anima_initialize) do |attributes|
+        anima.initialize_instance(self, attributes) unless attributes.size.equal?(names.size)
+
+        names.each do |name, instance_variable_name|
+          value = attributes.fetch(name) { anima.initialize_instance(self, attributes) }
+          instance_variable_set(instance_variable_name, value)
+        end
+      end)
+    end
+
+    # Define the method that #to_h calls
     #
-    # mutant:disable
-    def define_instance_methods(names)
-      define_initialize(names)
-      define_to_h(names)
-    end
+    # It reads each attribute with its reader, as #attributes_hash does.
+    #
+    # @return [undefined]
+    def define_to_h
+      names = attributes.map(&:name)
 
-    # mutant:disable
-    def define_initialize(names)
-      known = ["attributes.size.equal?(#{names.size})", *names.map { |name| "attributes.key?(:#{name})" }]
-
-      module_eval(<<~RUBY, __FILE__, __LINE__ + 1)
-        private def anima_initialize(attributes)
-          if #{known.join(' && ')} # if attributes.size.equal?(2) && attributes.key?(:foo) && attributes.key?(:bar)
-            #{names.map { |name| "@#{name} = attributes[:#{name}]" }.join("\n")} # @foo = attributes[:foo]; @bar = attributes[:bar]
-          else
-            self.class.anima.initialize_instance(self, attributes)
-          end
-        end
-      RUBY
-    end
-
-    # mutant:disable
-    def define_to_h(names)
-      module_eval(<<~RUBY, __FILE__, __LINE__ + 1)
-        private def anima_to_h
-          { #{names.map { |name| "#{name}: #{name}" }.join(', ')} } # { foo: foo, bar: bar }
-        end
-      RUBY
+      private(define_method(:anima_to_h) do
+        hash = {}
+        names.each { |name| hash[name] = public_send(name) }
+        hash
+      end)
     end
 
     # Infect the instance with anima
