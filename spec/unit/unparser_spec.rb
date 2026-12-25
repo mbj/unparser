@@ -454,6 +454,13 @@ RSpec.describe Unparser, mutant_expression: 'Unparser*' do
       end
     end
 
+    describe 'method definition without a child for the body' do
+      it 'generates expected source' do
+        expect(described_class.unparse(s(:def, :foo, s(:args)))).to eql("def foo\nend")
+        expect(described_class.unparse(s(:defs, s(:self), :foo, s(:args)))).to eql("def self.foo\nend")
+      end
+    end
+
     context 'with a comment naming an encoding off the lines Ruby reads it from' do
       assert_generates "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo\n",
                        "#!/usr/bin/env ruby\n\n# encoding: binary\nfoo"
