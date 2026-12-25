@@ -23,6 +23,17 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: ruby
+      # Before the push, so that a version missing from the changelog is not published
+      - name: Read release notes from changelog
+        run: |
+          awk -v heading="## [${GITHUB_REF_NAME#v}]" '
+            index($0, "## [") == 1 || /^\[[^]]+\]: / { found = index($0, heading) == 1; next }
+            found
+          ' Changelog.md > "$RUNNER_TEMP/notes.md"
+          if ! grep -q '[^[:space:]]' "$RUNNER_TEMP/notes.md"; then
+            echo "::error::Changelog.md has no notes for $GITHUB_REF_NAME"
+            exit 1
+          fi
       - uses: rubygems/configure-rubygems-credentials@v2.2.0
       - name: Update RubyGems
         run: gem update --system
@@ -32,5 +43,7 @@ jobs:
         run: gem exec sigstore-cli sign *.gem --bundle unparser.gem.sigstore.json
       - name: Push gem
         run: gem push *.gem --attestation unparser.gem.sigstore.json
-      - name: Wait for release
-        run: gem exec rubygems-await *.gem
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file "$RUNNER_TEMP/notes.md"
