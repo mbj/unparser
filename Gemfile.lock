@@ -1,6 +1,6 @@
 GIT
   remote: https://github.com/mbj/mutant.git
-  revision: 7f80462c146d2960af78a6124199c9a45e8d9d12
+  revision: fdddc94ad65df3315d8c034367549d5737e645a0
   branch: main
   glob: ruby/*.gemspec
   specs:
@@ -11,7 +11,7 @@ GIT
       regexp_parser (~> 2.10)
       securerandom (>= 0.3)
       sorbet-runtime (~> 0.6.0)
-      unparser (>= 0.8.2, < 0.10)
+      unparser (>= 0.8.2, < 0.11)
     mutant-rspec (0.17.1)
       mutant (= 0.17.1)
       rspec-core (>= 3.8.0, < 5.0.0)
@@ -29,7 +29,7 @@ GIT
 PATH
   remote: .
   specs:
-    unparser (0.9.0)
+    unparser (0.10.0)
       diff-lcs (>= 1.6, < 3)
       parser (>= 3.3.7.2)
       prism (>= 1.5.1)
@@ -199,7 +199,7 @@ CHECKSUMS
   tsort (0.2.0) sha256=9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f
   unicode-display_width (3.3.0) sha256=4b7aa66a4b11db50f6f7e98411215cd0dd10eaecb665d36eec5bcacb3fa0b613
   unicode-emoji (4.3.0) sha256=11c02fa73290378c066bb0562cd4c87d8e1b706fbbe0059ca12746a4244de8ce
-  unparser (0.9.0)
+  unparser (0.10.0)
 
 BUNDLED WITH
   4.1.2
