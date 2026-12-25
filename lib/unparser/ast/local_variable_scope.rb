@@ -175,9 +175,9 @@ module Unparser
         end
       end
 
-      # Of def and defs, which both have their parameters second to last
+      # Of def and defs, whose nodes can leave out the body when built by hand
       def define_anonymous_parameters(node)
-        node.children.fetch(-2).children.each do |parameter|
+        node.children.fetch(node.type.equal?(:def) ? 1 : 2).children.each do |parameter|
           name = ANONYMOUS_PARAMETERS[parameter.type]
           define(name) if name && parameter.children.first.nil?
         end
