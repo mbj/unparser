@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-25
+
 ### Added
 
 - `Unparser.unparse_with_source_map` and `Unparser.unparse_ast_with_source_map`, which also return a source map from each AST node to its range in the generated source ([#434](https://github.com/mbj/unparser/pull/434))
@@ -52,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keep a byte order mark before a comment that names an encoding. Without it, the parser gem read the strings of the output in another encoding ([#480](https://github.com/mbj/unparser/issues/480))
 - Read source in the encoding that a comment names the way vim does, as in `# vim: set fileencoding=euc-jp`. Ruby reads that comment, but the parser gem doesn't, so `Unparser.parse` raised `EncodingError` for source that isn't valid UTF-8 ([#560](https://github.com/mbj/unparser/issues/560))
 - Keep unicode escapes in symbols, backticks, and strings with an interpolation when the source has another encoding than UTF-8. `:"\u00e9"` unparsed as `:é`, and `"\u00e9#{a}"` raised `UnsupportedNodeError` ([#517](https://github.com/mbj/unparser/issues/517))
+- Unparse regexps with a slash where neither `/` nor `%r{` works as the delimiter without escaping it, such as `/[\/{]/`, which raised a `RuntimeError` ([#554](https://github.com/mbj/unparser/issues/554))
 - Raise `UnsupportedNodeError` right away for a long dynamic string that does not round trip. The time that took doubled with each part of the string ([#496](https://github.com/mbj/unparser/issues/496))
 - Escape the words of an array in a pattern. `a => %w[a\ b]` unparsed as `a => %w[a b]`, and ``a => %W[a#{b}c]`` raised an error. Keep such an array inside of another pattern, where `[%w[a], b]` unparsed as `[["a"], b]` ([#533](https://github.com/mbj/unparser/issues/533))
 - Round trip more strings that span several lines and have a backslash, a literal `#{`, or a carriage return, which raised `UnsupportedNodeError` ([#495](https://github.com/mbj/unparser/issues/495))
@@ -553,7 +556,8 @@ Initial (broken) release.
 
 Initial release.
 
-[Unreleased]: https://github.com/mbj/unparser/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/mbj/unparser/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/mbj/unparser/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/mbj/unparser/compare/v0.8.2...v0.9.0
 [0.8.2]: https://github.com/mbj/unparser/compare/v0.8.1...v0.8.2
 [0.8.1]: https://github.com/mbj/unparser/compare/v0.8.0...v0.8.1
